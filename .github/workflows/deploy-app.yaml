@@ -8,15 +8,19 @@
 #
 # - Inspect the root directory for package dependencies
 # - Install R and the found packages
-# - Export the Shiny app directory to `./_site`
+# - Export the Shiny app directory to `./_site/app`, and render the static
+#   Home page that starts it in the background to `./_site/index.html`
+#   (deploy/build-site.sh)
 # - On push events, deploy the exported app to GitHub Pages
 #
 # If this contract is not met or could be easily improved for others,
 # please open a new Issue https://github.com/posit-dev/r-shinylive/
 #
 # The _magic_ of this workflow is in the `shinylive::export()` function, which
-# creates a static version of the Shiny app into the folder `./_site`.
-# The exported app folder is then uploaded and deployed to GitHub Pages.
+# creates a static version of the Shiny app in `./_site/app`. `./_site` also
+# holds the static Home page (`index.html`), which starts the app in the
+# background. The whole `./_site` folder is uploaded and deployed to GitHub
+# Pages.
 #
 # When deploying to GitHub Pages, be sure to have the appropriate write
 # permissions for your token (`pages` and `id-token`).
@@ -66,23 +70,13 @@ jobs:
                           packageDescription("ringbp")$Repository))
         shell: Rscript {0}
 
-      - name: Stage app
-        run: |
-          mkdir -p _stage
-          cp app.R _brand.yml DESCRIPTION _stage/
-          cp -R R www _stage/
-
+      # Builds _site/: the static Home page (index.html, the app's Home tab
+      # rendered from the same UI code) and the full app exported with
+      # Shinylive into _site/app/. The static Home page starts the app in the
+      # background. The script also checks every package has its WebAssembly
+      # binary and runs the hygiene scan; it runs locally too.
       - name: Build site
-        run: shinylive::export("_stage", "_site")
-        shell: Rscript {0}
-
-      # Match filenames, not contents: `_brand.yml` legitimately holds the
-      # shinyapps.io URL, and the app itself calls `read.dcf()`.
-      - name: Hygiene scan
-        run: |
-          if find _site \( -name '*.dcf' -o -name '.Rhistory' -o -path '*rsconnect*' \) | grep -q .; then
-            echo "::error::local-only artefact leaked into bundle"; exit 1
-          fi
+        run: deploy/build-site.sh
 
       - name: Upload site artifact
         if: github.ref == 'refs/heads/main'
