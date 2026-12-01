@@ -23,10 +23,12 @@ You can use ***propose*** in three ways:
 * **In your browser** — <https://joshwlambert.github.io/propose/> runs the app
   entirely in your browser using [Shinylive](https://posit-dev.github.io/r-shinylive/),
   which compiles R to WebAssembly. Nothing runs on a server, so any number of
-  people can use it simultaneously without waiting for each other. The first
-  visit downloads the R runtime and packages, so allow a little time (~1 minute)
-  for it to load; simulations then run on your own machine and are slower than
-  the version hosted on a Shiny server.
+  people can use it simultaneously without waiting for each other. The Home
+  page appears straight away and starts the app in the background while you
+  read it; the first visit downloads the R runtime and packages, so the app can
+  take up to a minute to be ready. After that every page opens instantly.
+  Simulations run on your own machine and are slower than the version hosted
+  on a Shiny server.
 * **Hosted online** (Shiny server) — <https://t3zjq0-joshua0lambert.shinyapps.io/propose/>
   runs on a server, with no installation required. Simulations are faster, but
   only a limited number of people can use it at the same time.
