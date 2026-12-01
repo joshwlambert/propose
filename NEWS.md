@@ -1,5 +1,14 @@
 # propose (development version)
 
+## Features
+
+* The browser (Shinylive) version now opens on a static Home page that appears straight away, rather than waiting for the app to load. The Home page starts the full app in the background while it is read, and choosing any page reveals the app on that page; once the app is ready, moving between pages is instant, as before. The Home page is rendered at build time from the app's own UI code (`propose_ui(static_home = TRUE)`), so the two cannot drift apart. Visitors whose browser asks to save data start the app on their first click instead (`www/home.js`, `www/embed.js`).
+* Pages of the browser version have their own addresses (for example `#compare`), so the back button returns to the Home page and a link can open a given page.
+
+## Internal changes
+
+* The app's UI is built by `propose_ui()` in `R/propose_ui.R`. The site is built by `deploy/build-site.sh`, which exports the app with Shinylive into `_site/app/` and renders the Home page into `_site/index.html`; the deploy workflow runs the same script.
+
 # propose 0.4.0
 
 The fourth minor release of `{propose}`. This release adds a new **Compare** page to the app, deploys a serverless version of `{propose}` using [Shinylive](https://posit-dev.github.io/r-shinylive/), warns users before starting a long-running analysis, and makes several other minor improvements and bug fixes.
