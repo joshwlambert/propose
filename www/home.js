@@ -87,7 +87,8 @@
     document.querySelectorAll('[data-bs-toggle="dropdown"][aria-expanded="true"]').forEach(function (t) {
       t.setAttribute('aria-expanded', 'false');
     });
-    document.querySelectorAll('.navbar-toggler').forEach(function (t) {
+    // the narrow-screen menu button (bslib renders it as .navbar-toggle)
+    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function (t) {
       t.setAttribute('aria-expanded', 'false');
       t.classList.add('collapsed');
     });
@@ -127,7 +128,10 @@
     startApp();
     closeMenus();
     wanted = tab;
-    if (push) history.pushState({ tab: tab }, '', '#' + slug(tab));
+    // one history entry per page change, never two for the same page
+    if (push && !(history.state && history.state.tab === tab)) {
+      history.pushState({ tab: tab }, '', '#' + slug(tab));
+    }
     if (ready) {
       switchTo(tab);
     } else {
@@ -206,10 +210,12 @@
   // Keyboard users can switch navbar tabs with the arrow keys, which Bootstrap
   // handles without a click: stop it showing one of this page's empty tabs and
   // open the app on that page instead.
+  // Bootstrap also raises this after a click the handler above has already
+  // dealt with, so only act when that page is not already being opened.
   document.addEventListener('show.bs.tab', function (e) {
     var tab = e.target.getAttribute('data-value');
     e.preventDefault();
-    if (tab && tab !== 'Home') showApp(tab, true);
+    if (tab && tab !== 'Home' && tab !== wanted) showApp(tab, true);
   }, true);
 
   window.addEventListener('DOMContentLoaded', function () {
