@@ -128,7 +128,7 @@ manual_ui <- function(id) {
                 p("The navigation bar at the top of the page groups the app into
                   a few areas:"),
                 tags$ul(
-                  tags$li(tags$b("Home"), " — the landing page, with the
+                  tags$li(tags$b("Home"), " — the home page, with the
                           'Start Exploring' and 'Start Comparing' buttons and
                           shortcut tiles into the rest of the app."),
                   tags$li(tags$b("Explore"), " — the main page for setting up,
