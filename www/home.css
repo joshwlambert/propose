@@ -1,0 +1,76 @@
+/* The static Home page (index.html): the app's frame and loading screen.
+   See www/home.js. */
+
+/* The app runs in a full-screen frame above the static Home page. While hidden it
+   keeps its layout (so the app draws correctly in the background) but cannot
+   be seen, clicked or focused. */
+.propose-app-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 2000;
+  background: #fff;
+  visibility: hidden;
+}
+
+html.propose-app-open .propose-app-frame {
+  visibility: visible;
+}
+
+html.propose-app-open body {
+  overflow: hidden;
+}
+
+/* Shown only if a page is chosen before the app has finished starting */
+.propose-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.propose-loading.show {
+  display: flex;
+}
+
+.propose-loading-spinner {
+  width: 3rem;
+  height: 3rem;
+  border: 0.3rem solid #CBD8C3;
+  border-top-color: #333B76;
+  border-radius: 50%;
+  animation: propose-spin 0.9s linear infinite;
+}
+
+.propose-loading-title {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #333B76;
+}
+
+.propose-loading-note {
+  margin: 0;
+  max-width: 32rem;
+  color: #6c757d;
+}
+
+@keyframes propose-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propose-loading-spinner {
+    animation-duration: 3s;
+  }
+}

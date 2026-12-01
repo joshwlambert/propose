@@ -1,0 +1,353 @@
+#' The ***propose*** user interface
+#'
+#' @description
+#' Builds the app's navbar UI. With `static_home = TRUE` it builds the same navbar
+#' and Home tab with every other page left empty: that version is rendered to
+#' static HTML at build time and served as the site's static Home page
+#' (`index.html`), which shows instantly and starts the full app in the
+#' background (see `www/home.js`). Building both from this one function
+#' keeps the static Home page identical to the app's Home tab.
+#'
+#' @param static_home A `logical` scalar: `FALSE` (default) for the app, `TRUE`
+#' for the static Home page.
+#'
+#' @return A [bslib::page_navbar()] UI definition.
+#' @keywords internal
+propose_ui <- function(static_home = FALSE) {
+  page_navbar(
+    title = actionLink(
+      inputId = "go_home",
+      label = tags$img(
+        src = "name_logo.png",
+        height = "40px",
+        alt = "Propose logo"
+      ),
+      style = "color: inherit; text-decoration: none;"
+    ),
+    window_title = "Propose",
+    theme = bs_theme(brand = TRUE),
+    id = "navbarid",
+    fillable = FALSE,
+    header = if (static_home) home_header() else app_header(),
+    nav_panel(
+      title = "Home",
+      icon = bs_icon("house"),
+
+      # hero Section
+      div(
+        class = "bg-light p-5 rounded-lg m-3 text-center",
+        img(
+          src = "hex_logo.png",
+          style = "height: 180px; margin-bottom: 2rem; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));"
+        ),
+        h1("Control Pandemics Early", class = "display-4"),
+        p(
+          propose_name(),
+          " is a web interface for modelling targeted individual-level interventions for infectious disease outbreak control.",
+          class = "lead"
+        ),
+        hr(class = "my-4"),
+        br(),
+        # two entry points to Explore and Compage pages
+        tags$head(tags$style(HTML("
+          .home-cta {
+            background-color: transparent;
+            color: #000080;
+            border: 2px solid #000080;
+            padding: 8px 28px;
+            transition: background-color .15s ease-in-out, color .15s ease-in-out;
+          }
+          .home-cta:hover,
+          .home-cta:focus {
+            background-color: #000080;
+            color: #fff;
+          }
+        "))),
+        div(
+          class = "d-flex justify-content-center align-items-center flex-wrap gap-3",
+          actionButton(
+            "go_explore",
+            "Start Exploring",
+            class = "btn-lg home-cta"
+          ),
+          actionButton(
+            "go_compare",
+            "Start Comparing",
+            class = "btn-lg home-cta"
+          )
+        )
+      ),
+      # Feature Cards
+      layout_column_wrap(
+        width = 1/2,
+        card(
+          card_header(bs_icon("shield-check"), "Built by epidemiologists"),
+          tags$p("Built by epidemiologists with experience working on: COVID-19, Ebola, Mpox and more."),
+          tags$p("The simulation model has been peer-reviewed and was used to inform the COVID-19 response.")
+        ),
+        card(
+          card_header(bs_icon("graph-up"), "Gain Insights"),
+          tags$p(
+            "Out of the box structured analyses and visualisations provided in ",
+            propose_name(),
+            " enable quick scientific and policy-relevant insights"
+          )
+        )
+      ),
+      # Docs banner
+      tags$div(
+        style = "background: linear-gradient(90deg, #000080 0%, #3949ab 50%, #5c6bc0 100%);
+                 color: white;
+                 padding: 3rem 2rem;
+                 margin-top: 3rem;
+                 display: flex;
+                 align-items: center;
+                 justify-content: center;
+                 gap: 1.5rem;
+                 flex-wrap: wrap;
+                 text-align: center;",
+        bs_icon("book", size = "3rem"),
+        tags$div(
+          style = "text-align: left;",
+          tags$p(
+            "New to ", propose_name("?"),
+            class = "mb-1",
+            style = "font-size: 1.25rem; font-weight: 300;"
+          ),
+          actionLink(
+            "go_manual",
+            tagList("Read the manual ", bs_icon("arrow-right")),
+            style = "color: white; font-weight: 600; font-size: 1.1rem; text-decoration: underline;"
+          )
+        )
+      ),
+      tags$div(
+        class = "text-center",
+        style = "margin-top: 3rem;",
+        tags$h2("Pre-packaged outbreak analyses"),
+        tags$p(
+          "Analyses configured to tackle specific outbreak response questions.",
+          class = "lead text-muted"
+        )
+      ),
+      tags$div(
+        style = "display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+                 margin-top: 1.5rem;",
+        # first-row-left: colour block
+        tags$div(
+          style = "background-color: #CBD8C3; min-height: 220px;"
+        ),
+        # first-row-right: contact tracing effectiveness link block
+        actionLink(
+          "go_tracing_effectiveness",
+          tagList(
+            bs_icon("people", size = "3rem"),
+            tags$span(
+              tagList("Effectiveness of contact tracing ", bs_icon("arrow-right")),
+              style = "font-weight: 600; font-size: 1.6rem;"
+            )
+          ),
+          style = "background-color: #111111; color: white;
+                   min-height: 220px; display: flex; flex-direction: column;
+                   align-items: center; justify-content: center; gap: 0.75rem;
+                   padding: 1.5rem; text-align: center; text-decoration: none;"
+        ),
+        # second-row-left: contact tracing strategies link block
+        actionLink(
+          "go_tracing_strategies",
+          tagList(
+            bs_icon("diagram-3", size = "3rem"),
+            tags$span(
+              tagList("Contact tracing strategies ", bs_icon("arrow-right")),
+              style = "font-weight: 600; font-size: 1.6rem;"
+            )
+          ),
+          style = "background-color: #111111; color: white;
+                   min-height: 220px; display: flex; flex-direction: column;
+                   align-items: center; justify-content: center; gap: 0.75rem;
+                   padding: 1.5rem; text-align: center; text-decoration: none;"
+        ),
+        # second-row-right: colour block
+        tags$div(
+          style = "background-color: #EADFC9; min-height: 220px;"
+        ),
+        # third-row-left: colour block
+        tags$div(
+          style = "background-color: #F7F4EB; min-height: 220px;"
+        ),
+        # third-row-right: outbreak size & length link block
+        actionLink(
+          "go_outbreak_size",
+          tagList(
+            bs_icon("bar-chart-line", size = "3rem"),
+            tags$span(
+              tagList("Outbreak size & length ", bs_icon("arrow-right")),
+              style = "font-weight: 600; font-size: 1.6rem;"
+            )
+          ),
+          style = "background-color: #111111; color: white;
+                   min-height: 220px; display: flex; flex-direction: column;
+                   align-items: center; justify-content: center; gap: 0.75rem;
+                   padding: 1.5rem; text-align: center; text-decoration: none;"
+        )
+      ),
+      # Case studies banner
+      tags$div(
+        style = "background-color: #D07A5E;
+                 color: white;
+                 padding: 3rem 2rem;
+                 margin-top: 3rem;
+                 display: flex;
+                 flex-direction: column;
+                 align-items: center;
+                 justify-content: center;
+                 gap: 0.75rem;
+                 text-align: center;",
+        bs_icon("globe-americas", size = "3rem"),
+        tags$p(
+          "Real-world targeted intervention strategies for infectious disease outbreaks",
+          class = "mb-2",
+          style = "font-size: 1.25rem; font-weight: 300; max-width: 700px;"
+        ),
+        actionLink(
+          "go_case_singapore",
+          tagList("Singapore COVID-19 ", bs_icon("arrow-right")),
+          style = "color: white; font-weight: 600; font-size: 1.1rem; text-decoration: underline;"
+        ),
+        actionLink(
+          "go_case_england",
+          tagList("England COVID-19 ", bs_icon("arrow-right")),
+          style = "color: white; font-weight: 600; font-size: 1.1rem; text-decoration: underline;"
+        )
+      )
+    ),
+    nav_panel(
+      title = "Explore",
+      icon = bs_icon("sliders"),
+      if (!static_home) explore_ui("explore")
+    ),
+    nav_panel(
+      title = "Compare",
+      icon = bs_icon("layers"),
+      if (!static_home) compare_ui("compare")
+    ),
+    nav_menu(
+      title = "Analyses",
+      icon = bs_icon("graph-up-arrow"),
+      nav_panel(
+        title = "Tracing Effectiveness",
+        if (!static_home) tracing_effectiveness_ui("tracing_effectiveness")
+      ),
+      nav_panel(
+        title = "Tracing Strategies",
+        if (!static_home) tracing_strategies_ui("tracing_strategies")
+      ),
+      nav_panel(
+        title = "Outbreak Size & Length",
+        if (!static_home) outbreak_size_ui("outbreak_size")
+      )
+    ),
+    nav_menu(
+      title = "Docs",
+      icon = bs_icon("book"),
+      nav_item(tags$h6(tags$b(tags$em("propose"), " documentation"), class = "dropdown-header")),
+      nav_item(tags$hr(class = "dropdown-divider")),
+      nav_panel(
+        title = tagList(propose_name(), " manual"),
+        value = "manual",
+        if (!static_home) manual_ui("manual")
+      ),
+      nav_item(tags$hr(class = "dropdown-divider")),
+      nav_item(tags$h6(tags$b("Case studies"), class = "dropdown-header")),
+      nav_item(tags$hr(class = "dropdown-divider")),
+      nav_panel(
+        title = "COVID-19 Singapore",
+        if (!static_home) case_study_ui("case_singapore", "covid_singapore.html")
+      ),
+      nav_panel(
+        title = "COVID-19 England",
+        if (!static_home) case_study_ui("case_england", "covid_england.html")
+      ),
+      nav_item(tags$hr(class = "dropdown-divider")),
+      nav_item(tags$h6(tags$b(ringbp_name(), " documentation"), class = "dropdown-header")),
+      nav_item(tags$hr(class = "dropdown-divider")),
+      nav_panel(
+        title = tagList(ringbp_name(), " vignettes"),
+        value = "ringbp vignettes",
+        if (!static_home) docs_ui("docs")
+      )
+    ),
+    nav_panel(
+      title = "About",
+      icon = bs_icon("info-square"),
+      if (!static_home) about_ui("about")
+    ),
+    nav_panel(
+      title = "FAQs",
+      icon = bs_icon("question-square"),
+      if (!static_home) faq_ui("faq")
+    ),
+    nav_panel(
+      title = "Citation",
+      icon = bs_icon("feather"),
+      if (!static_home) citation_ui("citation")
+    ),
+    nav_panel(
+      title = "Funding",
+      icon = bs_icon("globe2"),
+      if (!static_home) funding_ui("funding")
+    ),
+    nav_panel(
+      title = "Contact Us",
+      icon = bs_icon("envelope"),
+      if (!static_home) contact_ui("contact")
+    ),
+    footer = tags$div(
+      style = "padding: 20px; border-top: 1px solid #eee; margin-top: 50px; text-align: center; color: #888;",
+      tags$p("© 2026 ", propose_name(), " project."),
+      tags$p("Powered by ", ringbp_name()),
+      tags$a(
+        href = "https://github.com/joshwlambert/propose",
+        bs_icon("github", size = "2rem", title = "View source on GitHub"),
+        style = "color: #24292e; text-decoration: none;"
+      )
+    )
+  )
+}
+
+#' Page header for the app
+#'
+#' @description
+#' The app's own scripts: scrolling to the top on page changes, and
+#' `www/embed.js`, which lets the app run inside the static Home page (it
+#' reports when the app is ready, opens the page the static Home page asks
+#' for, and returns to the static Home page from the app's Home link).
+#'
+#' @return A [htmltools::tagList()].
+#' @keywords internal
+app_header <- function() {
+  tagList(
+    tags$script(HTML(
+      "Shiny.addCustomMessageHandler('scrollToTop', function(x) {
+         window.scrollTo(0, 0);
+       });"
+    )),
+    tags$script(src = "embed.js")
+  )
+}
+
+#' Page header for the static Home page
+#'
+#' @description
+#' The static Home page's stylesheet and script (`www/home.css`,
+#' `www/home.js`), which start the app in a hidden frame and reveal it when
+#' a page is chosen.
+#'
+#' @return A [htmltools::tagList()].
+#' @keywords internal
+home_header <- function() {
+  tagList(
+    tags$link(rel = "stylesheet", href = "home.css"),
+    tags$script(src = "home.js")
+  )
+}
