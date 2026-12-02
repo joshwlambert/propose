@@ -92,7 +92,9 @@ tracing_strategies_ui <- function(id) {
               ),
               nav_panel(
                 "Incubation period",
-                plotOutput(ns("incubation_dist_plot"))
+                # interactive chart (Observable Plot), drawn in the browser into
+                # this div by www/propose_plots.js; its height is reserved
+                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;")
               ),
               nav_panel(
                 "Presymptomatic transmission",
@@ -964,7 +966,7 @@ tracing_strategies_server <- function(id) {
 
     # parameter distribution plots ------------------------------------------
     offspring_dist_plot(input, session, "offspring_dist_plot")
-    output$incubation_dist_plot <- incubation_dist_plot(input)
+    incubation_dist_plot(input, session, "incubation_dist_plot")
     output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
 
     # per-strategy onset-to-isolation delay distribution plots

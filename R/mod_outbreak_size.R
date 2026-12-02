@@ -81,7 +81,9 @@ outbreak_size_ui <- function(id) {
               id = ns("dist_tabs"),
               nav_panel(
                 "Incubation period",
-                plotOutput(ns("incubation_dist_plot"))
+                # interactive chart (Observable Plot), drawn in the browser into
+                # this div by www/propose_plots.js; its height is reserved
+                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;")
               ),
               nav_panel(
                 "Onset-to-isolation",
@@ -491,7 +493,7 @@ outbreak_size_server <- function(id) {
     })
 
     # Parameter distribution plots ------------------------------------------
-    output$incubation_dist_plot <- incubation_dist_plot(input)
+    incubation_dist_plot(input, session, "incubation_dist_plot")
     output$onset_to_isolation_dist_plot <- onset_to_isolation_dist_plot(input)
     output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
 
