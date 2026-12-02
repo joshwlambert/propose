@@ -285,7 +285,7 @@ explore_server <- function(id) {
     })
     # trajectory line colours, one per simulated outbreak in simulation order:
     # green if the outbreak was controlled, red if uncontrolled
-    trajectory_colours <- reactive(
+    trajectory_col <- reactive(
       control_prob_to_hex(detect_extinct(scenario())$extinct)
     )
     output$cumulative_cases <- renderPlot({
@@ -298,7 +298,7 @@ explore_server <- function(id) {
           data = outbreak,
           type = "l",
           lwd = 3,
-          col = trajectory_colours(),
+          col = trajectory_col(),
           ylab = "Cumulative number of cases",
           xlab = "Week",
           legend = FALSE,
@@ -309,8 +309,7 @@ explore_server <- function(id) {
           data = outbreak_end,
           type = "p",
           pch = 19,
-          cex = 1.2,
-          col = trajectory_colours()
+          cex = 1.2
         )
       } else {
         # aggregate data: calculate mean, lower CI (2.5%), and upper CI (97.5%)
@@ -350,7 +349,7 @@ explore_server <- function(id) {
           data = outbreak,
           type = "l",
           lwd = 3,
-          col = trajectory_colours(),
+          col = trajectory_col(),
           ylab = "Number of cases per week",
           xlab = "Week",
           legend = FALSE,
@@ -361,8 +360,7 @@ explore_server <- function(id) {
           data = outbreak_end,
           type = "p",
           pch = 19,
-          cex = 1.2,
-          col = trajectory_colours()
+          cex = 1.2
         )
 
       } else {
