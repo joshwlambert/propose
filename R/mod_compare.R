@@ -155,7 +155,9 @@ compare_ui <- function(id) {
               id = ns("dist_tabs"),
               nav_panel(
                 "Offspring distribution",
-                plotOutput(ns("offspring_dist_plot")),
+                # interactive chart (Observable Plot), drawn in the browser into
+                # this div by www/propose_plots.js; its height is reserved
+                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;"),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability distribution of the number of secondary cases
@@ -983,7 +985,7 @@ compare_server <- function(id) {
     })
 
     # Parameter distribution plots ------------------------------------------
-    output$offspring_dist_plot <- offspring_dist_plot(input)
+    offspring_dist_plot(input, session, "offspring_dist_plot")
     output$incubation_dist_plot <- incubation_dist_plot(input)
     output$onset_to_isolation_dist_plot <- onset_to_isolation_dist_plot(input)
     output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
