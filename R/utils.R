@@ -298,11 +298,12 @@ control_stats <- function(scenario) {
 #' probability (contrast against white between 4.8:1 and 5.0:1, above the WCAG
 #' AA minimum of 4.5:1).
 #'
-#' @param p A `numeric` scalar: the probability of outbreak control, in
-#' \[0, 1\], as returned in `$p` by [control_stats()].
+#' @param p A `numeric` vector of probabilities of outbreak control, in
+#' \[0, 1\]: the `$p` returned by [control_stats()], or one 0/1 control status
+#' per simulated outbreak.
 #'
-#' @return A `character` string: a hex colour code returned by
-#' [grDevices::hcl()].
+#' @return A `character` vector of hex colour codes (`"#RRGGBB"`), one per
+#' element of `p`, as returned by [grDevices::hcl()].
 #' @keywords internal
 control_prob_to_hex <- function(p) {
   grDevices::hcl(

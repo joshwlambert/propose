@@ -7,12 +7,13 @@
 control_prob_to_hex(p)
 }
 \arguments{
-\item{p}{A \code{numeric} scalar: the probability of outbreak control, in
-[0, 1], as returned in \verb{$p} by \code{\link[=control_stats]{control_stats()}}.}
+\item{p}{A \code{numeric} vector of probabilities of outbreak control, in
+[0, 1]: the \verb{$p} returned by \code{\link[=control_stats]{control_stats()}}, or one 0/1 control status
+per simulated outbreak.}
 }
 \value{
-A \code{character} string: a hex colour code returned by
-\code{\link[grDevices:hcl]{grDevices::hcl()}}.
+A \code{character} vector of hex colour codes (\code{"#RRGGBB"}), one per
+element of \code{p}, as returned by \code{\link[grDevices:hcl]{grDevices::hcl()}}.
 }
 \description{
 Maps a probability of outbreak control onto a red (0, no outbreaks
