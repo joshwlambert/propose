@@ -86,7 +86,9 @@ tracing_strategies_ui <- function(id) {
             navset_card_underline(
               nav_panel(
                 "Offspring distribution",
-                plotOutput(ns("offspring_dist_plot"))
+                # interactive chart (Observable Plot), drawn in the browser into
+                # this div by www/propose_plots.js; its height is reserved
+                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;")
               ),
               nav_panel(
                 "Incubation period",
@@ -961,7 +963,7 @@ tracing_strategies_server <- function(id) {
     })
 
     # parameter distribution plots ------------------------------------------
-    output$offspring_dist_plot <- offspring_dist_plot(input)
+    offspring_dist_plot(input, session, "offspring_dist_plot")
     output$incubation_dist_plot <- incubation_dist_plot(input)
     output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
 
