@@ -299,8 +299,9 @@ control_stats <- function(scenario) {
 #' AA minimum of 4.5:1).
 #'
 #' @param p A `numeric` vector of probabilities of outbreak control, in
-#' \[0, 1\]: the `$p` returned by [control_stats()], or one 0/1 control status
-#' per simulated outbreak.
+#' \[0, 1\]: the `$p` returned by [control_stats()], or `c(1, 0)` for the
+#' ***Explore*** page's outbreak charts, which colour controlled outbreaks in
+#' the scale's green and uncontrolled ones in its red.
 #'
 #' @return A `character` vector of hex colour codes (`"#RRGGBB"`), one per
 #' element of `p`, as returned by [grDevices::hcl()].

@@ -8,8 +8,9 @@ control_prob_to_hex(p)
 }
 \arguments{
 \item{p}{A \code{numeric} vector of probabilities of outbreak control, in
-[0, 1]: the \verb{$p} returned by \code{\link[=control_stats]{control_stats()}}, or one 0/1 control status
-per simulated outbreak.}
+[0, 1]: the \verb{$p} returned by \code{\link[=control_stats]{control_stats()}}, or \code{c(1, 0)} for the
+\emph{\strong{Explore}} page's outbreak charts, which colour controlled outbreaks in
+the scale's green and uncontrolled ones in its red.}
 }
 \value{
 A \code{character} vector of hex colour codes (\code{"#RRGGBB"}), one per
