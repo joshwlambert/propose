@@ -12,7 +12,11 @@ Authors@R: c(
     person("Jack", "Ward", , "Jack.P.Ward@warwick.ac.uk", role = c("aut"),
            comment = c(ORCID = "0009-0006-3757-3306")),
     person("London School of Hygiene and Tropical Medicine, LSHTM", role = "cph",
-           comment = c(ROR = "00a0jsq62"))
+           comment = c(ROR = "00a0jsq62")),
+    person("Mike", "Bostock", role = "cph",
+           comment = "D3 JavaScript library, bundled in www/lib/ (ISC licence)"),
+    person("Observable, Inc.", role = "cph",
+           comment = "Observable Plot JavaScript library, bundled in www/lib/ (ISC licence)")
   )
 Description: A decision support tool for early epidemic or pandemic individual
     targeted intervention scenarios. Allows exploring the 'ringbp' model or
