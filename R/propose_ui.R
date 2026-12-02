@@ -318,7 +318,9 @@ propose_ui <- function(static_home = FALSE) {
 #' Page header for the app
 #'
 #' @description
-#' The app's own scripts: scrolling to the top on page changes, and
+#' The app's own scripts: scrolling to the top on page changes, colouring a
+#' value box from the server (the ***Explore*** page's probability of
+#' control value box), and
 #' `www/embed.js`, which lets the app run inside the static Home page (it
 #' reports when the app is ready, opens the page the static Home page asks
 #' for, and returns to the static Home page from the app's Home link).
@@ -330,6 +332,16 @@ app_header <- function() {
     tags$script(HTML(
       "Shiny.addCustomMessageHandler('scrollToTop', function(x) {
          window.scrollTo(0, 0);
+       });
+       // colour a value box from the server, with white text (used for the
+       // Explore page's probability of control value box); dropping bslib's
+       // 'default' value box theme also drops its gradient icon fill, so the
+       // icon turns white with the text
+       Shiny.addCustomMessageHandler('colourValueBox', function(x) {
+         var el = document.getElementById(x.id);
+         el.classList.remove('default');
+         el.style.backgroundColor = x.colour;
+         el.style.color = '#fff';
        });"
     )),
     tags$script(src = "embed.js")

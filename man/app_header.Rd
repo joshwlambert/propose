@@ -10,7 +10,9 @@ app_header()
 A \code{\link[htmltools:tagList]{htmltools::tagList()}}.
 }
 \description{
-The app's own scripts: scrolling to the top on page changes, and
+The app's own scripts: scrolling to the top on page changes, colouring a
+value box from the server (the \emph{\strong{Explore}} page's probability of
+control value box), and
 \code{www/embed.js}, which lets the app run inside the static Home page (it
 reports when the app is ready, opens the page the static Home page asks
 for, and returns to the static Home page from the app's Home link).

@@ -125,7 +125,9 @@ explore_ui <- function(id) {
           value = uiOutput(ns("extinct")),
           uiOutput(ns("extinct_ci")),
           showcase = bs_icon("virus"),
-          theme = "bg-gradient-blue-purple"
+          # a plain card until the first simulation; then coloured by the
+          # probability of control (see control_prob_to_hex() and the server)
+          id = ns("control_box")
         ),
 
         card(
@@ -271,6 +273,14 @@ explore_server <- function(id) {
     control <- reactive(control_stats(scenario()))
     output$extinct <- renderText(signif(control()$p, digits = 2))
     output$extinct_ci <- renderUI(control_ci_caption(control()))
+    # colour the value box from red to green; handled by the 'colourValueBox'
+    # message handler in app_header()
+    observeEvent(control(), {
+      session$sendCustomMessage("colourValueBox", list(
+        id = session$ns("control_box"),
+        colour = control_prob_to_hex(control()$p)
+      ))
+    })
     output$cumulative_cases <- renderPlot({
       if (input$plot_style == "indiv") {
         outbreak <- scenario_capped()
