@@ -2,20 +2,26 @@
 % Please edit documentation in R/distribution_plots.R
 \name{offspring_dist_plot}
 \alias{offspring_dist_plot}
-\title{Render the offspring distribution PMF for community and isolated cases}
+\title{Send the offspring distribution to the browser for an interactive chart}
 \usage{
-offspring_dist_plot(input)
+offspring_dist_plot(input, session, box)
 }
 \arguments{
 \item{input}{The Shiny \code{input} reactive of the calling module.}
+
+\item{session}{The Shiny \code{session} of the calling module.}
+
+\item{box}{A \code{character} string: the (un-namespaced) id of the \code{div} the
+chart is drawn into.}
 }
 \value{
-Output from \code{\link[shiny:renderPlot]{shiny::renderPlot()}}.
+Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} observer.
 }
 \description{
-Builds a \code{\link[shiny:renderPlot]{shiny::renderPlot()}} that draws the offspring probability mass
-function for the community and isolated settings on a single plot. Intended
-to be called inside a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block, with the
-returned renderer assigned to a \code{\link[shiny:plotOutput]{shiny::plotOutput()}} in that module.
+Sends the offspring distribution probabilities to the browser whenever the
+module's transmission inputs change, where the 'plotOffspringDist' handler
+in \code{www/propose_plots.js} draws them as an interactive (Observable Plot)
+grouped bar chart. Intended to be called inside a module
+\code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }
 \keyword{internal}
