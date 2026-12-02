@@ -410,7 +410,8 @@ manual_ui <- function(id) {
                   transmission until the end of the simulation. A 95% confidence interval
                   is shown beneath the value, reflecting the uncertainty in this estimate
                   from the finite number of replicates — running more replicates gives a
-                  narrower interval. By default the simulation
+                  narrower interval. The box is coloured by the probability, from red
+                  (none of the outbreaks controlled) to green (all controlled). By default the simulation
                   is set to run for 100 days, but this can be changed in the 'Simulation
                   Control parameters'.")
       ),
