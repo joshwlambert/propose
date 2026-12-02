@@ -43,129 +43,147 @@ offspring_x_max <- function(distribution, r0, disp) {
   }
 }
 
-#' Render the offspring distribution PMF for community and isolated cases
+#' Offspring distribution probabilities for community and isolated cases
 #'
-#' Builds a [shiny::renderPlot()] that draws the offspring probability mass
-#' function for the community and isolated settings on a single plot. Intended
-#' to be called inside a module [shiny::moduleServer()] block, with the
-#' returned renderer assigned to a [shiny::plotOutput()] in that module.
+#' Computes the offspring probability mass function for the community and
+#' isolated settings (and asymptomatic cases when the advanced UI enables
+#' them) from a module's inputs, for the offspring distribution plots. Uses
+#' [shiny::req()] to stop silently while inputs are missing or invalid.
 #'
 #' @param input The Shiny `input` reactive of the calling module.
 #'
-#' @return Output from [shiny::renderPlot()].
+#' @return A `data.frame` with columns `x` (number of secondary cases),
+#' `density` (probability) and `setting` (a `factor`: Community, Isolated and,
+#' when shown, Asymptomatic).
 #' @keywords internal
-offspring_dist_plot <- function(input) {
-  renderPlot({
-    # asymptomatic cases are only drawn as a separate group when the advanced
-    # UI toggle is enabled; otherwise they are assumed equal to community.
-    show_asymptomatic <- FALSE
-    # handle different parameterisation from basic and advanced UIs
-    if (isTRUE(input$transmissibility_ui == "basic")) {
-      # guard for startup where input is NULL before the radioButtons registers
-      req(input$basic_transmission_variability)
-      k <- BASIC_K[[input$basic_transmission_variability]]
-      community_distribution <- "nbinom"
-      isolated_distribution <- "nbinom"
-      community_r0 <- input$basic_community_r0
-      isolated_r0 <- input$basic_isolated_r0
-      community_disp <- k
-      isolated_disp <- k
+offspring_dist_data <- function(input) {
+  # asymptomatic cases are only drawn as a separate group when the advanced
+  # UI toggle is enabled; otherwise they are assumed equal to community.
+  show_asymptomatic <- FALSE
+  # handle different parameterisation from basic and advanced UIs
+  if (isTRUE(input$transmissibility_ui == "basic")) {
+    # guard for startup where input is NULL before the radioButtons registers
+    req(input$basic_transmission_variability)
+    k <- BASIC_K[[input$basic_transmission_variability]]
+    community_distribution <- "nbinom"
+    isolated_distribution <- "nbinom"
+    community_r0 <- input$basic_community_r0
+    isolated_r0 <- input$basic_isolated_r0
+    community_disp <- k
+    isolated_disp <- k
+  } else {
+    community_distribution <- input$community_offspring_distribution
+    isolated_distribution <- input$isolated_offspring_distribution
+    community_r0 <- input$community_r0
+    isolated_r0 <- input$isolated_r0
+    community_disp <- input$community_disp
+    isolated_disp <- input$isolated_disp
+    if (isTRUE(input$asymptomatic_transmissibility_different)) {
+      show_asymptomatic <- TRUE
+      asymptomatic_distribution <- input$asymptomatic_offspring_distribution
+      asymptomatic_r0 <- input$asymptomatic_r0
+      asymptomatic_disp <- input$asymptomatic_disp
+    }
+  }
+
+  # validate parameters shared by UI modes
+  req(community_distribution, isolated_distribution)
+  req(!is.na(community_r0), community_r0 >= 0)
+  req(!is.na(isolated_r0), isolated_r0 >= 0)
+  if (community_distribution == "nbinom") {
+    req(!is.na(community_disp), community_disp > 0)
+  }
+  if (isolated_distribution == "nbinom") {
+    req(!is.na(isolated_disp), isolated_disp > 0)
+  }
+  if (show_asymptomatic) {
+    req(asymptomatic_distribution)
+    req(!is.na(asymptomatic_r0), asymptomatic_r0 >= 0)
+    if (asymptomatic_distribution == "nbinom") {
+      req(!is.na(asymptomatic_disp), asymptomatic_disp > 0)
+    }
+  }
+
+  x_max <- max(
+    offspring_x_max(community_distribution, community_r0, community_disp),
+    offspring_x_max(isolated_distribution, isolated_r0, isolated_disp),
+    if (show_asymptomatic) {
+      offspring_x_max(asymptomatic_distribution, asymptomatic_r0, asymptomatic_disp)
     } else {
-      community_distribution <- input$community_offspring_distribution
-      isolated_distribution <- input$isolated_offspring_distribution
-      community_r0 <- input$community_r0
-      isolated_r0 <- input$isolated_r0
-      community_disp <- input$community_disp
-      isolated_disp <- input$isolated_disp
-      if (isTRUE(input$asymptomatic_transmissibility_different)) {
-        show_asymptomatic <- TRUE
-        asymptomatic_distribution <- input$asymptomatic_offspring_distribution
-        asymptomatic_r0 <- input$asymptomatic_r0
-        asymptomatic_disp <- input$asymptomatic_disp
-      }
-    }
-
-    # validate parameters shared by UI modes
-    req(community_distribution, isolated_distribution)
-    req(!is.na(community_r0), community_r0 >= 0)
-    req(!is.na(isolated_r0), isolated_r0 >= 0)
-    if (community_distribution == "nbinom") {
-      req(!is.na(community_disp), community_disp > 0)
-    }
-    if (isolated_distribution == "nbinom") {
-      req(!is.na(isolated_disp), isolated_disp > 0)
-    }
-    if (show_asymptomatic) {
-      req(asymptomatic_distribution)
-      req(!is.na(asymptomatic_r0), asymptomatic_r0 >= 0)
-      if (asymptomatic_distribution == "nbinom") {
-        req(!is.na(asymptomatic_disp), asymptomatic_disp > 0)
-      }
-    }
-
-    x_max <- max(
-      offspring_x_max(community_distribution, community_r0, community_disp),
-      offspring_x_max(isolated_distribution, isolated_r0, isolated_disp),
-      if (show_asymptomatic) {
-        offspring_x_max(asymptomatic_distribution, asymptomatic_r0, asymptomatic_disp)
-      } else {
-        0
-      },
-      5
-    )
-    x <- 0:x_max
-    df <- rbind(
-      data.frame(
-        x = x,
-        density = offspring_pmf(
-          community_distribution,
-          community_r0,
-          community_disp,
-          x
-        ),
-        setting = "Community"
+      0
+    },
+    5
+  )
+  x <- 0:x_max
+  df <- rbind(
+    data.frame(
+      x = x,
+      density = offspring_pmf(
+        community_distribution,
+        community_r0,
+        community_disp,
+        x
       ),
+      setting = "Community"
+    ),
+    data.frame(
+      x = x,
+      density = offspring_pmf(
+        isolated_distribution,
+        isolated_r0,
+        isolated_disp,
+        x
+      ),
+      setting = "Isolated"
+    )
+  )
+  if (show_asymptomatic) {
+    df <- rbind(
+      df,
       data.frame(
         x = x,
         density = offspring_pmf(
-          isolated_distribution,
-          isolated_r0,
-          isolated_disp,
+          asymptomatic_distribution,
+          asymptomatic_r0,
+          asymptomatic_disp,
           x
         ),
-        setting = "Isolated"
+        setting = "Asymptomatic"
       )
     )
-    if (show_asymptomatic) {
-      df <- rbind(
-        df,
-        data.frame(
-          x = x,
-          density = offspring_pmf(
-            asymptomatic_distribution,
-            asymptomatic_r0,
-            asymptomatic_disp,
-            x
-          ),
-          setting = "Asymptomatic"
-        )
-      )
-    }
-    # fix a stable group order so Community and Isolated keep the same colours
-    # whether or not the Asymptomatic group is present (tinyplot otherwise
-    # orders the groups alphabetically, shifting the palette)
-    df$setting <- droplevels(
-      factor(df$setting, levels = c("Community", "Isolated", "Asymptomatic"))
-    )
-    tinyplot(
-      density ~ x | setting,
-      data = df,
-      type = type_barplot(beside = TRUE),
-      ylab = "Probability",
-      xlab = "Number of secondary cases",
-      theme = "clean",
-      legend = legend("top")
-    )
+  }
+  # fix a stable group order (Community, Isolated, then Asymptomatic when
+  # shown), which the chart uses for its bars, colours and legend
+  df$setting <- droplevels(
+    factor(df$setting, levels = c("Community", "Isolated", "Asymptomatic"))
+  )
+  df
+}
+
+#' Send the offspring distribution to the browser for an interactive chart
+#'
+#' Sends the offspring distribution probabilities to the browser whenever the
+#' module's transmission inputs change, where the 'plotOffspringDist' handler
+#' in `www/propose_plots.js` draws them as an interactive (Observable Plot)
+#' grouped bar chart. Intended to be called inside a module
+#' [shiny::moduleServer()] block.
+#'
+#' @param input The Shiny `input` reactive of the calling module.
+#' @param session The Shiny `session` of the calling module.
+#' @param box A `character` string: the (un-namespaced) id of the `div` the
+#' chart is drawn into.
+#'
+#' @return Called for its side effect; an [shiny::observe()] observer.
+#' @keywords internal
+offspring_dist_plot <- function(input, session, box) {
+  observe({
+    df <- offspring_dist_data(input)
+    # factor to character: the settings, in their factor (and plot) order
+    df$setting <- as.character(df$setting)
+    session$sendCustomMessage("plotOffspringDist", list(
+      id = session$ns(box),
+      data = df
+    ))
   })
 }
 
@@ -177,7 +195,7 @@ offspring_dist_plot <- function(input) {
 #' module [shiny::moduleServer()] block, with the returned renderer assigned
 #' to a [shiny::plotOutput()] in that module.
 #'
-#' @inheritParams offspring_dist_plot
+#' @inheritParams offspring_dist_data
 #'
 #' @return Output from [shiny::renderPlot()].
 #' @keywords internal
@@ -260,7 +278,7 @@ incubation_dist_plot <- function(input) {
 #' inside a module [shiny::moduleServer()] block, with the returned renderer
 #' assigned to a [shiny::plotOutput()] in that module.
 #'
-#' @inheritParams offspring_dist_plot
+#' @inheritParams offspring_dist_data
 #' @param id_prefix A `character` string prepended to the onset-to-isolation
 #' input IDs read by this plot (e.g. `"dct_"`). Must match the `id_prefix`
 #' passed to the corresponding [delays_input()]. Defaults to `""`
@@ -431,7 +449,7 @@ onset_to_isolation_dist_plot_combined <- function(input,
 #' block, with the returned renderer assigned to a [shiny::plotOutput()] in
 #' that module.
 #'
-#' @inheritParams offspring_dist_plot
+#' @inheritParams offspring_dist_data
 #'
 #' @return Output from [shiny::renderPlot()].
 #' @keywords internal

@@ -31,18 +31,28 @@ function columnsToRows(columns) {
 function redrawOnResize(box, draw) {
   if (box.resizeObserver) return;          // already watching this box
   box.resizeObserver = new ResizeObserver(function () {
-    // redraw only when the box is visible (width above 0) and the chart in
-    // it was drawn at a different width. Comparing with the chart itself
-    // (not a remembered width) also catches a chart redrawn while its tab was
-    // hidden; and redrawing at the box's width makes them equal, so a
-    // redraw that changes the box's height doesn't trigger another one.
-    const chart = box.firstElementChild;
-    const chartWidth = chart ? Number(chart.getAttribute('width')) : 0;
-    if (box.clientWidth > 0 && box.clientWidth !== chartWidth) {
+    // redraw only when the box is visible (width above 0) and its chart was
+    // drawn at a different width (box.chartWidth, recorded by drawChart()).
+    // Comparing with the chart's own width also catches a chart redrawn
+    // while its tab was hidden; and redrawing at the box's width makes them
+    // equal, so a redraw that changes the box's height doesn't trigger another.
+    if (box.clientWidth > 0 && box.clientWidth !== box.chartWidth) {
       draw();
     }
   });
   box.resizeObserver.observe(box);
+}
+
+// Draw a chart into `box`, as wide as the box (640 pixels if the box is
+// hidden, e.g. on another tab, so has no width; redrawOnResize() redraws it
+// at full width once shown). `options` are the chart's Plot.plot() options;
+// `...options` copies them into this object, after the width. Records the
+// width used, for redrawOnResize().
+function drawChart(box, options) {
+  const width = box.clientWidth || 640;
+  const chart = Plot.plot({ width: width, ...options });
+  box.replaceChildren(chart);              // replace the previous chart
+  box.chartWidth = width;
 }
 
 // Explore page: the outbreak charts, cumulative cases and weekly cases (sent
@@ -81,12 +91,8 @@ function drawOutbreakChart(box) {
   // dashed grey cap lines, as in the old plot
   const capStyle = { stroke: 'grey', strokeDasharray: '4,4' };
 
-  const chart = Plot.plot({
-    // size: as wide as the box (640 pixels if the box is hidden, e.g. on
-    // another tab; redrawOnResize() redraws it at full width once shown),
-    // and as tall as the old plot
-    width: box.clientWidth || 640,
-    height: 400,
+  drawChart(box, {
+    height: 400,                                   // as tall as the old plot
     marginLeft: 60,                                // room for the y-axis title
     marginBottom: 45,                              // room for the x-axis title
     marginTop: 20,                                 // so the top dot isn't clipped
@@ -115,9 +121,6 @@ function drawOutbreakChart(box) {
       ...view.marks
     ]
   });
-
-  // replace whatever the box held before (the previous chart)
-  box.replaceChildren(chart);
 }
 
 // Empty chart, before the first simulation: the axes run from 0 to the
@@ -206,3 +209,64 @@ function summaryMarks(x) {
     ]
   };
 }
+
+// Parameter distributions: the offspring distribution, a grouped bar chart of
+// the probability of each number of secondary cases, for community, isolated
+// and (when shown) asymptomatic cases (sent by offspring_dist_plot() in
+// R/distribution_plots.R whenever the transmission inputs change)
+Shiny.addCustomMessageHandler('plotOffspringDist', function (x) {
+  const box = document.getElementById(x.id);
+  box.plotData = x;
+  drawOffspringDist(box);
+  redrawOnResize(box, function () { drawOffspringDist(box); });
+});
+
+// the settings' colours, as in the old (tinyplot) plot's default palette
+const SETTING_COLOURS = {
+  Community: '#4E79A7',
+  Isolated: '#F28E2B',
+  Asymptomatic: '#E15759'
+};
+
+function drawOffspringDist(box) {
+  const rows = columnsToRows(box.plotData.data);
+  // the settings present, in the order R sent them (Community, Isolated,
+  // then Asymptomatic if shown): `new Set()` keeps the unique values in order
+  // of first appearance, and `[...set]` turns them back into an array
+  const settings = [...new Set(rows.map(row => row.setting))];
+
+  drawChart(box, {
+    height: 400,
+    marginLeft: 60, marginBottom: 45, marginTop: 20,
+
+    // grouped bars: fx ("facet x") makes one group per number of secondary
+    // cases, along the bottom; x places one bar per setting inside each group
+    // (no axis of its own, as the legend names the settings)
+    fx: { label: 'Number of secondary cases', labelAnchor: 'center', axis: 'bottom', padding: 0.2 },
+    x: { axis: null, domain: settings },
+    y: { label: 'Probability', labelAnchor: 'center', grid: true },
+
+    // a colour per setting, with a legend above the chart; `.map()` makes a
+    // new array by applying a function to each element, like lapply() in R
+    color: { domain: settings, range: settings.map(s => SETTING_COLOURS[s]), legend: true },
+
+    marks: [
+      Plot.barY(rows, { fx: 'x', x: 'setting', y: 'density', fill: 'setting' }),
+      Plot.ruleY([0]),                             // a baseline at 0
+      // hover tooltip for the bar under the mouse, at any height. The pointer
+      // normally measures distance to a bar's top, partly vertically, and
+      // only within 40 pixels (maxRadius). py: 0 measures every bar from the
+      // same height, so only the horizontal distance counts (otherwise a tall
+      // bar in the next group can win), and maxRadius: Infinity drops the
+      // 40-pixel limit. The tip still sits at the bar's top (y: 'density').
+      Plot.tip(rows, Plot.pointerX({
+        fx: 'x', x: 'setting', y: 'density',
+        py: () => 0,
+        maxRadius: Infinity,
+        channels: { Setting: 'setting', Probability: 'density' },
+        format: { x: false, y: false, Probability: '.3f' }   // 3 decimal places
+      }))
+    ]
+  });
+}
+
