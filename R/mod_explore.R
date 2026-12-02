@@ -146,7 +146,10 @@ explore_ui <- function(id) {
           navset_card_underline(
             nav_panel(
               "Cumulative cases",
-              plotOutput(ns("cumulative_cases")),
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved so
+              # the caption below doesn't move when the chart is drawn
+              div(id = ns("cumulative_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
                 "The cumulative number of cases (by date of symptom onset) over
@@ -159,7 +162,10 @@ explore_ui <- function(id) {
             ),
             nav_panel(
               "Weekly cases",
-              plotOutput(ns("weekly_cases")),
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved so
+              # the caption below doesn't move when the chart is drawn
+              div(id = ns("weekly_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
                 "The number of new cases each week, counted by date of symptom
@@ -283,111 +289,106 @@ explore_server <- function(id) {
         colour = control_prob_to_hex(control()$p)
       ))
     })
-    # trajectory line colours, one per simulated outbreak in simulation order:
-    # green if the outbreak was controlled, red if uncontrolled
-    trajectory_col <- reactive(
-      control_prob_to_hex(detect_extinct(scenario())$extinct)
+    # the caps a simulation ran with, recorded when it runs (eventReactive
+    # reads the inputs then), so the dashed cap lines always match the
+    # results shown, even if a cap input is changed afterwards
+    sim_caps <- eventReactive(scenario(), list(
+      weeks = input$cap_max_days / 7,
+      cases = input$cap_cases
+    ))
+    # the two interactive outbreak charts (Observable Plot): the div each is
+    # drawn into, the column of the simulation results it plots, its y-axis
+    # titles for the Trajectories and Mean & CI views, and whether it has a
+    # case cap line (the weekly chart has none, as in the old plot)
+    outbreak_charts <- list(
+      list(
+        box = "cumulative_cases",
+        column = "cumulative",
+        ylab = "Cumulative number of cases",
+        ylab_summary = "Cumulative number of cases (Mean & 95% CI)",
+        case_cap = TRUE
+      ),
+      list(
+        box = "weekly_cases",
+        column = "weekly_cases",
+        ylab = "Number of cases per week",
+        ylab_summary = "Weekly cases (Mean & 95% CI)",
+        case_cap = FALSE
+      )
     )
-    output$cumulative_cases <- renderPlot({
-      if (input$plot_style == "indiv") {
-        outbreak <- scenario_capped()
-        outbreak <- outbreak[, head(.SD, which.max(cumulative)), by = sim]
-        outbreak_end <- outbreak[, .SD[.N], by = sim]
-        tinyplot(
-          cumulative ~ week | as.factor(sim),
-          data = outbreak,
-          type = "l",
-          lwd = 3,
-          col = trajectory_col(),
-          ylab = "Cumulative number of cases",
-          xlab = "Week",
-          legend = FALSE,
-          theme = "clean"
-        )
-        tinyplot_add(
-          cumulative ~ week | as.factor(sim),
-          data = outbreak_end,
-          type = "p",
-          pch = 19,
-          cex = 1.2
-        )
-      } else {
-        # aggregate data: calculate mean, lower CI (2.5%), and upper CI (97.5%)
-        summ <- aggregate(cumulative ~ week, data = scenario_capped(), FUN = function(x) {
+    # the y-axis title for the chosen view
+    outbreak_ylab <- function(chart) {
+      if (input$plot_style == "summary") chart$ylab_summary else chart$ylab
+    }
+
+    # before the first simulation, draw each outbreak chart empty (axes, cap
+    # lines and a message), so the panel has its final layout from the start.
+    # The empty axes run from 0 to the current caps, and follow the cap inputs
+    # and the Trajectories / Mean & CI buttons until a simulation replaces them
+    observe({
+      req(simulate() == 0, input$cap_max_days >= 1, input$cap_cases >= 1)
+      for (chart in outbreak_charts) {
+        session$sendCustomMessage("plotOutbreakChart", list(
+          id = session$ns(chart$box),
+          empty = TRUE,
+          ylab = outbreak_ylab(chart),
+          cap_weeks = input$cap_max_days / 7,
+          # the case cap line (NULL, sent as null, for the weekly chart)
+          cap_cases = if (chart$case_cap) input$cap_cases,
+          # the top of the empty y-axis
+          y_max = input$cap_cases
+        ))
+      }
+    })
+
+    # build one outbreak chart's data and send it to the browser, where the
+    # 'plotOutbreakChart' handler in www/propose_plots.js draws it into the
+    # chart's div
+    send_outbreak_chart <- function(chart) {
+      outbreak <- scenario_capped()
+      # mean and 95% interval of the column each week, across replicates
+      summ <- aggregate(
+        stats::as.formula(paste(chart$column, "~ week")),
+        data = outbreak,
+        FUN = function(x) {
           c(avg = mean(x), lwr = quantile(x, 0.025), upr = quantile(x, 0.975))
-        })
-        # convert matrix output to columns
-        summ <- do.call(data.frame, summ)
-        names(summ) <- c("week", "mean", "lwr", "upr")
-
-        tinyplot(
-          mean ~ week,
-          data = summ,
-          type = "ribbon",
-          lwd = 3,
-          ymin = summ$lwr, # Define the bottom of the CI ribbon
-          ymax = summ$upr, # Define the top of the CI ribbon
-          fill = "skyblue",
-          col = "steelblue",
-          ylab = "Cumulative number of cases (Mean & 95% CI)",
-          xlab = "Week",
-          theme = "clean"
-        )
-      }
-      abline(v = input$cap_max_days / 7, lty = 2, col = "grey50")
-      abline(h = input$cap_cases, lty = 2, col = "grey50")
+        }
+      )
+      summ <- do.call(data.frame, summ)
+      names(summ) <- c("week", "mean", "lwr", "upr")
+      # each outbreak up to the week it first reaches its final size
+      outbreak <- outbreak[, head(.SD, which.max(cumulative)), by = sim]
+      # whether each row's outbreak was controlled (TRUE/FALSE)
+      status <- detect_extinct(scenario())
+      outbreak[, controlled := sim %in% status[extinct == 1, sim]]
+      session$sendCustomMessage("plotOutbreakChart", list(
+        id = session$ns(chart$box),
+        # which view to draw: "indiv" (Trajectories) or "summary" (Mean & CI)
+        view = input$plot_style,
+        # the plotted column is sent as 'cases', so the browser draws either
+        # chart with the same code
+        data = data.frame(
+          sim = outbreak$sim,
+          week = outbreak$week,
+          cases = outbreak[[chart$column]],
+          controlled = outbreak$controlled
+        ),
+        summary = summ,
+        ylab = outbreak_ylab(chart),
+        # line colours for controlled and uncontrolled outbreaks: the two ends
+        # of the value box's colour scale
+        colours = control_prob_to_hex(c(1, 0)),
+        # the simulation's caps, drawn as dashed lines: time in weeks, and
+        # cases (NULL, sent as null, when the chart has no case cap line)
+        cap_weeks = sim_caps()$weeks,
+        cap_cases = if (chart$case_cap) sim_caps()$cases
+      ))
     }
-
-    )
-    output$weekly_cases <- renderPlot({
-      if (input$plot_style == "indiv") {
-        outbreak <- scenario_capped()
-        outbreak <- outbreak[, head(.SD, which.max(cumulative)), by = sim]
-        outbreak_end <- outbreak[, .SD[.N], by = sim]
-        tinyplot(
-          weekly_cases ~ week | as.factor(sim),
-          data = outbreak,
-          type = "l",
-          lwd = 3,
-          col = trajectory_col(),
-          ylab = "Number of cases per week",
-          xlab = "Week",
-          legend = FALSE,
-          theme = "clean"
-        )
-        tinyplot_add(
-          weekly_cases ~ week | as.factor(sim),
-          data = outbreak_end,
-          type = "p",
-          pch = 19,
-          cex = 1.2
-        )
-
-      } else {
-        # mean & CI
-        summ_w <- aggregate(weekly_cases ~ week, data = scenario_capped(), FUN = function(x) {
-          c(mean = mean(x), lwr = quantile(x, 0.025), upr = quantile(x, 0.975))
-        })
-        summ_w <- do.call(data.frame, summ_w)
-        names(summ_w) <- c("week", "mean", "lwr", "upr")
-
-        tinyplot(
-          mean ~ week,
-          data = summ_w,
-          type = "ribbon",
-          lwd = 3,
-          ymin = summ_w$lwr,
-          ymax = summ_w$upr,
-          fill = "skyblue",
-          col = "steelblue",
-          ylab = "Weekly cases (Mean & 95% CI)",
-          xlab = "Week",
-          theme = "clean"
-        )
-      }
-      abline(v = input$cap_max_days / 7, lty = 2, col = "grey50")
-    }
-    )
+    # after each simulation, and when the Trajectories / Mean & CI view
+    # changes, send both outbreak charts
+    observeEvent(list(scenario(), input$plot_style), {
+      for (chart in outbreak_charts) send_outbreak_chart(chart)
+    })
 
     # Parameter distribution plots ------------------------------------------
     output$offspring_dist_plot <- offspring_dist_plot(input)
