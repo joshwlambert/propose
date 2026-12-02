@@ -396,7 +396,8 @@ manual_ui <- function(id) {
                 p("and two types of data visualisations for each aspect of outbreak
                   data:"),
                 tags$ul(
-                  tags$li("Individual outbreak trajectories"),
+                  tags$li("Individual outbreak trajectories, each coloured green
+                          if the outbreak was controlled and red if it was not"),
                   tags$li("Mean and CI across outbreak replicates")
                 ),
                 p("The results from an outbreak simulation can be visualised using
