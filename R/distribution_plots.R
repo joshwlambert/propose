@@ -187,86 +187,100 @@ offspring_dist_plot <- function(input, session, box) {
   })
 }
 
-#' Render the incubation period probability density
+#' Incubation period probability density
 #'
-#' Builds a [shiny::renderPlot()] that draws the incubation period probability
-#' density function under the user-selected parametric distribution
-#' (`"lnorm"`, `"gamma"` or `"weibull"`). Intended to be called inside a
-#' module [shiny::moduleServer()] block, with the returned renderer assigned
-#' to a [shiny::plotOutput()] in that module.
+#' Computes the incubation period probability density under the
+#' user-selected parametric distribution (`"lnorm"`, `"gamma"` or
+#' `"weibull"`, or a gamma distribution from the basic UI's mean and
+#' variability), from 0 to its 99th percentile, for the incubation period
+#' plots. Uses [shiny::req()] to stop silently while inputs are missing or
+#' invalid.
 #'
 #' @inheritParams offspring_dist_data
 #'
-#' @return Output from [shiny::renderPlot()].
+#' @return A `data.frame` with columns `x` (days) and `y` (density), at 200
+#' evenly spaced points.
 #' @keywords internal
-incubation_dist_plot <- function(input) {
-  renderPlot({
-    # handle different parameterisation from basic and advanced UIs
-    if (isTRUE(input$incubation_ui == "basic")) {
-      # guard for startup where input is NULL before the radioButtons registers
-      req(input$basic_incubation_variability)
-      req(!is.na(input$basic_incubation_mean), input$basic_incubation_mean > 0)
-      shape <- BASIC_DELAY_SHAPE[[input$basic_incubation_variability]]
-      scale <- input$basic_incubation_mean / shape
-      q_max <- qgamma(0.99, shape = shape, scale = scale)
+incubation_dist_data <- function(input) {
+  # handle different parameterisation from basic and advanced UIs
+  if (isTRUE(input$incubation_ui == "basic")) {
+    # guard for startup where input is NULL before the radioButtons registers
+    req(input$basic_incubation_variability)
+    req(!is.na(input$basic_incubation_mean), input$basic_incubation_mean > 0)
+    shape <- BASIC_DELAY_SHAPE[[input$basic_incubation_variability]]
+    scale <- input$basic_incubation_mean / shape
+    q_max <- qgamma(0.99, shape = shape, scale = scale)
+    x <- seq(0, q_max, length.out = 200)
+    y <- dgamma(x, shape = shape, scale = scale)
+  } else {
+    req(input$incubation_distribution)
+    if (input$incubation_distribution == "lnorm") {
+      req(!is.na(input$incubation_meanlog), !is.na(input$incubation_sdlog))
+      req(input$incubation_sdlog > 0)
+      q_max <- qlnorm(
+        0.99,
+        meanlog = input$incubation_meanlog,
+        sdlog = input$incubation_sdlog
+      )
       x <- seq(0, q_max, length.out = 200)
-      y <- dgamma(x, shape = shape, scale = scale)
-    } else {
-      req(input$incubation_distribution)
-      if (input$incubation_distribution == "lnorm") {
-        req(!is.na(input$incubation_meanlog), !is.na(input$incubation_sdlog))
-        req(input$incubation_sdlog > 0)
-        q_max <- qlnorm(
-          0.99,
-          meanlog = input$incubation_meanlog,
-          sdlog = input$incubation_sdlog
-        )
-        x <- seq(0, q_max, length.out = 200)
-        y <- dlnorm(
-          x,
-          meanlog = input$incubation_meanlog,
-          sdlog = input$incubation_sdlog
-        )
-      } else if (input$incubation_distribution == "gamma") {
-        req(!is.na(input$incubation_shape), !is.na(input$incubation_scale))
-        req(input$incubation_shape > 0, input$incubation_scale > 0)
-        q_max <- qgamma(
-          0.99,
-          shape = input$incubation_shape,
-          scale = input$incubation_scale
-        )
-        x <- seq(0, q_max, length.out = 200)
-        y <- dgamma(
-          x,
-          shape = input$incubation_shape,
-          scale = input$incubation_scale
-        )
-      } else if (input$incubation_distribution == "weibull") {
-        req(!is.na(input$incubation_shape), !is.na(input$incubation_scale))
-        req(input$incubation_shape > 0, input$incubation_scale > 0)
-        q_max <- qweibull(
-          0.99,
-          shape = input$incubation_shape,
-          scale = input$incubation_scale
-        )
-        x <- seq(0, q_max, length.out = 200)
-        y <- dweibull(
-          x,
-          shape = input$incubation_shape,
-          scale = input$incubation_scale
-        )
-      }
+      y <- dlnorm(
+        x,
+        meanlog = input$incubation_meanlog,
+        sdlog = input$incubation_sdlog
+      )
+    } else if (input$incubation_distribution == "gamma") {
+      req(!is.na(input$incubation_shape), !is.na(input$incubation_scale))
+      req(input$incubation_shape > 0, input$incubation_scale > 0)
+      q_max <- qgamma(
+        0.99,
+        shape = input$incubation_shape,
+        scale = input$incubation_scale
+      )
+      x <- seq(0, q_max, length.out = 200)
+      y <- dgamma(
+        x,
+        shape = input$incubation_shape,
+        scale = input$incubation_scale
+      )
+    } else if (input$incubation_distribution == "weibull") {
+      req(!is.na(input$incubation_shape), !is.na(input$incubation_scale))
+      req(input$incubation_shape > 0, input$incubation_scale > 0)
+      q_max <- qweibull(
+        0.99,
+        shape = input$incubation_shape,
+        scale = input$incubation_scale
+      )
+      x <- seq(0, q_max, length.out = 200)
+      y <- dweibull(
+        x,
+        shape = input$incubation_shape,
+        scale = input$incubation_scale
+      )
     }
-    tinyplot(
-      y ~ x,
-      data = data.frame(x = x, y = y),
-      type = "l",
-      lwd = 3,
-      col = "steelblue",
-      ylab = "Density",
+  }
+  data.frame(x = x, y = y)
+}
+
+#' Send the incubation period density to the browser for an interactive chart
+#'
+#' Sends the incubation period density to the browser whenever the module's
+#' incubation period inputs change, where the 'plotDensity' handler in
+#' `www/propose_plots.js` draws it as an interactive (Observable Plot) line
+#' chart. Intended to be called inside a module [shiny::moduleServer()] block.
+#'
+#' @inheritParams offspring_dist_plot
+#'
+#' @return Called for its side effect; an [shiny::observe()] observer.
+#' @keywords internal
+incubation_dist_plot <- function(input, session, box) {
+  observe({
+    session$sendCustomMessage("plotDensity", list(
+      id = session$ns(box),
+      data = incubation_dist_data(input),
       xlab = "Incubation period (days)",
-      theme = "clean"
-    )
+      ylab = "Density",
+      colour = "steelblue"
+    ))
   })
 }
 
