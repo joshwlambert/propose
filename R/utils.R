@@ -286,6 +286,36 @@ control_stats <- function(scenario) {
   list(p = k / n, lower = ci[1], upper = ci[2])
 }
 
+#' Convert a probability of outbreak control to a hex colour code
+#'
+#' @description
+#' Maps a probability of outbreak control onto a red (0, no outbreaks
+#' controlled) to green (1, all outbreaks controlled) scale.
+#'
+#' The hue is interpolated in HCL space (red, through orange and olive, to
+#' green) at a fixed luminance, so no part of the scale looks lighter or
+#' darker than another, and the value box's white text stays readable at every
+#' probability (contrast against white between 4.8:1 and 5.0:1, above the WCAG
+#' AA minimum of 4.5:1).
+#'
+#' @param p A `numeric` scalar: the probability of outbreak control, in
+#' \[0, 1\], as returned in `$p` by [control_stats()].
+#'
+#' @return A `character` string: a hex colour code returned by
+#' [grDevices::hcl()].
+#' @keywords internal
+control_prob_to_hex <- function(p) {
+  grDevices::hcl(
+    # red (12) to green (130)
+    h = 12 + p * (130 - 12),
+    # vivid at both ends; fixup trims what sRGB can't show
+    c = 110 - 20 * p,
+    # fixed luminance
+    l = 47,
+    fixup = TRUE
+  )
+}
+
 #' Caption reporting the confidence interval from [control_stats()]
 #'
 #' @param stats A `list` as returned by [control_stats()], or `NULL`.
