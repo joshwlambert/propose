@@ -270,3 +270,39 @@ function drawOffspringDist(box) {
   });
 }
 
+
+// Parameter distributions: a probability density curve, such as the
+// incubation period (sent by incubation_dist_plot() in R/distribution_plots.R
+// whenever its inputs change). R sends the curve (columns x and y) with the
+// axis titles and the line colour, so other density plots can reuse this.
+Shiny.addCustomMessageHandler('plotDensity', function (x) {
+  const box = document.getElementById(x.id);
+  box.plotData = x;
+  drawDensity(box);
+  redrawOnResize(box, function () { drawDensity(box); });
+});
+
+function drawDensity(box) {
+  const x = box.plotData;
+  const rows = columnsToRows(x.data);
+
+  drawChart(box, {
+    height: 400,
+    marginLeft: 60, marginBottom: 45, marginTop: 20,
+    x: { label: x.xlab, labelAnchor: 'center', grid: true },
+    y: { label: x.ylab, labelAnchor: 'center', grid: true },
+    marks: [
+      Plot.ruleY([0]),                             // a baseline at 0
+      Plot.line(rows, { x: 'x', y: 'y', stroke: x.colour, strokeWidth: 3 }),
+      // hover tooltip: the point on the curve nearest the mouse along the x
+      // axis (x is the days, y the density), to 1 and 3 decimal places.
+      // maxRadius: Infinity shows it at any height, not just within 40
+      // pixels of the curve
+      Plot.tip(rows, Plot.pointerX({
+        x: 'x', y: 'y',
+        maxRadius: Infinity,
+        format: { x: '.1f', y: '.3f' }
+      }))
+    ]
+  });
+}

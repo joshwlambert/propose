@@ -2,21 +2,25 @@
 % Please edit documentation in R/distribution_plots.R
 \name{incubation_dist_plot}
 \alias{incubation_dist_plot}
-\title{Render the incubation period probability density}
+\title{Send the incubation period density to the browser for an interactive chart}
 \usage{
-incubation_dist_plot(input)
+incubation_dist_plot(input, session, box)
 }
 \arguments{
 \item{input}{The Shiny \code{input} reactive of the calling module.}
+
+\item{session}{The Shiny \code{session} of the calling module.}
+
+\item{box}{A \code{character} string: the (un-namespaced) id of the \code{div} the
+chart is drawn into.}
 }
 \value{
-Output from \code{\link[shiny:renderPlot]{shiny::renderPlot()}}.
+Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} observer.
 }
 \description{
-Builds a \code{\link[shiny:renderPlot]{shiny::renderPlot()}} that draws the incubation period probability
-density function under the user-selected parametric distribution
-(\code{"lnorm"}, \code{"gamma"} or \code{"weibull"}). Intended to be called inside a
-module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block, with the returned renderer assigned
-to a \code{\link[shiny:plotOutput]{shiny::plotOutput()}} in that module.
+Sends the incubation period density to the browser whenever the module's
+incubation period inputs change, where the 'plotDensity' handler in
+\code{www/propose_plots.js} draws it as an interactive (Observable Plot) line
+chart. Intended to be called inside a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }
 \keyword{internal}
