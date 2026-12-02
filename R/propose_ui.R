@@ -344,7 +344,13 @@ app_header <- function() {
          el.style.color = '#fff';
        });"
     )),
-    tags$script(src = "embed.js")
+    tags$script(src = "embed.js"),
+    # interactive plots: Observable Plot (https://observablehq.com/plot/),
+    # which is built on D3, so D3 must load first
+    tags$script(src = "lib/d3-7.9.2.min.js"),
+    tags$script(src = "lib/plot-0.6.19.umd.min.js"),
+    # propose's own interactive plot code, which uses the two libraries above
+    tags$script(src = "propose_plots.js")
   )
 }
 
