@@ -1,0 +1,208 @@
+// Interactive plots for propose, drawn in the browser with Observable Plot
+// (https://observablehq.com/plot/).
+//
+// Each plot works the same way: after a simulation, the app's R code sends the
+// plot's data with session$sendCustomMessage(), and a handler here draws the
+// chart into an empty div on the page.
+
+// A data frame sent from R arrives column by column:
+//   { sim: [1, 1, 2, ...], week: [0, 1, 0, ...], cases: [5, 21, 5, ...] }
+// Observable Plot works with an array of rows instead:
+//   [{ sim: 1, week: 0, cases: 5 }, { sim: 1, week: 1, cases: 21 }, ...]
+function columnsToRows(columns) {
+  const names = Object.keys(columns);     // the column names, e.g. ['sim', 'week', 'cases']
+  const nRows = columns[names[0]].length;  // every column has the same length
+  const rows = [];
+  for (let i = 0; i < nRows; i++) {        // for each row number i (counting from 0)...
+    const row = {};
+    for (const name of names) {            // ...take the i-th value of every column
+      row[name] = columns[name][i];
+    }
+    rows.push(row);                        // and add the row to the end of the array
+  }
+  return rows;
+}
+
+// Redraw a chart whenever its box changes width: when the browser window is
+// resized, or when the tab the chart is on is shown (a hidden box has no
+// width, so its chart was drawn at a fallback size). `draw` is the function
+// that draws the chart. A ResizeObserver is a browser feature that calls a
+// function each time an element changes size.
+function redrawOnResize(box, draw) {
+  if (box.resizeObserver) return;          // already watching this box
+  box.resizeObserver = new ResizeObserver(function () {
+    // redraw only when the box is visible (width above 0) and the chart in
+    // it was drawn at a different width. Comparing with the chart itself
+    // (not a remembered width) also catches a chart redrawn while its tab was
+    // hidden; and redrawing at the box's width makes them equal, so a
+    // redraw that changes the box's height doesn't trigger another one.
+    const chart = box.firstElementChild;
+    const chartWidth = chart ? Number(chart.getAttribute('width')) : 0;
+    if (box.clientWidth > 0 && box.clientWidth !== chartWidth) {
+      draw();
+    }
+  });
+  box.resizeObserver.observe(box);
+}
+
+// Explore page: the outbreak charts, cumulative cases and weekly cases (sent
+// by send_outbreak_chart() in R/mod_explore.R). Both charts use this code: R
+// sends the plotted column as 'cases', with the chart's axis title and caps.
+// The handler keeps the data on the box, so the chart can be redrawn at a new
+// width without asking R for the data again.
+Shiny.addCustomMessageHandler('plotOutbreakChart', function (x) {
+  // x is what R sent: list(id = ..., data = ...) arrives as { id: ..., data: ... }
+  console.log('plotOutbreakChart received:', x);
+
+  const box = document.getElementById(x.id);
+  box.plotData = x;                        // keep this simulation's data on the box
+  drawOutbreakChart(box);
+  redrawOnResize(box, function () { drawOutbreakChart(box); });
+});
+
+// Draw an outbreak chart into `box`, from the data kept on it: empty before
+// the first simulation (x.empty), otherwise in the view chosen with the
+// Trajectories / Mean & CI buttons (x.view)
+function drawOutbreakChart(box) {
+  const x = box.plotData;
+
+  // the marks to draw, and the largest value they reach (used below to decide
+  // whether to draw the case cap line); the empty chart also sets the axis
+  // ranges, as it has no data for Plot to fit them to
+  let view;
+  if (x.empty) {
+    view = emptyMarks(x);
+  } else if (x.view === 'summary') {
+    view = summaryMarks(x);
+  } else {
+    view = trajectoryMarks(x);
+  }
+
+  // dashed grey cap lines, as in the old plot
+  const capStyle = { stroke: 'grey', strokeDasharray: '4,4' };
+
+  const chart = Plot.plot({
+    // size: as wide as the box (640 pixels if the box is hidden, e.g. on
+    // another tab; redrawOnResize() redraws it at full width once shown),
+    // and as tall as the old plot
+    width: box.clientWidth || 640,
+    height: 400,
+    marginLeft: 60,                                // room for the y-axis title
+    marginBottom: 45,                              // room for the x-axis title
+    marginTop: 20,                                 // so the top dot isn't clipped
+
+    // axes: titles in words, light grid lines like the old plot
+    // (domain is the axis range: set only for the empty chart; when it is
+    // undefined, Plot fits the axis to the data as usual)
+    x: { label: 'Week', labelAnchor: 'center', grid: true, domain: view.xDomain },
+    y: { label: x.ylab, labelAnchor: 'center', grid: true, domain: view.yDomain },
+
+    // the colour scale: which colour each value of 'controlled' gets
+    // (x.colours is [green, red], sent from R with the data)
+    color: { domain: [true, false], range: x.colours },
+
+    marks: [
+      // the time cap: a vertical line at the simulation's maximum time
+      Plot.ruleX([x.cap_weeks], capStyle),
+      // the case cap: a horizontal line, if the chart has one (x.cap_cases is
+      // null for weekly cases) and the data reach it, because Plot fits the
+      // axes around every mark and a cap far above the data would squash
+      // them (in the old plot it is simply out of view). `&&` means "and";
+      // `test ? a : b` means "if test then a, else b"; Plot ignores a null mark.
+      x.cap_cases !== null && view.max >= x.cap_cases ? Plot.ruleY([x.cap_cases], capStyle) : null,
+      // then the view's own marks; `...` spreads an array's items into this
+      // one, like c() joining two vectors in R
+      ...view.marks
+    ]
+  });
+
+  // replace whatever the box held before (the previous chart)
+  box.replaceChildren(chart);
+}
+
+// Empty chart, before the first simulation: the axes run from 0 to the
+// current caps, with a message in the middle of the plotting area
+function emptyMarks(x) {
+  return {
+    max: x.y_max,
+    xDomain: [0, x.cap_weeks],
+    yDomain: [0, x.y_max],
+    marks: [
+      // frameAnchor 'middle' places the text in the centre of the plotting
+      // area, whatever the axis ranges
+      Plot.text(["Click 'Simulate outbreak' to see projections"], {
+        frameAnchor: 'middle', fontSize: 14, fill: 'grey'
+      })
+    ]
+  };
+}
+
+// Trajectories view: one line per simulated outbreak, green if controlled and
+// red if not, with a dot at its end and a hover tooltip
+function trajectoryMarks(x) {
+  const rows = columnsToRows(x.data);
+  return {
+    // the largest case count in any outbreak: d3.max() is like max() in R,
+    // and `row => row.cases` is a small function (an "arrow function", like
+    // \(row) row$cases in R) that picks the value to use
+    max: d3.max(rows, row => row.cases),
+    marks: [
+      // one line per simulated outbreak: z splits the rows into separate
+      // lines by their 'sim' value (like `| sim` in a tinyplot formula), and
+      // stroke colours each line by whether that outbreak was controlled
+      Plot.line(rows, {
+        x: 'week', y: 'cases', z: 'sim', stroke: 'controlled',
+        strokeWidth: 3                             // like lwd = 3
+      }),
+      // a dot at the end of each outbreak: the selectLast transform keeps
+      // only the last row of each 'sim' (each line), so R sends no extra data
+      Plot.dot(rows, Plot.selectLast({
+        x: 'week', y: 'cases', z: 'sim', fill: 'controlled',
+        r: 4                                       // dot radius, in pixels
+      })),
+      // hover tooltip: the pointer transform keeps only the row nearest the
+      // mouse, and the tip mark shows that row's values in a box. Listed last
+      // so it is drawn on top of everything else.
+      Plot.tip(rows, Plot.pointer({
+        x: 'week', y: 'cases',
+        // extra rows in the tooltip, as label: value
+        channels: {
+          Outbreak: 'sim',
+          Controlled: row => row.controlled ? 'Yes' : 'No'
+        }
+      }))
+    ]
+  };
+}
+
+// Mean & CI view: the mean across replicates each week, with a shaded band
+// for the 95% interval, and a hover tooltip for the week under the mouse
+function summaryMarks(x) {
+  const rows = columnsToRows(x.summary);           // columns week, mean, lwr, upr
+  return {
+    max: d3.max(rows, row => row.upr),             // the top of the band
+    marks: [
+      // the 95% interval band: areaY fills between a lower edge (y1) and an
+      // upper edge (y2) at each x, like a tinyplot "ribbon"
+      // fillOpacity 0.25 makes it pale and see-through, like the old ribbon
+      Plot.areaY(rows, { x: 'week', y1: 'lwr', y2: 'upr', fill: 'skyblue', fillOpacity: 0.25 }),
+      // the mean, drawn over the band
+      Plot.line(rows, { x: 'week', y: 'mean', stroke: 'steelblue', strokeWidth: 3 }),
+      // hover tooltip: pointerX picks the row nearest the mouse along the x
+      // axis only, so hovering anywhere above or below a week shows that week
+      Plot.tip(rows, Plot.pointerX({
+        x: 'week', y: 'mean',
+        // the tooltip's lines, in order, as label: column
+        channels: { Week: 'week', Mean: 'mean', 'Lower 95%': 'lwr', 'Upper 95%': 'upr' },
+        format: {
+          // hide the automatic x and y lines (they repeat Week and Mean, with
+          // the long axis titles as labels)
+          x: false, y: false,
+          // ',.0f' is a d3 number format: "thousands separators, no
+          // decimals" (like format(round(x), big.mark = ",") in R)
+          Mean: ',.0f', 'Lower 95%': ',.0f', 'Upper 95%': ',.0f'
+        }
+      }))
+    ]
+  };
+}
