@@ -151,7 +151,8 @@ explore_ui <- function(id) {
                 class = "small text-muted mt-2",
                 "The cumulative number of cases (by date of symptom onset) over
                 the course of each outbreak. The Trajectories view shows one line
-                per simulated outbreak; the Mean & CI view shows the mean across
+                per simulated outbreak, green if it was controlled and red if it
+                was not; the Mean & CI view shows the mean across
                 replicates with a 95% interval. Dashed lines mark the maximum
                 case and time caps at which the simulation stops."
               )
@@ -163,7 +164,8 @@ explore_ui <- function(id) {
                 class = "small text-muted mt-2",
                 "The number of new cases each week, counted by date of symptom
                 onset. The Trajectories view shows one line per simulated
-                outbreak; the Mean & CI view shows the mean across replicates
+                outbreak, green if it was controlled and red if it was not; the
+                Mean & CI view shows the mean across replicates
                 with a 95% interval."
               ),
               div(
@@ -281,6 +283,11 @@ explore_server <- function(id) {
         colour = control_prob_to_hex(control()$p)
       ))
     })
+    # trajectory line colours, one per simulated outbreak in simulation order:
+    # green if the outbreak was controlled, red if uncontrolled
+    trajectory_colours <- reactive(
+      control_prob_to_hex(detect_extinct(scenario())$extinct)
+    )
     output$cumulative_cases <- renderPlot({
       if (input$plot_style == "indiv") {
         outbreak <- scenario_capped()
@@ -291,6 +298,7 @@ explore_server <- function(id) {
           data = outbreak,
           type = "l",
           lwd = 3,
+          col = trajectory_colours(),
           ylab = "Cumulative number of cases",
           xlab = "Week",
           legend = FALSE,
@@ -301,7 +309,8 @@ explore_server <- function(id) {
           data = outbreak_end,
           type = "p",
           pch = 19,
-          cex = 1.2
+          cex = 1.2,
+          col = trajectory_colours()
         )
       } else {
         # aggregate data: calculate mean, lower CI (2.5%), and upper CI (97.5%)
@@ -341,6 +350,7 @@ explore_server <- function(id) {
           data = outbreak,
           type = "l",
           lwd = 3,
+          col = trajectory_colours(),
           ylab = "Number of cases per week",
           xlab = "Week",
           legend = FALSE,
@@ -351,7 +361,8 @@ explore_server <- function(id) {
           data = outbreak_end,
           type = "p",
           pch = 19,
-          cex = 1.2
+          cex = 1.2,
+          col = trajectory_colours()
         )
 
       } else {
