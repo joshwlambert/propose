@@ -331,3 +331,80 @@ function drawDensity(box) {
     ]
   });
 }
+
+// A line with points over one or more shaded bands (e.g. confidence
+// intervals), with an optional dashed horizontal reference line, such as the
+// Tracing Effectiveness results by level of contact tracing (sent by
+// R/mod_tracing_effectiveness.R after each simulation). R sends:
+//   x.data     columns x and y (the line), plus each band's lower and upper
+//   x.bands    an array of bands, drawn in order (widest first), each
+//              { lower: column, upper: column, label: '95%', opacity: 0.15 }
+//   x.xlab, x.ylab, x.xDomain, x.yDomain   axis titles and ranges
+//   x.colour   the line, point and band colour (a hex code)
+//   x.hline    optional: the y position of a dashed reference line
+//   x.empty    true before the first simulation, with x.emptyText, a prompt
+Shiny.addCustomMessageHandler('plotLineBands', function (x) {
+  const box = document.getElementById(x.id);
+  box.plotData = x;
+  drawLineBands(box);
+  redrawOnResize(box, function () { drawLineBands(box); });
+});
+
+function drawLineBands(box) {
+  const x = box.plotData;
+  // before the first simulation: axes and a prompt in the middle
+  const marks = x.empty ? [
+    Plot.text([x.emptyText], { frameAnchor: 'middle', fontSize: 14, fill: 'grey' })
+  ] : lineBandsMarks(x, columnsToRows(x.data));
+
+  drawChart(box, {
+    height: 400,
+    // marginRight leaves room for the last tick label and the last point
+    marginLeft: 60, marginRight: 25, marginBottom: 45, marginTop: 20,
+    x: { label: x.xlab, labelAnchor: 'center', grid: true, domain: x.xDomain },
+    y: { label: x.ylab, labelAnchor: 'center', grid: true, domain: x.yDomain },
+    marks: marks
+  });
+}
+
+function lineBandsMarks(x, rows) {
+  // each band: an area filled between y1 (its lower column) and y2 (its
+  // upper column). map() turns the array of bands into an array of marks
+  const bandMarks = x.bands.map(band => Plot.areaY(rows, {
+    x: 'x', y1: band.lower, y2: band.upper,
+    fill: x.colour, fillOpacity: band.opacity
+  }));
+
+  // the tooltip's extra rows: a lower and upper value for each band, e.g.
+  // { 'Lower 95%': 'lwr', 'Upper 95%': 'upr' }, each rounded to 1 decimal
+  // place. forEach runs the code once for each band
+  const channels = {};
+  const format = { x: '.0f', y: '.1f' };
+  x.bands.forEach(band => {
+    channels['Lower ' + band.label] = band.lower;
+    channels['Upper ' + band.label] = band.upper;
+    format['Lower ' + band.label] = '.1f';
+    format['Upper ' + band.label] = '.1f';
+  });
+
+  return [
+    // ... spreads the band marks into this array, one element each
+    ...bandMarks,
+    // optional dashed reference line (R sends x.hline only when it wants one)
+    x.hline != null ? Plot.ruleY([x.hline], { stroke: 'grey', strokeDasharray: '6,4' }) : null,
+    // the estimate: a line joining the points, with a point at each
+    Plot.line(rows, { x: 'x', y: 'y', stroke: x.colour, strokeWidth: 3 }),
+    Plot.dot(rows, { x: 'x', y: 'y', fill: x.colour, r: 5 }),
+    // hover tooltip: the point nearest the mouse, shown only within 30
+    // pixels of it. Plot.pointer measures the distance in both directions
+    // (pointerX would mostly ignore height, showing the tooltip far above or
+    // below a point). format rounds x to a whole number and the rest to 1
+    // decimal place
+    Plot.tip(rows, Plot.pointer({
+      x: 'x', y: 'y',
+      maxRadius: 30,
+      channels: channels,
+      format: format
+    }))
+  ];
+}
