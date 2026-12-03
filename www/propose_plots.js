@@ -606,3 +606,99 @@ function stackedBarsMarks(x, rows) {
     Plot.ruleY([0])
   ];
 }
+
+// Point ranges: a point estimate with an interval for each category, such as
+// the probability of outbreak control for each scenario on Compare (sent by
+// R/mod_compare.R after each comparison). R sends:
+//   x.data         columns category, value, lower and upper
+//   x.categories   the categories, in order, with x.colours (a colour for
+//                  each; without them, every category is steel blue)
+//   x.horizontal   true: categories down the side, values along the bottom
+//                  (the first category at the top); false: categories along
+//                  the bottom
+//   x.valueAxis, x.valueDomain   the value axis title and range, and
+//                  x.categoryAxis, an optional category axis title
+//   x.categoryName, x.valueName, x.valueFormat   tooltip labels and rounding
+//   x.empty        true before the first run, with x.emptyText, a prompt
+Shiny.addCustomMessageHandler('plotPointRange', function (x) {
+  const box = document.getElementById(x.id);
+  box.plotData = x;
+  drawPointRange(box);
+  redrawOnResize(box, function () { drawPointRange(box); });
+});
+
+function drawPointRange(box) {
+  const x = box.plotData;
+  const marks = x.empty ? [
+    Plot.text([x.emptyText], { frameAnchor: 'middle', fontSize: 14, fill: 'grey' })
+  ] : pointRangeMarks(x, columnsToRows(x.data));
+
+  // the two axes: the categories (a band scale, one slot each, in the order
+  // R sent) and the values. Which is x and which is y depends on direction
+  // (labelAnchor centres the optional title, like the value axis; it only
+  // shows when R sends x.categoryAxis, as Tracing Strategies will)
+  const categoryScale = {
+    type: 'band', domain: x.categories, label: x.categoryAxis || null, labelAnchor: 'center'
+  };
+  // inset: 10 leaves 10 pixels inside each end of the value axis, so a point
+  // at the end of the range (e.g. a probability of 0) clears the category
+  // names
+  const valueScale = {
+    domain: x.valueDomain, label: x.valueAxis, labelAnchor: 'center', grid: true,
+    inset: 10
+  };
+  // horizontal: room on the left for the category names, roughly 6 pixels
+  // per character of the longest one (d3.max, like max() in R)
+  const longest = x.categories ? d3.max(x.categories, c => c.length) : 0;
+
+  drawChart(box, {
+    height: 400,
+    marginLeft: x.horizontal ? Math.max(60, longest * 6 + 20) : 60,
+    marginRight: 25, marginBottom: 45, marginTop: 20,
+    x: x.horizontal ? valueScale : categoryScale,
+    y: x.horizontal ? categoryScale : valueScale,
+    // a colour per category, if R sent them (no legend: the axis names them)
+    color: x.colours ? { domain: x.categories, range: x.colours } : undefined,
+    marks: marks
+  });
+}
+
+function pointRangeMarks(x, rows) {
+  // each category's colour: from the colour scale if R sent colours,
+  // otherwise steel blue
+  const colour = x.colours ? 'category' : '#4682B4';
+  // the tooltip's rows: the category and value (labelled for the tooltip),
+  // then the interval, rounded as R asked
+  const channels = {
+    [x.categoryName]: 'category',
+    [x.valueName]: 'value',
+    'Lower 95%': 'lower',
+    'Upper 95%': 'upper'
+  };
+  const format = {
+    x: false, y: false, stroke: false,
+    [x.categoryName]: true,
+    [x.valueName]: x.valueFormat,
+    'Lower 95%': x.valueFormat,
+    'Upper 95%': x.valueFormat
+  };
+
+  if (x.horizontal) {
+    return [
+      // the interval: a horizontal line from lower to upper (x1 to x2) in
+      // each category's row
+      Plot.ruleY(rows, { y: 'category', x1: 'lower', x2: 'upper', stroke: colour, strokeWidth: 3 }),
+      // the estimate: a point on the line
+      Plot.dot(rows, { y: 'category', x: 'value', fill: colour, r: 6 }),
+      // hover tooltip: anywhere along a category's row shows it (pointerY
+      // picks the row nearest the mouse vertically)
+      Plot.tip(rows, Plot.pointerY({ y: 'category', x: 'value', channels: channels, format: format }))
+    ];
+  }
+  return [
+    // the same, upright: a vertical line from lower to upper (y1 to y2)
+    Plot.ruleX(rows, { x: 'category', y1: 'lower', y2: 'upper', stroke: colour, strokeWidth: 3 }),
+    Plot.dot(rows, { x: 'category', y: 'value', fill: colour, r: 6 }),
+    Plot.tip(rows, Plot.pointerX({ x: 'category', y: 'value', channels: channels, format: format }))
+  ];
+}
