@@ -5,31 +5,64 @@
 // plot's data with session$sendCustomMessage(), and a handler here draws the
 // chart into an empty div on the page.
 
-// A data frame sent from R arrives column by column:
-//   { sim: [1, 1, 2, ...], week: [0, 1, 0, ...], cases: [5, 21, 5, ...] }
-// Observable Plot works with an array of rows instead:
-//   [{ sim: 1, week: 0, cases: 5 }, { sim: 1, week: 1, cases: 21 }, ...]
+/**
+ * Convert a data frame sent from R into an array of rows.
+ *
+ * A data frame sent from R arrives column by column:
+ * ```
+ * { sim: [1, 1, 2, ...], week: [0, 1, 0, ...], cases: [5, 21, 5, ...] }
+ * ```
+ * Observable Plot works with an array of rows instead:
+ * ```
+ * [{ sim: 1, week: 0, cases: 5 }, { sim: 1, week: 1, cases: 21 }, ...]
+ * ```
+ *
+ * @param {Object<string, Array>} columns - The data frame as R sends it: one
+ *   array per column, all the same length.
+ *
+ * @returns {Array<Object>} One object per row, with a property per column.
+ */
 function columnsToRows(columns) {
-  const names = Object.keys(columns);     // the column names, e.g. ['sim', 'week', 'cases']
-  const nRows = columns[names[0]].length;  // every column has the same length
+  // the column names, e.g. ['sim', 'week', 'cases']
+  const names = Object.keys(columns);
+  // every column has the same length
+  const nRows = columns[names[0]].length;
   const rows = [];
-  for (let i = 0; i < nRows; i++) {        // for each row number i (counting from 0)...
+  // for each row number i (counting from 0)...
+  for (let i = 0; i < nRows; i++) {
     const row = {};
-    for (const name of names) {            // ...take the i-th value of every column
+    // ...take the i-th value of every column
+    for (const name of names) {
       row[name] = columns[name][i];
     }
-    rows.push(row);                        // and add the row to the end of the array
+    // and add the row to the end of the array
+    rows.push(row);
   }
   return rows;
 }
 
-// Redraw a chart whenever its box changes width: when the browser window is
-// resized, or when the tab the chart is on is shown (a hidden box has no
-// width, so its chart was drawn at a fallback size). `draw` is the function
-// that draws the chart. A ResizeObserver is a browser feature that calls a
-// function each time an element changes size.
+/**
+ * Redraw a chart whenever its box changes width.
+ *
+ * The box changes width when the browser window is resized, or when the tab
+ * the chart is on is shown (a hidden box has no width, so its chart was drawn
+ * at a fallback size). The chart is only redrawn when the box is visible and
+ * its width differs from the width the chart was drawn at.
+ *
+ * Uses a `ResizeObserver`, a browser feature that calls a function each time
+ * an element changes size.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into. Its
+ *   `resizeObserver` property is set the first time, so a box is only watched
+ *   once.
+ * @param {Function} draw - Draws the chart into `box`, from the data stored on
+ *   it; called with no arguments.
+ *
+ * @returns {void} Nothing: called for its side effect of watching `box`.
+ */
 function redrawOnResize(box, draw) {
-  if (box.resizeObserver) return;          // already watching this box
+  // already watching this box
+  if (box.resizeObserver) return;
   box.resizeObserver = new ResizeObserver(function () {
     // redraw only when the box is visible (width above 0) and its chart was
     // drawn at a different width (box.chartWidth, recorded by drawChart()).
@@ -43,15 +76,32 @@ function redrawOnResize(box, draw) {
   box.resizeObserver.observe(box);
 }
 
-// Draw a chart into `box`, as wide as the box (640 pixels if the box is
-// hidden, e.g. on another tab, so has no width; redrawOnResize() redraws it
-// at full width once shown). `options` are the chart's Plot.plot() options;
-// `...options` copies them into this object, after the width. Records the
-// width used, for redrawOnResize().
+/**
+ * Draw an Observable Plot chart into a box, as wide as the box.
+ *
+ * Replaces any chart already in the box. If the box is hidden (for example,
+ * on another tab) it has no width, so the chart is drawn 640 pixels wide;
+ * {@link redrawOnResize} redraws it at full width once the box is shown.
+ *
+ * Every chart in this file is drawn with this function, so the width
+ * handling is in one place.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into. Its
+ *   `chartWidth` property is set to the width the chart was drawn at, for
+ *   {@link redrawOnResize}.
+ * @param {Object} options - The chart's `Plot.plot()` options, such as
+ *   `height`, `x`, `y` and `marks`. The width is set here, so it should not be
+ *   included.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawChart(box, options) {
+  // 640 pixels if the box is hidden
   const width = box.clientWidth || 640;
+  // `...options` copies the options into this object, after the width
   const chart = Plot.plot({ width: width, ...options });
-  box.replaceChildren(chart);              // replace the previous chart
+  // replace the previous chart
+  box.replaceChildren(chart);
   box.chartWidth = width;
 }
 
@@ -68,14 +118,42 @@ function drawChart(box, options) {
 Shiny.addCustomMessageHandler('plotOutbreakChart', function (x) {
   // x is what R sent: list(id = ..., data = ...) arrives as { id: ..., data: ... }
   const box = document.getElementById(x.id);
-  box.plotData = x;                        // keep this simulation's data on the box
+  // keep this simulation's data on the box
+  box.plotData = x;
   drawOutbreakChart(box);
   redrawOnResize(box, function () { drawOutbreakChart(box); });
 });
 
-// Draw an outbreak chart into `box`, from the data kept on it: empty before
-// the first simulation (x.empty), otherwise in the view chosen with the
-// Trajectories / Mean & CI buttons (x.view)
+/**
+ * Draw an outbreak chart (cumulative or weekly cases) into its box.
+ *
+ * Draws from the message R sent, which the handler keeps on the box as
+ * `box.plotData`: an empty chart before the first simulation, otherwise the
+ * view chosen with the Trajectories / Mean & CI buttons. The view's marks come
+ * from {@link emptyMarks}, {@link trajectoryMarks} or {@link summaryMarks};
+ * this function adds the axes, the colour scale and the dashed cap lines.
+ *
+ * The case cap line is only drawn when the data reach the cap, because Plot
+ * fits the axes around every mark, and a cap far above the data would squash
+ * the lines.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent. The fields this function
+ *   reads are listed below; the marks functions read the rest.
+ * @param {boolean} [box.plotData.empty] - True before the first simulation.
+ * @param {string} [box.plotData.view] - `'indiv'` (Trajectories) or
+ *   `'summary'` (Mean & CI).
+ * @param {string} box.plotData.ylab - The y-axis title.
+ * @param {Array<string>} [box.plotData.groups] - The groups the lines are
+ *   coloured by, e.g. `['Yes', 'No']` on Explore or the scenarios on Compare.
+ * @param {Array<string>} [box.plotData.colours] - A hex colour for each group.
+ * @param {boolean} [box.plotData.legend] - Whether to show a colour legend.
+ * @param {number} box.plotData.cap_weeks - The time cap, in weeks.
+ * @param {?number} box.plotData.cap_cases - The case cap, or `null` for no
+ *   case cap line (the weekly cases chart).
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawOutbreakChart(box) {
   const x = box.plotData;
 
@@ -95,10 +173,14 @@ function drawOutbreakChart(box) {
   const capStyle = { stroke: 'grey', strokeDasharray: '4,4' };
 
   drawChart(box, {
-    height: 400,                                   // as tall as the old plot
-    marginLeft: 60,                                // room for the y-axis title
-    marginBottom: 45,                              // room for the x-axis title
-    marginTop: 20,                                 // so the top dot isn't clipped
+    // as tall as the old plot
+    height: 400,
+    // room for the y-axis title
+    marginLeft: 60,
+    // room for the x-axis title
+    marginBottom: 45,
+    // so the top dot isn't clipped
+    marginTop: 20,
 
     // axes: titles in words, light grid lines like the old plot
     // (domain is the axis range: set only for the empty chart; when it is
@@ -127,8 +209,25 @@ function drawOutbreakChart(box) {
   });
 }
 
-// Empty chart, before the first simulation: the axes run from 0 to the
-// current caps, with a message in the middle of the plotting area
+/**
+ * Build the empty outbreak chart, shown before the first simulation.
+ *
+ * The axes run from 0 to the current caps, with a message in the middle of
+ * the plotting area. An empty chart has no data for Plot to fit the axes to,
+ * so it sets their ranges itself.
+ *
+ * @param {Object} x - The message R sent (see {@link drawOutbreakChart}). The
+ *   fields this function reads:
+ * @param {number} x.cap_weeks - The time cap, in weeks: the end of the x axis.
+ * @param {number} x.y_max - The end of the y axis (the case cap).
+ * @param {string} x.emptyText - The message to show, e.g. a prompt to run a
+ *   simulation.
+ *
+ * @returns {{max: number, xDomain: number[], yDomain: number[], marks: Object[]}}
+ *   The view for {@link drawOutbreakChart}: the largest y value (`max`, used
+ *   to decide whether to draw the case cap line), the axis ranges, and the
+ *   marks to draw.
+ */
 function emptyMarks(x) {
   return {
     max: x.y_max,
@@ -145,9 +244,25 @@ function emptyMarks(x) {
   };
 }
 
-// Trajectories view: one line per simulated outbreak, coloured by its group
-// (on Explore green if controlled and red if not; on Compare its scenario),
-// with a dot at its end and a hover tooltip
+/**
+ * Build the Trajectories view of an outbreak chart.
+ *
+ * Draws one line per simulated outbreak, coloured by its group (on Explore,
+ * green if the outbreak was controlled and red if not; on Compare, its
+ * scenario), with a dot at the end of each line and a hover tooltip.
+ *
+ * @param {Object} x - The message R sent (see {@link drawOutbreakChart}). The
+ *   fields this function reads:
+ * @param {Object<string, Array>} x.data - The trajectories, as columns: `sim`
+ *   (the outbreak's number), `week`, `cases` (the plotted value: cumulative
+ *   or weekly cases) and `group` (e.g. `'Yes'`/`'No'`, or the scenario).
+ * @param {string} x.groupLabel - What a group is, for the tooltip, e.g.
+ *   `'Controlled'` or `'Scenario'`.
+ *
+ * @returns {{max: number, marks: Object[]}} The view for
+ *   {@link drawOutbreakChart}: the largest case count in any outbreak (`max`,
+ *   used to decide whether to draw the case cap line) and the marks to draw.
+ */
 function trajectoryMarks(x) {
   const rows = columnsToRows(x.data);
   return {
@@ -168,7 +283,8 @@ function trajectoryMarks(x) {
       // only the last row of each 'sim' (each line), so R sends no extra data
       Plot.dot(rows, Plot.selectLast({
         x: 'week', y: 'cases', z: lineId, fill: 'group',
-        r: 4                                       // dot radius, in pixels
+        // dot radius, in pixels
+        r: 4
       })),
       // hover tooltip: the pointer transform keeps only the row nearest the
       // mouse, and the tip mark shows that row's values in a box. Listed last
@@ -186,24 +302,62 @@ function trajectoryMarks(x) {
   };
 }
 
-// a line's identity in the Trajectories view: its group and its sim
+/**
+ * Identify which line a row belongs to in the Trajectories view.
+ *
+ * A line is one simulated outbreak. On Compare, each scenario numbers its
+ * outbreaks from 1, so the outbreak number (`sim`) alone would join
+ * different scenarios' outbreaks into one line; the group and the number
+ * together are unique.
+ *
+ * Used as the `z` channel of {@link trajectoryMarks}' lines and dots.
+ *
+ * @param {Object} row - One row of the trajectory data.
+ * @param {string} row.group - The row's group, e.g. `'Yes'` or a scenario.
+ * @param {number} row.sim - The outbreak's number within its group.
+ *
+ * @returns {string} The line's identity, e.g. `'Disease X, no CT 3'`.
+ */
 function lineId(row) {
   return row.group + ' ' + row.sim;
 }
 
-// Mean & CI view: the mean across replicates each week, with a shaded band
-// for the 95% interval, and a hover tooltip. Explore has one band and mean;
-// Compare has one of each per scenario, coloured by scenario (its summary
-// has a 'group' column)
+/**
+ * Build the Mean & CI view of an outbreak chart.
+ *
+ * Draws the mean across simulated outbreaks each week as a line, over a
+ * shaded band for the 95% interval, with a hover tooltip. Explore has one
+ * band and line, in blue; Compare has one of each per scenario, coloured by
+ * scenario. Which one is drawn depends on whether the summary has a `group`
+ * column.
+ *
+ * The tooltip shows the week nearest the mouse along the x axis when there
+ * is one line, and the point nearest the mouse in both directions when there
+ * are several, so moving towards a line picks that scenario.
+ *
+ * @param {Object} x - The message R sent (see {@link drawOutbreakChart}). The
+ *   fields this function reads:
+ * @param {Object<string, Array>} x.summary - The weekly summary, as columns:
+ *   `week`, `mean`, `lwr` and `upr` (the 95% interval), and on Compare
+ *   `group` (the scenario).
+ * @param {string} [x.groupLabel] - What a group is, for the tooltip, e.g.
+ *   `'Scenario'`. Only used when the summary has a `group` column.
+ *
+ * @returns {{max: number, marks: Object[]}} The view for
+ *   {@link drawOutbreakChart}: the top of the highest band (`max`, used to
+ *   decide whether to draw the case cap line) and the marks to draw.
+ */
 function summaryMarks(x) {
-  const rows = columnsToRows(x.summary);           // columns week, mean, lwr, upr (, group)
+  // columns week, mean, lwr, upr (, group)
+  const rows = columnsToRows(x.summary);
   // one band and line per group? (`in` checks whether R sent a 'group' column)
   const grouped = 'group' in x.summary;
   // the tooltip's lines, in order, as label: column (plus the group, if any)
   const channels = { Week: 'week', Mean: 'mean', 'Lower 95%': 'lwr', 'Upper 95%': 'upr' };
   if (grouped) channels[x.groupLabel] = 'group';
   return {
-    max: d3.max(rows, row => row.upr),             // the top of the band
+    // the top of the band
+    max: d3.max(rows, row => row.upr),
     marks: [
       // the 95% interval band: areaY fills between a lower edge (y1) and an
       // upper edge (y2) at each x. Grouped, fill colours a band per group
@@ -250,13 +404,40 @@ Shiny.addCustomMessageHandler('plotOffspringDist', function (x) {
   redrawOnResize(box, function () { drawOffspringDist(box); });
 });
 
-// default settings' colour palette
+/**
+ * The bar colour for each setting in the offspring distribution chart.
+ *
+ * Fixed per setting, so a setting keeps its colour whether or not the
+ * Asymptomatic bars are shown.
+ *
+ * @constant
+ * @type {Object<string, string>}
+ */
 const SETTING_COLOURS = {
   Community: '#4E79A7',
   Isolated: '#F28E2B',
   Asymptomatic: '#E15759'
 };
 
+/**
+ * Draw the offspring distribution chart into its box.
+ *
+ * A grouped bar chart of the probability of each number of secondary cases:
+ * one group of bars per number of secondary cases, with one bar per setting
+ * (Community, Isolated and, when shown, Asymptomatic) coloured from
+ * {@link SETTING_COLOURS}, and a legend. Hovering anywhere over a bar's
+ * column shows its setting and probability.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent (from
+ *   `offspring_dist_plot()` in `R/distribution_plots.R`). The field this
+ *   function reads:
+ * @param {Object<string, Array>} box.plotData.data - The distribution, as
+ *   columns: `x` (the number of secondary cases), `density` (its
+ *   probability) and `setting`, in the order the settings should appear.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawOffspringDist(box) {
   const rows = columnsToRows(box.plotData.data);
   // the settings present, in the order R sent them (Community, Isolated,
@@ -281,7 +462,8 @@ function drawOffspringDist(box) {
 
     marks: [
       Plot.barY(rows, { fx: 'x', x: 'setting', y: 'density', fill: 'setting' }),
-      Plot.ruleY([0]),                             // a baseline at 0
+      // a baseline at 0
+      Plot.ruleY([0]),
       // hover tooltip for the bar under the mouse, at any height. The pointer
       // normally measures distance to a bar's top, partly vertically, and
       // only within 40 pixels (maxRadius). py: 0 measures every bar from the
@@ -293,7 +475,8 @@ function drawOffspringDist(box) {
         py: () => 0,
         maxRadius: Infinity,
         channels: { Setting: 'setting', Probability: 'density' },
-        format: { x: false, y: false, Probability: '.3f' }   // 3 decimal places
+        // 3 decimal places
+        format: { x: false, y: false, Probability: '.3f' }
       }))
     ]
   });
@@ -318,6 +501,44 @@ Shiny.addCustomMessageHandler('plotDensity', function (x) {
   redrawOnResize(box, function () { drawDensity(box); });
 });
 
+/**
+ * Draw a probability density chart into its box.
+ *
+ * Used for every parameter distribution drawn as a curve: the incubation
+ * period, the onset-to-isolation delay and presymptomatic transmission. R
+ * sends the curve with its axis titles and colour, so the same code draws
+ * them all.
+ *
+ * Draws one curve, or several on one chart with a legend when R sends
+ * `series` (e.g. the three contact tracing strategies' onset-to-isolation
+ * delays on Tracing Strategies), plus an optional dashed vertical line. The
+ * hover tooltip shows the point nearest the mouse along the x axis for one
+ * curve, and the point nearest in both directions for several, so moving
+ * towards a curve picks it.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent (from the
+ *   `*_dist_plot()` functions in `R/distribution_plots.R`). The fields this
+ *   function reads:
+ * @param {Object<string, Array>} box.plotData.data - The curve(s), as
+ *   columns: `x` and `y` (the density), and with several curves `series`
+ *   (the curve each row belongs to).
+ * @param {string} box.plotData.xlab - The x-axis title.
+ * @param {string} box.plotData.ylab - The y-axis title.
+ * @param {string} [box.plotData.colour] - The line colour (a hex code), for
+ *   one curve.
+ * @param {?number} [box.plotData.vline] - The x position of a dashed
+ *   vertical line, e.g. 0 for symptom onset; no line if not sent.
+ * @param {Array<string>} [box.plotData.series] - The curves' names, in
+ *   order, for several curves. Its presence switches on the several-curve
+ *   chart.
+ * @param {Array<string>} [box.plotData.colours] - A colour (hex code) for
+ *   each name in `series`.
+ * @param {string} [box.plotData.series_label] - What a series is, for the
+ *   tooltip, e.g. `'Strategy'`.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawDensity(box) {
   const x = box.plotData;
   const rows = columnsToRows(x.data);
@@ -333,7 +554,8 @@ function drawDensity(box) {
     // several curves: a colour per series, with a legend above the chart
     color: multi ? { domain: x.series, range: x.colours, legend: true } : undefined,
     marks: [
-      Plot.ruleY([0]),                             // a baseline at 0
+      // a baseline at 0
+      Plot.ruleY([0]),
       // an optional dashed vertical line, e.g. at symptom onset (day 0) for
       // presymptomatic transmission; R sends x.vline only when it wants one.
       // `x.vline != null` is false for both null and undefined (not sent).
@@ -381,6 +603,29 @@ Shiny.addCustomMessageHandler('plotLineBands', function (x) {
   redrawOnResize(box, function () { drawLineBands(box); });
 });
 
+/**
+ * Draw a line-with-bands chart into its box.
+ *
+ * A line with a point at each x value, over one or more shaded bands (e.g.
+ * confidence intervals), with an optional dashed horizontal reference line:
+ * the Tracing Effectiveness results by level of contact tracing. The marks
+ * come from {@link lineBandsMarks}; this function adds the axes. Before the
+ * first simulation it draws empty axes with a prompt instead.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent (from
+ *   `R/mod_tracing_effectiveness.R`). The fields this function reads (see
+ *   {@link lineBandsMarks} for the rest):
+ * @param {boolean} box.plotData.empty - True before the first simulation.
+ * @param {string} [box.plotData.emptyText] - The prompt shown before the
+ *   first simulation.
+ * @param {string} box.plotData.xlab - The x-axis title.
+ * @param {string} box.plotData.ylab - The y-axis title.
+ * @param {number[]} box.plotData.xDomain - The x-axis range, e.g. `[0, 100]`.
+ * @param {number[]} box.plotData.yDomain - The y-axis range.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawLineBands(box) {
   const x = box.plotData;
   // before the first simulation: axes and a prompt in the middle
@@ -398,6 +643,31 @@ function drawLineBands(box) {
   });
 }
 
+/**
+ * Build the marks for a line-with-bands chart.
+ *
+ * Draws each band (widest first, so narrower, darker bands sit on top), the
+ * optional dashed reference line, then the line and its points, with a hover
+ * tooltip. The tooltip lists the x and y values and each band's lower and
+ * upper limits, and only appears within 30 pixels of a point.
+ *
+ * @param {Object} x - The message R sent (see {@link drawLineBands}). The
+ *   fields this function reads:
+ * @param {Array<{lower: string, upper: string, label: string, opacity: number}>} x.bands
+ *   The bands, in drawing order. Each names its lower and upper columns in
+ *   `rows`, gives the label used in the tooltip (e.g. `'95%'` gives
+ *   "Lower 95%" and "Upper 95%") and sets its shading.
+ * @param {string} x.colour - The line, point and band colour (a hex code).
+ * @param {?number} [x.hline] - The y position of a dashed reference line,
+ *   e.g. 1 for R = 1; no line if not sent.
+ * @param {string} [x.yFormat] - How the tooltip rounds y and the band
+ *   limits, as a d3 number format, e.g. `'.2f'` for 2 decimal places.
+ *   Defaults to `'.1f'`.
+ * @param {Object[]} rows - The data, one object per x value (from
+ *   {@link columnsToRows}): `x`, `y` and each band's lower and upper columns.
+ *
+ * @returns {Object[]} The marks to draw.
+ */
 function lineBandsMarks(x, rows) {
   // each band: an area filled between y1 (its lower column) and y2 (its
   // upper column). map() turns the array of bands into an array of marks
@@ -462,6 +732,34 @@ Shiny.addCustomMessageHandler('plotBoxes', function (x) {
   redrawOnResize(box, function () { drawBoxes(box); });
 });
 
+/**
+ * Draw a box plot chart into its box.
+ *
+ * One box per x category, filled from white (0%) to steel blue (100%) by a
+ * percentage and labelled with it: the maximum weekly cases in controlled
+ * outbreaks at each tracing level on Tracing Effectiveness, shaded by the %
+ * of outbreaks controlled. R calculates each box's statistics, so the chart
+ * only draws them; the marks come from {@link boxesMarks}. Before the first
+ * simulation it draws empty axes with a prompt instead.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent (from
+ *   `R/mod_tracing_effectiveness.R`). The fields this function reads:
+ * @param {boolean} box.plotData.empty - True before the first simulation.
+ * @param {string} [box.plotData.emptyText] - The prompt shown before the
+ *   first simulation.
+ * @param {Object<string, Array>} [box.plotData.data] - The box statistics,
+ *   as columns (see {@link boxesMarks}); not sent before the first
+ *   simulation.
+ * @param {string} box.plotData.xlab - The x-axis title.
+ * @param {string} box.plotData.ylab - The y-axis title.
+ * @param {number[]} box.plotData.xDomain - The categories (tracing levels, in
+ *   %), in order: one slot each, labelled with a % sign.
+ * @param {number} box.plotData.yMax - The highest upper whisker; the y axis
+ *   runs 10% above it, to leave room for the labels.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawBoxes(box) {
   const x = box.plotData;
   const marks = x.empty ? [
@@ -485,6 +783,23 @@ function drawBoxes(box) {
   });
 }
 
+/**
+ * Build the marks for a box plot chart.
+ *
+ * Each box is built from three marks: a line for the whiskers, a bar from the
+ * lower to the upper quartile (filled by the percentage through the colour
+ * scale set in {@link drawBoxes}), and a thick tick for the median. Outliers
+ * are not drawn. The percentage is written above each box, or on the x axis
+ * for a category with no values. Hovering anywhere over a box's slot shows
+ * its statistics.
+ *
+ * @param {Object[]} rows - The data, one object per category (from
+ *   {@link columnsToRows}): `x` (the category), `lower`, `q1`, `median`,
+ *   `q3` and `upper` (the whiskers and quartiles, `null` with no values), `n`
+ *   (the number of values) and `control_pct` (the percentage).
+ *
+ * @returns {Object[]} The marks to draw.
+ */
 function boxesMarks(rows) {
   // only the categories with a box (at least one value)
   const boxes = rows.filter(d => d.n > 0);
@@ -551,6 +866,40 @@ Shiny.addCustomMessageHandler('plotStackedBars', function (x) {
   redrawOnResize(box, function () { drawStackedBars(box); });
 });
 
+/**
+ * Draw a stacked bar chart into its box.
+ *
+ * One column per x value, split into categories that stack to 1, with a
+ * titled legend: the proportion of outbreaks in each size or length category
+ * at each R0 on Outbreak Size & Length. The marks come from
+ * {@link stackedBarsMarks}. Before the first simulation it draws empty axes
+ * with a prompt instead.
+ *
+ * Plot's category legends have no title, so after drawing, this function
+ * adds one at the start of the legend.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent (from
+ *   `R/mod_outbreak_size.R`). The fields this function reads (see
+ *   {@link stackedBarsMarks} for the rest):
+ * @param {boolean} box.plotData.empty - True before the first simulation.
+ * @param {string} [box.plotData.emptyText] - The prompt shown before the
+ *   first simulation.
+ * @param {Object<string, Array>} [box.plotData.data] - The proportions, as
+ *   columns (see {@link stackedBarsMarks}); not sent before the first
+ *   simulation.
+ * @param {string} box.plotData.xlab - The x-axis title.
+ * @param {string} box.plotData.ylab - The y-axis title.
+ * @param {number[]} box.plotData.xDomain - The x values (R0 values), in
+ *   order: one column each.
+ * @param {string[]} box.plotData.categories - The categories, bottom to top.
+ * @param {string[]} box.plotData.colours - A colour (hex code) for each
+ *   category.
+ * @param {string} box.plotData.legendTitle - The legend's title, also the
+ *   category's label in the tooltip, e.g. `'Outbreak size'`.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawStackedBars(box) {
   const x = box.plotData;
   const marks = x.empty ? [
@@ -586,6 +935,23 @@ function drawStackedBars(box) {
   }
 }
 
+/**
+ * Build the marks for a stacked bar chart.
+ *
+ * Bars that share an x value stack automatically, one segment per category,
+ * in the order of `x.categories` from the bottom. Categories with no
+ * outbreaks are left out, so they don't appear in the tooltip. Hovering over
+ * a segment shows its x value, category and proportion (as a percentage).
+ *
+ * @param {Object} x - The message R sent (see {@link drawStackedBars}). The
+ *   field this function reads:
+ * @param {string[]} x.categories - The categories, bottom to top.
+ * @param {Object[]} rows - The data, one object per x value and category
+ *   (from {@link columnsToRows}): `x`, `category`, `n` (the count) and
+ *   `prop` (the proportion of that x value's total).
+ *
+ * @returns {Object[]} The marks to draw.
+ */
 function stackedBarsMarks(x, rows) {
   return [
     // barY stacks bars that share an x automatically, one segment per
@@ -624,6 +990,42 @@ Shiny.addCustomMessageHandler('plotPointRange', function (x) {
   redrawOnResize(box, function () { drawPointRange(box); });
 });
 
+/**
+ * Draw a point range chart into its box.
+ *
+ * A point estimate with an interval for each category, horizontal
+ * (categories down the side, values along the bottom, the first category at
+ * the top) or upright (categories along the bottom): the probability of
+ * outbreak control for each scenario on Compare, and the cumulative outbreak
+ * size for each strategy on Tracing Strategies. The marks come from
+ * {@link pointRangeMarks}. Before the first run it draws empty axes with a
+ * prompt instead.
+ *
+ * The horizontal chart widens its left margin to fit the longest category
+ * name, roughly 6 pixels per character.
+ *
+ * @param {HTMLElement} box - The div the chart is drawn into.
+ * @param {Object} box.plotData - The message R sent (from
+ *   `R/mod_compare.R` and `R/mod_tracing_strategies.R`). The fields this
+ *   function reads (see {@link pointRangeMarks} for the rest):
+ * @param {boolean} box.plotData.empty - True before the first run.
+ * @param {string} [box.plotData.emptyText] - The prompt shown before the
+ *   first run.
+ * @param {Object<string, Array>} [box.plotData.data] - The estimates, as
+ *   columns (see {@link pointRangeMarks}); not sent before the first run.
+ * @param {boolean} box.plotData.horizontal - True for categories down the
+ *   side, false for categories along the bottom.
+ * @param {string[]} [box.plotData.categories] - The categories, in order.
+ * @param {string[]} [box.plotData.colours] - A colour (hex code) for each
+ *   category; without it, every category is steel blue.
+ * @param {string} box.plotData.valueAxis - The value axis title.
+ * @param {number[]} [box.plotData.valueDomain] - The value axis range, e.g.
+ *   `[0, 1]`; fitted to the data if not sent.
+ * @param {string} [box.plotData.categoryAxis] - The category axis title; none
+ *   if not sent.
+ *
+ * @returns {void} Nothing: called for its side effect of drawing the chart.
+ */
 function drawPointRange(box) {
   const x = box.plotData;
   const marks = x.empty ? [
@@ -660,6 +1062,31 @@ function drawPointRange(box) {
   });
 }
 
+/**
+ * Build the marks for a point range chart.
+ *
+ * For each category, a line for the interval and a point for the estimate,
+ * in the category's colour or steel blue, with a hover tooltip. Hovering
+ * anywhere along a category's row (horizontal) or column (upright) shows its
+ * estimate and interval.
+ *
+ * @param {Object} x - The message R sent (see {@link drawPointRange}). The
+ *   fields this function reads:
+ * @param {boolean} x.horizontal - Which way round to draw the chart.
+ * @param {string[]} [x.colours] - If sent, each category is coloured through
+ *   the colour scale set in {@link drawPointRange}; otherwise steel blue.
+ * @param {string} x.categoryName - The category's label in the tooltip, e.g.
+ *   `'Scenario'`.
+ * @param {string} x.valueName - The estimate's label in the tooltip, e.g.
+ *   `'Probability'`.
+ * @param {string} x.valueFormat - How the tooltip rounds the estimate and
+ *   interval, as a d3 number format, e.g. `'.2f'` or `',.0f'`.
+ * @param {Object[]} rows - The data, one object per category (from
+ *   {@link columnsToRows}): `category`, `value` (the estimate), `lower` and
+ *   `upper` (the 95% interval; all `null` for a category with no estimate).
+ *
+ * @returns {Object[]} The marks to draw.
+ */
 function pointRangeMarks(x, rows) {
   // each category's colour: from the colour scale if R sent colours,
   // otherwise steel blue
