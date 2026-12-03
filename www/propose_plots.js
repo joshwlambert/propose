@@ -415,3 +415,92 @@ function lineBandsMarks(x, rows) {
     }))
   ];
 }
+
+// Box plots, one per x category, shaded and labelled by a percentage, such
+// as the maximum weekly cases in controlled outbreaks at each tracing level
+// on Tracing Effectiveness (sent by R/mod_tracing_effectiveness.R after each
+// simulation). R calculates each box's statistics, so the chart only draws
+// them. R sends:
+//   x.data     columns x (the category), lower, q1, median, q3, upper (the
+//              whiskers and quartiles), n (the number of values) and
+//              control_pct (the % that shades and labels the box)
+//   x.xlab, x.ylab, x.xDomain (the categories, in order), x.yMax
+//   x.empty    true before the first simulation, with x.emptyText, a prompt
+Shiny.addCustomMessageHandler('plotBoxes', function (x) {
+  const box = document.getElementById(x.id);
+  box.plotData = x;
+  drawBoxes(box);
+  redrawOnResize(box, function () { drawBoxes(box); });
+});
+
+function drawBoxes(box) {
+  const x = box.plotData;
+  const marks = x.empty ? [
+    Plot.text([x.emptyText], { frameAnchor: 'middle', fontSize: 14, fill: 'grey' })
+  ] : boxesMarks(columnsToRows(x.data));
+
+  drawChart(box, {
+    height: 400,
+    marginLeft: 60, marginBottom: 45, marginTop: 20,
+    // x is a band scale: one equal-width slot per category, in the order R
+    // sent. padding 0.4 leaves 40% of each slot as space between boxes
+    x: {
+      type: 'band', domain: x.xDomain, padding: 0.4,
+      label: x.xlab, labelAnchor: 'center', tickFormat: d => d + '%'
+    },
+    // 10% headroom above the highest whisker for the percentage labels
+    y: { label: x.ylab, labelAnchor: 'center', grid: true, domain: [0, x.yMax * 1.1] },
+    // box fill: a gradient from white (0% controlled) to steel blue (100%)
+    color: { type: 'linear', domain: [0, 100], range: ['white', '#4682B4'] },
+    marks: marks
+  });
+}
+
+function boxesMarks(rows) {
+  // only the categories with a box (at least one value)
+  const boxes = rows.filter(d => d.n > 0);
+  return [
+    // the whiskers: a vertical line from the lower to the upper whisker,
+    // drawn first so the box covers its middle
+    Plot.ruleX(boxes, { x: 'x', y1: 'lower', y2: 'upper', stroke: '#4D4D4D' }),
+    // the box: a bar from the lower to the upper quartile, filled by the %
+    // controlled through the colour scale above
+    Plot.barY(boxes, { x: 'x', y1: 'q1', y2: 'q3', fill: 'control_pct', stroke: '#4D4D4D' }),
+    // the median: a horizontal tick across the box
+    Plot.tickY(boxes, { x: 'x', y: 'median', stroke: '#4D4D4D', strokeWidth: 3 }),
+    // the % controlled above each box (above the upper whisker, or on the
+    // x axis where no outbreak was controlled). dy shifts it 10 pixels up
+    Plot.text(rows, {
+      x: 'x',
+      y: d => d.n > 0 ? d.upper : 0,
+      text: d => Math.round(d.control_pct) + '%',
+      dy: -10, fontSize: 12
+    }),
+    // hover tooltip: anywhere over a box's slot shows that box's statistics
+    // (pointerX picks the slot nearest the mouse along the x axis). The
+    // tooltip points at the median. y: false hides the y value, which would
+    // be labelled with the long y axis title, and a 'Median' row replaces it.
+    // ',.1~f' shows up to 1 decimal place, dropping a trailing .0
+    // (quartiles can fall halfway between two counts)
+    Plot.tip(boxes, Plot.pointerX({
+      x: 'x', y: 'median',
+      lineWidth: 30,
+      channels: {
+        'Upper whisker': 'upper',
+        'Upper quartile': 'q3',
+        'Median': 'median',
+        'Lower quartile': 'q1',
+        'Lower whisker': 'lower',
+        'Outbreaks controlled (%)': 'control_pct'
+      },
+      format: {
+        // the tooltip lists rows with a format first, in this order, so
+        // every row has one here
+        x: true, y: false,
+        'Upper whisker': ',.1~f', 'Upper quartile': ',.1~f', 'Median': ',.1~f',
+        'Lower quartile': ',.1~f', 'Lower whisker': ',.1~f',
+        'Outbreaks controlled (%)': '.1f'
+      }
+    }))
+  ];
+}
