@@ -134,7 +134,9 @@ tracing_effectiveness_ui <- function(id) {
         ),
         tags$hr(),
         tags$h4("Maximum weekly cases in controlled outbreaks"),
-        plotOutput(ns("max_weekly_vs_tracing")),
+        # interactive chart (Observable Plot), drawn in the browser into this
+        # div by www/propose_plots.js; its height is reserved
+        div(id = ns("max_weekly_vs_tracing"), style = "min-height: 400px;"),
         tags$p(
           class = "small text-muted mt-2",
           "Distribution of the maximum number of cases observed in any single
@@ -495,37 +497,49 @@ tracing_effectiveness_server <- function(id) {
       session$sendCustomMessage("plotLineBands", chart)
     })
 
-    output$max_weekly_vs_tracing <- renderPlot({
-      df <- sweep_results()
-      mw_list <- df$max_weekly_cases
-      # colour each box on a white-blue gradient by extinction probability
-      grad <- grDevices::colorRampPalette(c("white", "steelblue"))(101)
-      box_cols <- grad[1 + round(df$control_pct)]
-      op <- par(mar = c(5, 5, 3, 2))
-      on.exit(par(op))
-      boxplot(
-        mw_list,
-        names = paste0(df$tracing_pct, "%"),
-        col = box_cols,
-        border = "grey30",
+    # box plots of the maximum weekly cases in controlled outbreaks at each
+    # tracing level, shaded and labelled by the % of outbreaks controlled,
+    # drawn in the browser by the 'plotBoxes' handler in
+    # www/propose_plots.js. Before the first simulation it sends an empty
+    # chart with a prompt instead.
+    observe({
+      chart <- list(
+        id = session$ns("max_weekly_vs_tracing"),
         xlab = "Contacts traced (%)",
         ylab = "Maximum weekly cases in controlled outbreaks",
-        las = 1,
-        outline = FALSE
+        # the tracing levels, one box each
+        xDomain = I(tracing_seq() * 100)
       )
-      # Per-box "% controlled" labels, positioned just above each upper whisker
-      stats_mat <- vapply(mw_list, function(v) {
-        if (length(v) == 0) c(NA_real_, NA_real_) else boxplot.stats(v)$stats[c(1, 5)]
-      }, numeric(2))
-      upper_whisker <- stats_mat[2, ]
-      y_pad <- diff(range(unlist(mw_list), 0, finite = TRUE, na.rm = TRUE)) * 0.05
-      text(
-        x = seq_along(mw_list),
-        y = upper_whisker + y_pad,
-        labels = paste0(round(df$control_pct), "%"),
-        cex = 0.9,
-        col = "black"
+      if (simulate() == 0) {
+        chart$empty <- TRUE
+        chart$emptyText <- "Click 'Simulate outbreak(s)' to see results"
+        chart$yMax <- 1
+        session$sendCustomMessage("plotBoxes", chart)
+        return()
+      }
+      df <- sweep_results()
+      # each box's statistics, as R's boxplot() calculates them: the lower
+      # whisker, lower quartile, median, upper quartile and upper whisker
+      # (outliers beyond the whiskers aren't drawn, like outline = FALSE).
+      # NA where no outbreak was controlled at that tracing level
+      stats <- t(vapply(df$max_weekly_cases, function(v) {
+        if (length(v) == 0) rep(NA_real_, 5) else grDevices::boxplot.stats(v)$stats
+      }, numeric(5)))
+      chart$empty <- FALSE
+      chart$data <- data.frame(
+        x = df$tracing_pct,
+        lower = stats[, 1],
+        q1 = stats[, 2],
+        median = stats[, 3],
+        q3 = stats[, 4],
+        upper = stats[, 5],
+        # the number of controlled outbreaks each box summarises
+        n = lengths(df$max_weekly_cases),
+        control_pct = df$control_pct
       )
+      # the y axis runs to the highest upper whisker (at least 1)
+      chart$yMax <- max(c(stats[, 5], 1), na.rm = TRUE)
+      session$sendCustomMessage("plotBoxes", chart)
     })
 
     # Parameter distribution plots ------------------------------------------
