@@ -107,3 +107,9 @@ To report a bug please open an
 
 * [exploreringbp](https://github.com/epiforecasts/exploreringbp/tree/master) is a Shiny app that was developed alongside the initial development of the `{ringbp}` package. It allowed for running scenarios under different parameterisations and plotting aspects of simulated outbreaks using `{ringbp}`. exploreringbp is not actively maintained and is not currently compatible with the recent updates in `{ringbp}`.
 
+## Third-party code
+
+***propose*** is released under the MIT licence. It also bundles two JavaScript libraries for its interactive plots, in `www/lib/`, which are not covered by that licence and keep their own:
+
+* [D3](https://d3js.org/) (`www/lib/d3-7.9.2.min.js`), copyright Mike Bostock, under the ISC licence (`www/lib/LICENSE-d3.txt`).
+* [Observable Plot](https://observablehq.com/plot/) (`www/lib/plot-0.6.19.umd.min.js`), copyright Observable, Inc., under the ISC licence (`www/lib/LICENSE-observable-plot.txt`).
