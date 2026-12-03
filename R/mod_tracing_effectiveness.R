@@ -95,7 +95,9 @@ tracing_effectiveness_ui <- function(id) {
               ),
               nav_panel(
                 "Onset-to-isolation",
-                plotOutput(ns("onset_to_isolation_dist_plot"))
+                # interactive chart (Observable Plot), drawn in the browser into
+                # this div by www/propose_plots.js; its height is reserved
+                div(id = ns("onset_to_isolation_dist_plot"), style = "min-height: 400px;")
               ),
               nav_panel(
                 "Presymptomatic transmission",
@@ -509,7 +511,7 @@ tracing_effectiveness_server <- function(id) {
     # Parameter distribution plots ------------------------------------------
     offspring_dist_plot(input, session, "offspring_dist_plot")
     incubation_dist_plot(input, session, "incubation_dist_plot")
-    output$onset_to_isolation_dist_plot <- onset_to_isolation_dist_plot(input)
+    onset_to_isolation_dist_plot(input, session, "onset_to_isolation_dist_plot")
     output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
   })
 }
