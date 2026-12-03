@@ -103,7 +103,9 @@ outbreak_size_ui <- function(id) {
 
         card(
           card_header("Outbreak size by R0"),
-          plotOutput(ns("size_dist")),
+          # interactive chart (Observable Plot), drawn in the browser into
+          # this div by www/propose_plots.js; its height is reserved
+          div(id = ns("size_dist"), style = "min-height: 400px;"),
           tags$p(
             class = "small text-muted mt-2",
             "Outbreak size is the total number of cases across all generations of
@@ -122,11 +124,15 @@ outbreak_size_ui <- function(id) {
           navset_card_underline(
             nav_panel(
               "Generations",
-              plotOutput(ns("length_generations"))
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("length_generations"), style = "min-height: 400px;")
             ),
             nav_panel(
               "Time (weeks)",
-              plotOutput(ns("length_time"))
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("length_time"), style = "min-height: 400px;")
             )
           ),
           tags$p(
@@ -428,73 +434,86 @@ outbreak_size_server <- function(id) {
       do.call(rbind, per_r0)
     })
 
-    # stacked bar of binned outbreak metric (`value`), one stacked column per R0,
-    # showing the proportion of outbreaks in each category.
-    stacked_bar <- function(df, value, breaks, labels, legend_title, palette) {
-      df$cat <- cut(value, breaks = breaks, labels = labels, right = TRUE)
-      # proportion within each R0 column (factor keeps R0 columns ordered)
-      props <- prop.table(
-        table(df$cat, factor(df$r0, levels = sort(unique(df$r0)))),
-        margin = 2L
-      )
-      cols <- grDevices::colorRampPalette(palette)(length(labels))
-      op <- par(mar = c(5, 5, 2, 8), xpd = TRUE)
-      on.exit(par(op))
-      barplot(
-        props,
-        col = cols,
-        border = "white",
-        xlab = expression("Community " * R[0]),
-        ylab = "Proportion of outbreaks",
-        ylim = c(0, 1),
-        las = 1
-      )
-      legend(
-        x = par("usr")[2] + 0.2,
-        y = 1,
-        legend = rev(labels),
-        fill = rev(cols),
-        border = NA,
-        bty = "n",
-        title = legend_title
-      )
+    # stacked bars of a binned outbreak metric (the `column` of the sweep
+    # results, e.g. size), one stacked column per R0, showing the proportion of
+    # outbreaks in each category. Drawn in the browser by the
+    # 'plotStackedBars' handler in www/propose_plots.js. Before the first
+    # simulation it sends an empty chart with a prompt instead. `chart` is one
+    # element of `output_size_and_length` below. (A function, rather than code
+    # inside the for loop, so each observer keeps its own `chart`.)
+    send_stacked_bars <- function(chart) {
+      # R evaluates arguments lazily: without force(), `chart` would only be
+      # read when the observer first runs, after the for loop has finished,
+      # so every observer would get the loop's last chart
+      force(chart)
+      observe({
+        msg <- list(
+          id = session$ns(chart$box),
+          xlab = "Community R\u2080",
+          ylab = "Proportion of outbreaks",
+          # the categories, bottom to top, and their colours (hex codes), from
+          # light (smallest) to dark (largest)
+          categories = I(chart$labels),
+          colours = I(grDevices::colorRampPalette(chart$palette)(length(chart$labels))),
+          legendTitle = chart$legend_title
+        )
+        if (simulate() == 0) {
+          # the R0 values set by the inputs, one column each (this axis
+          # updates as the inputs change, until the first simulation)
+          msg$xDomain <- I(r0_seq())
+          msg$empty <- TRUE
+          msg$emptyText <- "Click 'Simulate outbreak(s)' to see results"
+          session$sendCustomMessage("plotStackedBars", msg)
+          return()
+        }
+        df <- sweep()
+        r0 <- factor(df$r0, levels = sort(unique(df$r0)))
+        category <- cut(
+          df[[chart$column]],
+          breaks = chart$breaks, labels = chart$labels, right = TRUE
+        )
+        # the number of outbreaks in each category at each R0, and the
+        # proportion of that R0's outbreaks, one row per R0 and category
+        counts <- table(category = category, r0 = r0)
+        data <- as.data.frame(counts, responseName = "n", stringsAsFactors = FALSE)
+        data$prop <- as.vector(prop.table(counts, margin = 2L))
+        data$x <- as.numeric(data$r0)
+        msg$empty <- FALSE
+        # the R0 values that were simulated, taken from the results rather
+        # than the inputs, so changing the inputs after a run doesn't move the
+        # axis away from the bars
+        msg$xDomain <- I(as.numeric(levels(r0)))
+        msg$data <- data[c("x", "category", "n", "prop")]
+        session$sendCustomMessage("plotStackedBars", msg)
+      })
     }
 
-    output$size_dist <- renderPlot({
-      df <- sweep()
-      stacked_bar(
-        df,
-        value = df$size,
+    output_size_and_length <- list(
+      list(
+        box = "size_dist", column = "size",
         breaks = c(-Inf, 5, 10, 50, 100, Inf),
         labels = c("1-5", "6-10", "11-50", "51-100", ">100"),
         legend_title = "Outbreak size",
         palette = c("#deebf7", "#08306b")
-      )
-    })
-
-    output$length_generations <- renderPlot({
-      df <- sweep()
-      stacked_bar(
-        df,
-        value = df$generations,
+      ),
+      list(
+        box = "length_generations", column = "generations",
         breaks = c(-Inf, 1, 2, 5, 10, Inf),
         labels = c("1", "2", "3-5", "6-10", ">10"),
         legend_title = "Generations",
         palette = c("#e5f5e0", "#00441b")
-      )
-    })
-
-    output$length_time <- renderPlot({
-      df <- sweep()
-      stacked_bar(
-        df,
-        value = df$weeks,
+      ),
+      list(
+        box = "length_time", column = "weeks",
         breaks = c(-Inf, 0, 1, 2, 4, Inf),
         labels = c("0", "1", "2", "3-4", ">4"),
         legend_title = "Duration (weeks)",
         palette = c("#e5f5e0", "#00441b")
       )
-    })
+    )
+    for (chart in output_size_and_length) {
+      send_stacked_bars(chart)
+    }
 
     # Parameter distribution plots ------------------------------------------
     incubation_dist_plot(input, session, "incubation_dist_plot")
