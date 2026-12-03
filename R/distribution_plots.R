@@ -445,52 +445,68 @@ onset_to_isolation_dist_plot_combined <- function(input,
   })
 }
 
-#' Render the presymptomatic transmission probability density
+#' Evaluate the presymptomatic transmission probability density
 #'
-#' Builds a [shiny::renderPlot()] that draws the skew-normal probability
-#' density used by [ringbp::scenario_sim()] to model the timing of transmission
-#' relative to the infector's symptom onset. The skew-normal shape parameter
-#' `alpha` is derived from the proportion of transmission that occurs before
-#' symptom onset. Intended to be called inside a module [shiny::moduleServer()]
-#' block, with the returned renderer assigned to a [shiny::plotOutput()] in
-#' that module.
+#' Computes the skew-normal probability density used by
+#' [ringbp::scenario_sim()] to model the timing of transmission relative to
+#' the infector's symptom onset. The skew-normal shape parameter `alpha` is
+#' derived from the proportion of transmission that occurs before symptom
+#' onset. Uses [shiny::req()] to stop silently while inputs are missing or
+#' invalid, so it is intended to be called from within a reactive context,
+#' such as the [shiny::observe()] in [presymptomatic_dist_plot()].
 #'
 #' @inheritParams offspring_dist_data
 #'
-#' @return Output from [shiny::renderPlot()].
+#' @return A `data.frame` with numeric columns `x` (time since symptom onset,
+#' in days) and `y` (density), with 200 rows.
 #' @keywords internal
-presymptomatic_dist_plot <- function(input) {
-  renderPlot({
-    req(!is.na(input$presymptomatic_transmission))
-    req(
-      input$presymptomatic_transmission >= 0,
-      input$presymptomatic_transmission <= 100
-    )
-    # Match ringbp's parameterisation: xi = 0, omega = 2, alpha derived from
-    # the proportion of transmission that occurs before symptom onset.
-    # UI collects percentages; the model expects proportions (0-1).
-    opts <- ringbp::event_prob_opts(
-      asymptomatic = if (!is.na(input$asymptomatic)) input$asymptomatic / 100 else 0,
-      presymptomatic_transmission = input$presymptomatic_transmission / 100,
-      # symptomatic_traced doesn't influence the skew-normal alpha used below;
-      # supply any value in [0, 1] to satisfy event_prob_opts()'s checks.
-      symptomatic_traced = 0
-    )
-    alpha <- opts$alpha
-    x_min <- sn::qsn(0.001, xi = 0, omega = 2, alpha = alpha)
-    x_max <- sn::qsn(0.999, xi = 0, omega = 2, alpha = alpha)
-    x <- seq(x_min, x_max, length.out = 200)
-    y <- sn::dsn(x, xi = 0, omega = 2, alpha = alpha)
-    tinyplot(
-      y ~ x,
-      data = data.frame(x = x, y = y),
-      type = "l",
-      lwd = 3,
-      col = "steelblue",
-      ylab = "Density",
+presymptomatic_dist_data <- function(input) {
+  req(!is.na(input$presymptomatic_transmission))
+  req(
+    input$presymptomatic_transmission >= 0,
+    input$presymptomatic_transmission <= 100
+  )
+  # Match ringbp's parameterisation: xi = 0, omega = 2, alpha derived from
+  # the proportion of transmission that occurs before symptom onset.
+  # UI collects percentages; the model expects proportions (0-1).
+  opts <- ringbp::event_prob_opts(
+    asymptomatic = if (!is.na(input$asymptomatic)) input$asymptomatic / 100 else 0,
+    presymptomatic_transmission = input$presymptomatic_transmission / 100,
+    # symptomatic_traced doesn't influence the skew-normal alpha used below;
+    # supply any value in [0, 1] to satisfy event_prob_opts()'s checks.
+    symptomatic_traced = 0
+  )
+  alpha <- opts$alpha
+  x_min <- sn::qsn(0.001, xi = 0, omega = 2, alpha = alpha)
+  x_max <- sn::qsn(0.999, xi = 0, omega = 2, alpha = alpha)
+  x <- seq(x_min, x_max, length.out = 200)
+  data.frame(x = x, y = sn::dsn(x, xi = 0, omega = 2, alpha = alpha))
+}
+
+#' Send the presymptomatic transmission density to the browser for a chart
+#'
+#' Sends the presymptomatic transmission probability density (from
+#' [presymptomatic_dist_data()]) to the browser whenever the inputs change,
+#' where the 'plotDensity' handler in `www/propose_plots.js` draws it as an
+#' interactive (Observable Plot) line chart, with a dashed vertical line at
+#' symptom onset (day 0). Intended to be called inside a module
+#' [shiny::moduleServer()] block.
+#'
+#' @inheritParams offspring_dist_plot
+#'
+#' @return Called for its side effect; an [shiny::observe()] observer.
+#' @keywords internal
+presymptomatic_dist_plot <- function(input, session, box) {
+  observe({
+    session$sendCustomMessage("plotDensity", list(
+      id = session$ns(box),
+      data = presymptomatic_dist_data(input),
       xlab = "Time since symptom onset (days)",
-      theme = "clean"
-    )
-    abline(v = 0, lty = 2, col = "grey50")
+      ylab = "Density",
+      colour = "#4682B4",
+      # a dashed vertical line at symptom onset: transmission to its left
+      # is presymptomatic
+      vline = 0
+    ))
   })
 }

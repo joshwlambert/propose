@@ -2,23 +2,27 @@
 % Please edit documentation in R/distribution_plots.R
 \name{presymptomatic_dist_plot}
 \alias{presymptomatic_dist_plot}
-\title{Render the presymptomatic transmission probability density}
+\title{Send the presymptomatic transmission density to the browser for a chart}
 \usage{
-presymptomatic_dist_plot(input)
+presymptomatic_dist_plot(input, session, box)
 }
 \arguments{
 \item{input}{The Shiny \code{input} reactive of the calling module.}
+
+\item{session}{The Shiny \code{session} of the calling module.}
+
+\item{box}{A \code{character} string: the (un-namespaced) id of the \code{div} the
+chart is drawn into.}
 }
 \value{
-Output from \code{\link[shiny:renderPlot]{shiny::renderPlot()}}.
+Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} observer.
 }
 \description{
-Builds a \code{\link[shiny:renderPlot]{shiny::renderPlot()}} that draws the skew-normal probability
-density used by \code{\link[ringbp:scenario_sim]{ringbp::scenario_sim()}} to model the timing of transmission
-relative to the infector's symptom onset. The skew-normal shape parameter
-\code{alpha} is derived from the proportion of transmission that occurs before
-symptom onset. Intended to be called inside a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}}
-block, with the returned renderer assigned to a \code{\link[shiny:plotOutput]{shiny::plotOutput()}} in
-that module.
+Sends the presymptomatic transmission probability density (from
+\code{\link[=presymptomatic_dist_data]{presymptomatic_dist_data()}}) to the browser whenever the inputs change,
+where the 'plotDensity' handler in \code{www/propose_plots.js} draws it as an
+interactive (Observable Plot) line chart, with a dashed vertical line at
+symptom onset (day 0). Intended to be called inside a module
+\code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }
 \keyword{internal}
