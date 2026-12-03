@@ -208,10 +208,9 @@ function summaryMarks(x) {
     max: d3.max(rows, row => row.upr),             // the top of the band
     marks: [
       // the 95% interval band: areaY fills between a lower edge (y1) and an
-      // upper edge (y2) at each x, like a tinyplot "ribbon". Grouped, fill
-      // colours a band per group (and splits the rows into one band each);
-      // otherwise one sky-blue band. fillOpacity makes it pale and
-      // see-through, like the old ribbons
+      // upper edge (y2) at each x. Grouped, fill colours a band per group
+      // (and splits the rows into one band each); otherwise one sky-blue
+      // band. fillOpacity makes it pale and see-through
       Plot.areaY(rows, grouped
         ? { x: 'week', y1: 'lwr', y2: 'upr', z: 'group', fill: 'group', fillOpacity: 0.2 }
         : { x: 'week', y1: 'lwr', y2: 'upr', fill: 'skyblue', fillOpacity: 0.25 }),
@@ -253,7 +252,7 @@ Shiny.addCustomMessageHandler('plotOffspringDist', function (x) {
   redrawOnResize(box, function () { drawOffspringDist(box); });
 });
 
-// the settings' colours, as in the old (tinyplot) plot's default palette
+// default settings' colour palette
 const SETTING_COLOURS = {
   Community: '#4E79A7',
   Isolated: '#F28E2B',
