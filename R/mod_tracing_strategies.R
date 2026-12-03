@@ -442,7 +442,9 @@ tracing_strategies_ui <- function(id) {
                 theme = "bg-gradient-pink-purple"
               )
             ),
-            plotOutput(ns("cumulative_outbreak_size"))
+            # interactive chart (Observable Plot), drawn in the browser into
+            # this div by www/propose_plots.js; its height is reserved
+            div(id = ns("cumulative_outbreak_size"), style = "min-height: 400px;")
           )
         )
       )
@@ -927,11 +929,36 @@ tracing_strategies_server <- function(id) {
     output$ict_extinct_ci <- renderUI(control_ci_caption(ict_stats()))
 
     # Cumulative outbreak size by tracing strategy --------------------------
-    output$cumulative_outbreak_size <- renderPlot({
+    # median cumulative outbreak size for each strategy, with its 95%
+    # interval, drawn in the browser by the 'plotPointRange' handler in
+    # www/propose_plots.js: upright, one slot per strategy, in one colour.
+    # Before the first simulation it sends an empty chart with a prompt.
+    observe({
+      chart <- list(
+        id = session$ns("cumulative_outbreak_size"),
+        horizontal = FALSE,
+        # All three strategies are always shown on the x-axis, in a fixed
+        # order, regardless of which were actually simulated.
+        categories = I(c("Digital", "Manual", "Informal")),
+        categoryAxis = "Contact tracing strategy",
+        valueAxis = "Cumulative outbreak size (median & 95% CI)",
+        # tooltip labels, and case counts with thousands separators
+        categoryName = "Strategy",
+        valueName = "Median",
+        valueFormat = ",.0f"
+      )
+      if (simulate() == 0) {
+        req(input$cap_cases >= 1)
+        chart$empty <- TRUE
+        chart$emptyText <- "Click 'Simulate outbreak(s)' to see results"
+        # with no data, the y axis runs from 0 to the case cap (it follows the
+        # input until the first simulation)
+        chart$valueDomain <- c(0, input$cap_cases)
+        session$sendCustomMessage("plotPointRange", chart)
+        return()
+      }
       scenarios <- scenario()
-      # All three strategies are always shown on the x-axis, in a fixed order,
-      # regardless of which were actually simulated.
-      strategy_levels <- c("Digital", "Manual", "Informal")
+      strategy_levels <- as.character(chart$categories)
       scen_list <- list(
         scenarios$dct_scenario,
         scenarios$mct_scenario,
@@ -952,26 +979,16 @@ tracing_strategies_server <- function(id) {
           upr = stats::quantile(sizes, 0.975, names = FALSE)
         )
       })
-      df <- data.frame(
-        strategy = factor(strategy_levels, levels = strategy_levels),
-        med = vapply(summ, `[`, numeric(1), "med"),
-        lwr = vapply(summ, `[`, numeric(1), "lwr"),
-        upr = vapply(summ, `[`, numeric(1), "upr")
+      chart$empty <- FALSE
+      # NA for an unsimulated strategy arrives in the browser as null, which
+      # Plot skips, so its slot stays empty
+      chart$data <- data.frame(
+        category = strategy_levels,
+        value = vapply(summ, `[`, numeric(1), "med"),
+        lower = vapply(summ, `[`, numeric(1), "lwr"),
+        upper = vapply(summ, `[`, numeric(1), "upr")
       )
-      tinyplot(
-        med ~ strategy,
-        data = df,
-        ymin = df$lwr,
-        ymax = df$upr,
-        type = "pointrange",
-        pch = 19,
-        cex = 1.2,
-        lwd = 3,
-        col = "steelblue",
-        xlab = "Contact tracing strategy",
-        ylab = "Cumulative outbreak size (median & 95% CI)",
-        theme = "clean"
-      )
+      session$sendCustomMessage("plotPointRange", chart)
     })
 
     # parameter distribution plots ------------------------------------------
