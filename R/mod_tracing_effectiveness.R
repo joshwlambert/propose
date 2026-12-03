@@ -110,7 +110,9 @@ tracing_effectiveness_ui <- function(id) {
         ),
 
         tags$h4("Outbreak control"),
-        plotOutput(ns("outbreak_control_vs_tracing")),
+        # interactive chart (Observable Plot), drawn in the browser into this
+        # div by www/propose_plots.js; its height is reserved
+        div(id = ns("outbreak_control_vs_tracing"), style = "min-height: 400px;"),
         tags$p(
           class = "small text-muted mt-2",
           "Percentage of simulated outbreaks that were brought under control
@@ -411,31 +413,41 @@ tracing_effectiveness_server <- function(id) {
       df
     })
 
-    output$outbreak_control_vs_tracing <- renderPlot({
-      df <- sweep_results()
-      tinyplot(
-        control_pct ~ tracing_pct,
-        data = df,
-        type = "ribbon",
-        ymin = df$lwr_control_pct,
-        ymax = df$upr_control_pct,
-        fill = adjustcolor("steelblue", alpha.f = 0.15),
-        col = NA,
+    # % of outbreaks controlled at each tracing level, with its 95% CI as a
+    # band, drawn in the browser by the 'plotLineBands' handler in
+    # www/propose_plots.js. Before the first simulation it sends an empty
+    # chart with a prompt instead.
+    observe({
+      chart <- list(
+        id = session$ns("outbreak_control_vs_tracing"),
         xlab = "Contacts traced (%)",
         ylab = "Simulated outbreaks controlled (%)",
-        xlim = c(0, 100),
-        ylim = c(0, 100),
-        theme = "clean"
+        xDomain = c(0, 100),
+        yDomain = c(0, 100),
+        colour = "#4682B4"
       )
-      tinyplot_add(
-        control_pct ~ tracing_pct,
-        data = df,
-        type = "b",
-        pch = 19,
-        lwd = 3,
-        cex = 1.2,
-        col = "steelblue"
+      if (simulate() == 0) {
+        chart$empty <- TRUE
+        chart$emptyText <- "Click 'Simulate outbreak(s)' to see results"
+        session$sendCustomMessage("plotLineBands", chart)
+        return()
+      }
+      df <- sweep_results()
+      chart$empty <- FALSE
+      # only the columns the chart uses, as x (the line's x), y (the line's
+      # y), lwr and upr (the band). max_weekly_cases is a list column, one
+      # vector per tracing level, which doesn't send as a table column
+      chart$data <- data.frame(
+        x = df$tracing_pct,
+        y = df$control_pct,
+        lwr = df$lwr_control_pct,
+        upr = df$upr_control_pct
       )
+      # one band; list() inside list() arrives in the browser as an array
+      chart$bands <- list(
+        list(lower = "lwr", upper = "upr", label = "95%", opacity = 0.15)
+      )
+      session$sendCustomMessage("plotLineBands", chart)
     })
 
     output$reff_vs_tracing <- renderPlot({
