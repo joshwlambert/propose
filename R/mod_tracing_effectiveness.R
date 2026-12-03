@@ -121,7 +121,9 @@ tracing_effectiveness_ui <- function(id) {
         ),
         tags$hr(),
         tags$h4("Effective reproduction number"),
-        plotOutput(ns("reff_vs_tracing")),
+        # interactive chart (Observable Plot), drawn in the browser into this
+        # div by www/propose_plots.js; its height is reserved
+        div(id = ns("reff_vs_tracing"), style = "min-height: 400px;"),
         tags$p(
           class = "small text-muted mt-2",
           "Median effective reproduction number across simulated outbreaks at
@@ -450,43 +452,47 @@ tracing_effectiveness_server <- function(id) {
       session$sendCustomMessage("plotLineBands", chart)
     })
 
-    output$reff_vs_tracing <- renderPlot({
-      df <- sweep_results()
-      y_max <- max(df$upr_reff, 1.5, na.rm = TRUE)
-      tinyplot(
-        median_reff ~ tracing_pct,
-        data = df,
-        type = "ribbon",
-        ymin = df$lwr_reff,
-        ymax = df$upr_reff,
-        fill = adjustcolor("steelblue", alpha.f = 0.15),
-        col = NA,
+    # median effective R at each tracing level, with its 95% interval and
+    # interquartile range as bands and a dashed line at R = 1, drawn in the
+    # browser by the 'plotLineBands' handler in www/propose_plots.js. Before
+    # the first simulation it sends an empty chart with a prompt instead.
+    observe({
+      chart <- list(
+        id = session$ns("reff_vs_tracing"),
         xlab = "Contacts traced (%)",
         ylab = "Median effective reproduction number",
-        xlim = c(0, 100),
-        ylim = c(0, y_max),
-        theme = "clean"
+        xDomain = c(0, 100),
+        yDomain = c(0, 1.5),
+        colour = "#4682B4",
+        # R values are small, so show 2 decimal places in the tooltip
+        yFormat = ".2f"
       )
-      tinyplot_add(
-        median_reff ~ tracing_pct,
-        data = df,
-        type = "ribbon",
-        ymin = df$iqr_lwr_reff,
-        ymax = df$iqr_upr_reff,
-        fill = adjustcolor("steelblue", alpha.f = 0.35),
-        col = NA
+      if (simulate() == 0) {
+        chart$empty <- TRUE
+        chart$emptyText <- "Click 'Simulate outbreak(s)' to see results"
+        session$sendCustomMessage("plotLineBands", chart)
+        return()
+      }
+      df <- sweep_results()
+      chart$empty <- FALSE
+      # the y axis runs to at least 1.5, so the R = 1 line is always shown
+      chart$yDomain <- c(0, max(df$upr_reff, 1.5, na.rm = TRUE))
+      chart$data <- data.frame(
+        x = df$tracing_pct,
+        y = df$median_reff,
+        lwr = df$lwr_reff,
+        upr = df$upr_reff,
+        iqr_lwr = df$iqr_lwr_reff,
+        iqr_upr = df$iqr_upr_reff
       )
-      tinyplot_add(
-        median_reff ~ tracing_pct,
-        data = df,
-        type = "b",
-        pch = 21,
-        bg = "steelblue",
-        col = "steelblue",
-        lwd = 3,
-        cex = 1.4
+      # two bands, widest first so the darker interquartile range is drawn
+      # on top of the lighter 95% interval
+      chart$bands <- list(
+        list(lower = "lwr", upper = "upr", label = "95%", opacity = 0.15),
+        list(lower = "iqr_lwr", upper = "iqr_upr", label = "IQR", opacity = 0.35)
       )
-      abline(h = 1, lty = 2, lwd = 1, col = "grey30")
+      chart$hline <- 1
+      session$sendCustomMessage("plotLineBands", chart)
     })
 
     output$max_weekly_vs_tracing <- renderPlot({
