@@ -342,6 +342,8 @@ function drawDensity(box) {
 //   x.xlab, x.ylab, x.xDomain, x.yDomain   axis titles and ranges
 //   x.colour   the line, point and band colour (a hex code)
 //   x.hline    optional: the y position of a dashed reference line
+//   x.yFormat  optional: how the tooltip rounds y and the bands, e.g. '.2f'
+//              for 2 decimal places (default '.1f', 1 decimal place)
 //   x.empty    true before the first simulation, with x.emptyText, a prompt
 Shiny.addCustomMessageHandler('plotLineBands', function (x) {
   const box = document.getElementById(x.id);
@@ -378,13 +380,16 @@ function lineBandsMarks(x, rows) {
   // the tooltip's extra rows: a lower and upper value for each band, e.g.
   // { 'Lower 95%': 'lwr', 'Upper 95%': 'upr' }, each rounded to 1 decimal
   // place. forEach runs the code once for each band
+  // (or x.yFormat, if R sent one; || uses the right-hand value when the
+  // left-hand one is missing)
+  const yFormat = x.yFormat || '.1f';
   const channels = {};
-  const format = { x: '.0f', y: '.1f' };
+  const format = { x: '.0f', y: yFormat };
   x.bands.forEach(band => {
     channels['Lower ' + band.label] = band.lower;
     channels['Upper ' + band.label] = band.upper;
-    format['Lower ' + band.label] = '.1f';
-    format['Upper ' + band.label] = '.1f';
+    format['Lower ' + band.label] = yFormat;
+    format['Upper ' + band.label] = yFormat;
   });
 
   return [
@@ -398,11 +403,13 @@ function lineBandsMarks(x, rows) {
     // hover tooltip: the point nearest the mouse, shown only within 30
     // pixels of it. Plot.pointer measures the distance in both directions
     // (pointerX would mostly ignore height, showing the tooltip far above or
-    // below a point). format rounds x to a whole number and the rest to 1
-    // decimal place
+    // below a point). format rounds x to a whole number and the rest as
+    // set above. lineWidth (in characters, default 20) fits long axis
+    // titles such as 'Median effective reproduction number' on one line
     Plot.tip(rows, Plot.pointer({
       x: 'x', y: 'y',
       maxRadius: 30,
+      lineWidth: 45,
       channels: channels,
       format: format
     }))
