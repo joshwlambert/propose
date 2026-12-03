@@ -344,7 +344,8 @@ explore_server <- function(id) {
           # the case cap line (NULL, sent as null, for the weekly chart)
           cap_cases = if (chart$case_cap) input$cap_cases,
           # the top of the empty y-axis
-          y_max = input$cap_cases
+          y_max = input$cap_cases,
+          emptyText = "Click 'Simulate outbreak' to see projections"
         ))
       }
     })
@@ -375,17 +376,23 @@ explore_server <- function(id) {
         view = input$plot_style,
         # the plotted column is sent as 'cases', so the browser draws either
         # chart with the same code
+        # each line is coloured by its group: whether the outbreak was
+        # controlled, "Yes" or "No"
         data = data.frame(
           sim = outbreak$sim,
           week = outbreak$week,
           cases = outbreak[[chart$column]],
-          controlled = outbreak$controlled
+          group = ifelse(outbreak$controlled, "Yes", "No")
         ),
         summary = summ,
         ylab = outbreak_ylab(chart),
-        # line colours for controlled and uncontrolled outbreaks: the two ends
-        # of the value box's colour scale
+        # the groups, their line colours (the two ends of the value box's
+        # colour scale: green for controlled, red for not) and their label in
+        # the tooltip; no legend
+        groups = c("Yes", "No"),
         colours = control_prob_to_hex(c(1, 0)),
+        groupLabel = "Controlled",
+        legend = FALSE,
         # the simulation's caps, drawn as dashed lines: time in weeks, and
         # cases (NULL, sent as null, when the chart has no case cap line)
         cap_weeks = sim_caps()$weeks,
