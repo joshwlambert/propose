@@ -268,7 +268,9 @@ compare_ui <- function(id) {
           navset_card_underline(
             nav_panel(
               "Cumulative cases",
-              plotOutput(ns("cumulative_cases")),
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("cumulative_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
                 "The cumulative number of cases (by date of symptom onset) over
@@ -281,7 +283,9 @@ compare_ui <- function(id) {
             ),
             nav_panel(
               "Weekly cases",
-              plotOutput(ns("weekly_cases")),
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("weekly_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
                 "The number of new cases each week, counted by date of symptom
@@ -906,88 +910,114 @@ compare_server <- function(id) {
       dt[]
     })
 
-    # Draw one layered projection plot. `column` is the column of the combined
-    # simulations to plot on the y axis; `ylab` is its axis label. Both views
-    # colour by scenario, using the same palette as the scenario list and the
-    # value boxes.
-    projection_plot <- function(column, ylab) {
-      res <- results()
-      dt <- combined()
-
-      if (input$plot_style == "summary") {
-        summ <- dt[
-          ,
-          list(
-            mean = mean(.SD[[1L]]),
-            lwr = stats::quantile(.SD[[1L]], 0.025, names = FALSE),
-            upr = stats::quantile(.SD[[1L]], 0.975, names = FALSE)
-          ),
-          by = list(scenario, week),
-          .SDcols = column
-        ]
-        data.table::setorder(summ, scenario, week)
-        tinyplot(
-          mean ~ week | scenario,
-          data = summ,
-          ymin = summ$lwr,
-          ymax = summ$upr,
-          type = "ribbon",
-          lwd = 3,
-          # explicit colours rather than `palette`, which tinyplot evaluates in
-          # an environment where local variables are not visible
-          col = res$colours,
-          ylab = paste(ylab, "(Mean & 95% CI)"),
-          xlab = "Week",
-          theme = "clean"
-        )
-      } else {
-        # One line per replicate, coloured by its scenario. The grouping that
-        # gives each replicate its own line is (scenario, sim), so the palette
-        # is expanded to repeat each scenario's colour across its replicates,
-        # and the per-group legend is replaced by a per-scenario one.
-        trajectories <- dt[
-          , head(.SD, which.max(cumulative)), by = list(scenario, sim)
-        ]
-        data.table::setorder(trajectories, scenario, sim, week)
-        trajectories[, key := factor(
-          paste(scenario, sim), levels = unique(paste(scenario, sim))
-        )]
-        replicates_per_scenario <- trajectories[
-          , data.table::uniqueN(sim), by = scenario
-        ]$V1
-        tinyplot(
-          stats::as.formula(paste(column, "~ week | key")),
-          data = trajectories,
-          type = "l",
-          lwd = 2,
-          col = rep(res$colours, times = replicates_per_scenario),
-          legend = FALSE,
-          ylab = ylab,
-          xlab = "Week",
-          theme = "clean"
-        )
-        legend(
-          "topleft",
-          legend = res$labels,
-          col = res$colours,
-          lwd = 2,
-          bty = "n",
-          cex = 0.9
-        )
-      }
-      abline(v = res$settings$cap_max_days / 7, lty = 2, col = "grey50")
-      invisible(NULL)
+    # the two interactive outbreak charts (Observable Plot), drawn by the
+    # same 'plotOutbreakChart' handler in www/propose_plots.js as Explore's,
+    # but coloured by scenario: the div each is drawn into, the column of the
+    # simulation results it plots, its y-axis titles for the Trajectories and
+    # Mean & CI views, and whether it has a case cap line (the weekly chart
+    # has none, as in the old plot)
+    outbreak_charts <- list(
+      list(
+        box = "cumulative_cases",
+        column = "cumulative",
+        ylab = "Cumulative number of cases",
+        ylab_summary = "Cumulative number of cases (Mean & 95% CI)",
+        case_cap = TRUE
+      ),
+      list(
+        box = "weekly_cases",
+        column = "weekly_cases",
+        ylab = "Number of cases per week",
+        ylab_summary = "Number of cases per week (Mean & 95% CI)",
+        case_cap = FALSE
+      )
+    )
+    # the y-axis title for the chosen view
+    outbreak_ylab <- function(chart) {
+      if (input$plot_style == "summary") chart$ylab_summary else chart$ylab
     }
 
-    output$cumulative_cases <- renderPlot({
-      validate(need(run() > 0, RUN_PROMPT))
-      projection_plot("cumulative", "Cumulative number of cases")
-      abline(h = results()$settings$cap_cases, lty = 2, col = "grey50")
+    # before the first comparison, draw each outbreak chart empty (axes, cap
+    # lines and the run prompt). The empty axes run from 0 to the current
+    # caps, and follow the cap inputs and the Trajectories / Mean & CI
+    # buttons until a comparison replaces them
+    observe({
+      req(run() == 0, input$cap_max_days >= 1, input$cap_cases >= 1)
+      for (chart in outbreak_charts) {
+        session$sendCustomMessage("plotOutbreakChart", list(
+          id = session$ns(chart$box),
+          empty = TRUE,
+          ylab = outbreak_ylab(chart),
+          cap_weeks = input$cap_max_days / 7,
+          # the case cap line (NULL, sent as null, for the weekly chart)
+          cap_cases = if (chart$case_cap) input$cap_cases,
+          # the top of the empty y-axis
+          y_max = input$cap_cases,
+          emptyText = RUN_PROMPT
+        ))
+      }
     })
 
-    output$weekly_cases <- renderPlot({
-      validate(need(run() > 0, RUN_PROMPT))
-      projection_plot("weekly_cases", "Number of cases per week")
+    # build one outbreak chart's data, coloured by scenario, and send it to
+    # the browser
+    send_outbreak_chart <- function(chart) {
+      res <- results()
+      dt <- combined()
+      column <- chart$column
+      # mean and 95% interval of the column each week, across replicates, for
+      # each scenario
+      summ <- dt[
+        ,
+        list(
+          mean = mean(.SD[[1L]]),
+          lwr = stats::quantile(.SD[[1L]], 0.025, names = FALSE),
+          upr = stats::quantile(.SD[[1L]], 0.975, names = FALSE)
+        ),
+        by = list(scenario, week),
+        .SDcols = column
+      ]
+      data.table::setorder(summ, scenario, week)
+      # each outbreak up to the week it first reaches its final size
+      trajectories <- dt[
+        , head(.SD, which.max(cumulative)), by = list(scenario, sim)
+      ]
+      data.table::setorder(trajectories, scenario, sim, week)
+      session$sendCustomMessage("plotOutbreakChart", list(
+        id = session$ns(chart$box),
+        # which view to draw: "indiv" (Trajectories) or "summary" (Mean & CI)
+        view = input$plot_style,
+        # the plotted column is sent as 'cases'; each line is coloured by its
+        # group, the scenario
+        data = data.frame(
+          sim = trajectories$sim,
+          week = trajectories$week,
+          cases = trajectories[[column]],
+          group = as.character(trajectories$scenario)
+        ),
+        summary = data.frame(
+          week = summ$week,
+          mean = summ$mean,
+          lwr = summ$lwr,
+          upr = summ$upr,
+          group = as.character(summ$scenario)
+        ),
+        ylab = outbreak_ylab(chart),
+        # the scenarios, their colours (the same as the scenario list and the
+        # value boxes) and their label in the tooltip, with a legend
+        groups = I(res$labels),
+        colours = I(res$colours),
+        groupLabel = "Scenario",
+        legend = TRUE,
+        # the caps the comparison ran with, drawn as dashed lines: time in
+        # weeks, and cases (NULL, sent as null, for the weekly chart)
+        cap_weeks = res$settings$cap_max_days / 7,
+        cap_cases = if (chart$case_cap) res$settings$cap_cases
+      ))
+    }
+    # after each comparison, and when the Trajectories / Mean & CI view
+    # changes, send both outbreak charts
+    observeEvent(list(results(), input$plot_style), {
+      for (chart in outbreak_charts) send_outbreak_chart(chart)
     })
 
     # Parameter distribution plots ------------------------------------------
