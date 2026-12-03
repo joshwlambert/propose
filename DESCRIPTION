@@ -39,7 +39,6 @@ Imports:
     ringbp (>= 1.0.0),
     sn,
     stats,
-    tinyplot,
     utils,
     waiter
 Encoding: UTF-8

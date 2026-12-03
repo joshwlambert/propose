@@ -3,7 +3,6 @@ library(shinyFeedback)
 library(bslib)
 library(bsicons)
 library(ringbp)
-library(tinyplot)
 library(bibtex)
 library(waiter)
 
