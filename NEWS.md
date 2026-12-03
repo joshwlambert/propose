@@ -6,10 +6,18 @@
 * Pages of the browser version have their own addresses (for example `#compare`), so the back button returns to the Home page and a link can open a given page.
 * The **Probability of outbreak control** value box on the Explore page is now coloured by the simulated probability, from red (0, no outbreaks controlled) through orange to green (1, all outbreaks controlled), with white text. It starts as a plain card until the first simulation. The colour scale is set by the new internal `control_prob_to_hex()`, which keeps a fixed luminance so the white text stays readable at every probability.
 * In the **Trajectories** view of the Explore page's cumulative and weekly case plots, each simulated outbreak's line is now coloured green if the outbreak was controlled and red if it was not, using the two ends of the same colour scale from `control_prob_to_hex()`.
+* All plots are now interactive. They are drawn in the browser with [Observable Plot](https://observablehq.com/plot/), a JavaScript plotting library, instead of `{tinyplot}` and base R graphics. Hovering over a plot shows the values. The R code still calculates each plot's data and sends it to the browser with `session$sendCustomMessage()`; the code that draws the plots is in `www/propose_plots.js`. Before the first simulation, the results plots show empty axes with a prompt to run a simulation, so each page has its final layout from the start (removing layout shift) (#73).
 
 ## Internal changes
 
 * The app's UI is built by `propose_ui()` in `R/propose_ui.R`. The site is built by `deploy/build-site.sh`, which exports the app with Shinylive into `_site/app/` and renders the Home page into `_site/index.html`; the deploy workflow runs the same script.
+* D3 (v7.9.2) and Observable Plot (v0.6.19) are bundled with ***propose*** in `www/lib/`, with their ISC licences. Their copyright holders are added to `Authors@R` in the `DESCRIPTION` (role `cph`), and the README has a new **Third-party code** section (#73).
+* `{tinyplot}` is removed from `Imports`, which also removes it from the browser version's download.
+* The parameter distribution plot functions are each split into a function that calculates the plot's data (`offspring_dist_data()`, `incubation_dist_data()`, `presymptomatic_dist_data()`, and the existing `onset_to_isolation_density()`) and one that sends it to the browser (`offspring_dist_plot()`, `incubation_dist_plot()`, `onset_to_isolation_dist_plot()`, `onset_to_isolation_dist_plot_combined()` and `presymptomatic_dist_plot()`). The latter now take the module's `session` and the id of the chart's `div`, and return an observer rather than a `renderPlot()`.
+
+## Bug fixes
+
+* The dashed time and case cap lines on the Explore page's outbreak plots now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
 
 # propose 0.4.0
 
