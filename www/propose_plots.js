@@ -67,8 +67,6 @@ function drawChart(box, options) {
 // width without asking R for the data again.
 Shiny.addCustomMessageHandler('plotOutbreakChart', function (x) {
   // x is what R sent: list(id = ..., data = ...) arrives as { id: ..., data: ... }
-  console.log('plotOutbreakChart received:', x);
-
   const box = document.getElementById(x.id);
   box.plotData = x;                        // keep this simulation's data on the box
   drawOutbreakChart(box);
