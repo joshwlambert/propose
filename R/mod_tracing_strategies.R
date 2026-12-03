@@ -178,7 +178,9 @@ tracing_strategies_ui <- function(id) {
                   accordion = FALSE
                 )
               ),
-              plotOutput(ns("dct_onset_to_isolation_dist_plot"))
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("dct_onset_to_isolation_dist_plot"), style = "min-height: 400px;")
             ),
             checkboxInput(
               ns("dct_quarantine"),
@@ -293,7 +295,9 @@ tracing_strategies_ui <- function(id) {
                   accordion = FALSE
                 )
               ),
-              plotOutput(ns("mct_onset_to_isolation_dist_plot"))
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("mct_onset_to_isolation_dist_plot"), style = "min-height: 400px;")
             ),
             checkboxInput(
               ns("mct_quarantine"),
@@ -380,7 +384,9 @@ tracing_strategies_ui <- function(id) {
                   accordion = FALSE
                 )
               ),
-              plotOutput(ns("ict_onset_to_isolation_dist_plot"))
+              # interactive chart (Observable Plot), drawn in the browser into
+              # this div by www/propose_plots.js; its height is reserved
+              div(id = ns("ict_onset_to_isolation_dist_plot"), style = "min-height: 400px;")
             ),
             checkboxInput(
               ns("ict_quarantine"),
@@ -406,7 +412,9 @@ tracing_strategies_ui <- function(id) {
             title = "Compare Contact Tracing Strategies",
             icon = bs_icon("lightbulb"),
             tags$b("Onset-to-isolation delay by strategy"),
-            plotOutput(ns("onset_to_isolation_dist_plot_combined")),
+            # interactive chart (Observable Plot), drawn in the browser into
+            # this div by www/propose_plots.js; its height is reserved
+            div(id = ns("onset_to_isolation_dist_plot_combined"), style = "min-height: 400px;"),
             tags$b("Comparison for outbreak control"),
             layout_columns(
               col_widths = c(4, 4, 4),
@@ -970,26 +978,32 @@ tracing_strategies_server <- function(id) {
     output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
 
     # per-strategy onset-to-isolation delay distribution plots
-    output$dct_onset_to_isolation_dist_plot <-
-      onset_to_isolation_dist_plot(input, id_prefix = "dct_", col = "steelblue")
-    output$mct_onset_to_isolation_dist_plot <-
-      onset_to_isolation_dist_plot(input, id_prefix = "mct_", col = "forestgreen")
-    output$ict_onset_to_isolation_dist_plot <-
-      onset_to_isolation_dist_plot(input, id_prefix = "ict_", col = "red4")
+    onset_to_isolation_dist_plot(
+      input, session, "dct_onset_to_isolation_dist_plot",
+      id_prefix = "dct_", col = "#4682B4"
+    )
+    onset_to_isolation_dist_plot(
+      input, session, "mct_onset_to_isolation_dist_plot",
+      id_prefix = "mct_", col = "#228B22"
+    )
+    onset_to_isolation_dist_plot(
+      input, session, "ict_onset_to_isolation_dist_plot",
+      id_prefix = "ict_", col = "#8B0000"
+    )
 
     # All three strategies' onset-to-isolation delays overlaid on one plot,
     # coloured to match the individual per-strategy plots above.
-    output$onset_to_isolation_dist_plot_combined <-
-      onset_to_isolation_dist_plot_combined(
-        input,
-        id_prefixes = c(Digital = "dct_", Manual = "mct_", Informal = "ict_"),
-        palette = c("steelblue", "forestgreen", "red4"),
-        toggles = c(
-          "digital_contact_tracing",
-          "manual_contact_tracing",
-          "informal_contact_tracing"
-        )
+    onset_to_isolation_dist_plot_combined(
+      input, session, "onset_to_isolation_dist_plot_combined",
+      id_prefixes = c(Digital = "dct_", Manual = "mct_", Informal = "ict_"),
+      # hex codes of R's "steelblue", "forestgreen" and "red4"
+      palette = c("#4682B4", "#228B22", "#8B0000"),
+      toggles = c(
+        "digital_contact_tracing",
+        "manual_contact_tracing",
+        "informal_contact_tracing"
       )
+    )
 
     observeEvent(input$reset, {
       # set pathogen_defaults back to default
