@@ -271,10 +271,16 @@ function drawOffspringDist(box) {
 }
 
 
-// Parameter distributions: a probability density curve, such as the
-// incubation period (sent by incubation_dist_plot() in R/distribution_plots.R
-// whenever its inputs change). R sends the curve (columns x and y) with the
-// axis titles and the line colour, so other density plots can reuse this.
+// Parameter distributions: probability density curves, such as the
+// incubation period or the onset-to-isolation delay (sent by
+// incubation_dist_plot() and onset_to_isolation_dist_plot() in
+// R/distribution_plots.R whenever their inputs change). R sends the curve
+// (columns x and y) with the axis titles and the line colour, so every
+// density plot uses this code. For several curves on one chart (such as
+// onset_to_isolation_dist_plot_combined()), R also sends a 'series' column
+// naming each row's curve, with x.series (the names, in order), x.colours
+// (a colour for each) and x.series_label (what a series is, for the
+// tooltip), and the chart draws one line per series with a legend.
 Shiny.addCustomMessageHandler('plotDensity', function (x) {
   const box = document.getElementById(x.id);
   box.plotData = x;
@@ -285,23 +291,36 @@ Shiny.addCustomMessageHandler('plotDensity', function (x) {
 function drawDensity(box) {
   const x = box.plotData;
   const rows = columnsToRows(x.data);
+  // several curves on one chart, or just one? (`!!` turns a value into
+  // true or false: x.series is only sent for several curves)
+  const multi = !!x.series;
 
   drawChart(box, {
     height: 400,
     marginLeft: 60, marginBottom: 45, marginTop: 20,
     x: { label: x.xlab, labelAnchor: 'center', grid: true },
     y: { label: x.ylab, labelAnchor: 'center', grid: true },
+    // several curves: a colour per series, with a legend above the chart
+    color: multi ? { domain: x.series, range: x.colours, legend: true } : undefined,
     marks: [
       Plot.ruleY([0]),                             // a baseline at 0
-      Plot.line(rows, { x: 'x', y: 'y', stroke: x.colour, strokeWidth: 3 }),
-      // hover tooltip: the point on the curve nearest the mouse along the x
-      // axis (x is the days, y the density), to 1 and 3 decimal places.
-      // maxRadius: Infinity shows it at any height, not just within 40
-      // pixels of the curve
-      Plot.tip(rows, Plot.pointerX({
+      // one line, or one per series (a stroke channel also splits the rows
+      // into separate lines, like z did in the outbreak charts)
+      Plot.line(rows, { x: 'x', y: 'y', stroke: multi ? 'series' : x.colour, strokeWidth: 3 }),
+      // hover tooltip, to 1 and 3 decimal places (x is the days, y the
+      // density), at any distance (maxRadius: Infinity; by default only
+      // within 40 pixels). One curve: pointerX shows the point nearest the
+      // mouse along the x axis, so anywhere above or below the curve works.
+      // Several curves: pointer shows the point nearest the mouse in both
+      // directions, so moving towards a line picks that line, and the tooltip
+      // also names its series.
+      Plot.tip(rows, (multi ? Plot.pointer : Plot.pointerX)({
         x: 'x', y: 'y',
         maxRadius: Infinity,
-        format: { x: '.1f', y: '.3f' }
+        // `[name]: value` uses the value of `name` as the label (here the
+        // label R sent, e.g. 'Strategy')
+        channels: multi ? { [x.series_label]: 'series' } : {},
+        format: { x: '.1f', y: '.3f', stroke: false }
       }))
     ]
   });

@@ -2,35 +2,41 @@
 % Please edit documentation in R/distribution_plots.R
 \name{onset_to_isolation_dist_plot}
 \alias{onset_to_isolation_dist_plot}
-\title{Render the onset-to-isolation delay probability density}
+\title{Send the onset-to-isolation delay density to the browser for a chart}
 \usage{
-onset_to_isolation_dist_plot(input, id_prefix = "", col = "steelblue")
+onset_to_isolation_dist_plot(
+  input,
+  session,
+  box,
+  id_prefix = "",
+  col = "#4682B4"
+)
 }
 \arguments{
 \item{input}{The Shiny \code{input} reactive of the calling module.}
+
+\item{session}{The Shiny \code{session} of the calling module.}
+
+\item{box}{A \code{character} string: the (un-namespaced) id of the \code{div} the
+chart is drawn into.}
 
 \item{id_prefix}{A \code{character} string prepended to the onset-to-isolation
 input IDs read by this plot (e.g. \code{"dct_"}). Must match the \code{id_prefix}
 passed to the corresponding \code{\link[=delays_input]{delays_input()}}. Defaults to \code{""}
 (no prefix).}
 
-\item{col}{plotting color. Character, integer, or vector of length equal to
-the number of categories in the \code{by} variable. See \code{col}. Note that the
-default behaviour in \code{tinyplot} is to vary group colors along any variables
-declared in the \code{by} argument. Thus, specifying colors manually should not
-be necessary unless users wish to override the automatic colors produced by
-this grouping process. Typically, this would only be done if grouping
-features are deferred to some other graphical parameter (i.e., passing the
-"by" keyword to one of \code{pch}, \code{lty}, \code{lwd}, or \code{bg}; see below.)}
+\item{col}{A \code{character} string: the line colour, as a hex code (the
+chart is drawn in the browser, which does not know every R colour name).
+Defaults to \code{"#4682B4"} (R's \code{"steelblue"}).}
 }
 \value{
-Output from \code{\link[shiny:renderPlot]{shiny::renderPlot()}}.
+Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} observer.
 }
 \description{
-Builds a \code{\link[shiny:renderPlot]{shiny::renderPlot()}} that draws the onset-to-isolation delay
-probability density function under the user-selected parametric
-distribution (\code{"lnorm"}, \code{"gamma"} or \code{"weibull"}). Intended to be called
-inside a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block, with the returned renderer
-assigned to a \code{\link[shiny:plotOutput]{shiny::plotOutput()}} in that module.
+Sends the onset-to-isolation delay probability density (from
+\code{\link[=onset_to_isolation_density]{onset_to_isolation_density()}}) to the browser whenever the delay inputs
+change, where the 'plotDensity' handler in \code{www/propose_plots.js} draws it
+as an interactive (Observable Plot) line chart. Intended to be called inside
+a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }
 \keyword{internal}

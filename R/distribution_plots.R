@@ -279,43 +279,43 @@ incubation_dist_plot <- function(input, session, box) {
       data = incubation_dist_data(input),
       xlab = "Incubation period (days)",
       ylab = "Density",
-      colour = "steelblue"
+      colour = "#4682B4"
     ))
   })
 }
 
-#' Render the onset-to-isolation delay probability density
+#' Send the onset-to-isolation delay density to the browser for a chart
 #'
-#' Builds a [shiny::renderPlot()] that draws the onset-to-isolation delay
-#' probability density function under the user-selected parametric
-#' distribution (`"lnorm"`, `"gamma"` or `"weibull"`). Intended to be called
-#' inside a module [shiny::moduleServer()] block, with the returned renderer
-#' assigned to a [shiny::plotOutput()] in that module.
+#' Sends the onset-to-isolation delay probability density (from
+#' [onset_to_isolation_density()]) to the browser whenever the delay inputs
+#' change, where the 'plotDensity' handler in `www/propose_plots.js` draws it
+#' as an interactive (Observable Plot) line chart. Intended to be called inside
+#' a module [shiny::moduleServer()] block.
 #'
-#' @inheritParams offspring_dist_data
+#' @inheritParams offspring_dist_plot
 #' @param id_prefix A `character` string prepended to the onset-to-isolation
 #' input IDs read by this plot (e.g. `"dct_"`). Must match the `id_prefix`
 #' passed to the corresponding [delays_input()]. Defaults to `""`
 #' (no prefix).
-#' @inheritParams tinyplot::tinyplot
+#' @param col A `character` string: the line colour, as a hex code (the
+#' chart is drawn in the browser, which does not know every R colour name).
+#' Defaults to `"#4682B4"` (R's `"steelblue"`).
 #'
-#' @return Output from [shiny::renderPlot()].
+#' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
 onset_to_isolation_dist_plot <- function(input,
+                                         session,
+                                         box,
                                          id_prefix = "",
-                                         col = "steelblue") {
-  renderPlot({
-    df <- onset_to_isolation_density(input, id_prefix = id_prefix)
-    tinyplot(
-      y ~ x,
-      data = df,
-      type = "l",
-      lwd = 3,
-      col = col,
-      ylab = "Density",
+                                         col = "#4682B4") {
+  observe({
+    session$sendCustomMessage("plotDensity", list(
+      id = session$ns(box),
+      data = onset_to_isolation_density(input, id_prefix = id_prefix),
       xlab = "Onset-to-isolation delay (days)",
-      theme = "clean"
-    )
+      ylab = "Density",
+      colour = col
+    ))
   })
 }
 
@@ -324,9 +324,9 @@ onset_to_isolation_dist_plot <- function(input,
 #' Compute the onset-to-isolation delay probability density under the
 #' user-selected parametric distribution (`"lnorm"`, `"gamma"` or `"weibull"`)
 #' for a single contact tracing strategy, reading the strategy's prefixed
-#' inputs. Reactive guards ([shiny::req()]) hold rendering until the relevant
-#' inputs are valid, so this is intended to be called from within a
-#' [shiny::renderPlot()] expression.
+#' inputs. Reactive guards ([shiny::req()]) stop silently until the relevant
+#' inputs are valid, so this is intended to be called from within a reactive
+#' context, such as the [shiny::observe()] in [onset_to_isolation_dist_plot()].
 #'
 #' @inheritParams onset_to_isolation_dist_plot
 #'
@@ -378,33 +378,37 @@ onset_to_isolation_density <- function(input, id_prefix = "") {
   data.frame(x = x, y = y)
 }
 
-#' Render onset-to-isolation delay densities for several strategies together
+#' Send onset-to-isolation delay densities for several strategies together
 #'
-#' Overlays the onset-to-isolation delay probability density of several contact
-#' tracing strategies on a single grouped line plot, reusing
-#' [onset_to_isolation_density()] to evaluate each strategy's prefixed inputs.
+#' Sends the onset-to-isolation delay probability density of several contact
+#' tracing strategies to the browser, where the 'plotDensity' handler in
+#' `www/propose_plots.js` overlays them on one interactive (Observable Plot)
+#' line chart with a legend. Reuses [onset_to_isolation_density()] to evaluate
+#' each strategy's prefixed inputs.
 #'
 #' @inheritParams onset_to_isolation_dist_plot
 #' @param id_prefixes A named `character` vector mapping legend labels (the
 #' names) to input `id_prefix`es (the values), e.g.
 #' `c(Digital = "dct_", Manual = "mct_", Informal = "ict_")`.
 #' @param palette A `character` vector of colours, one per strategy in the same
-#' order as `id_prefixes`, used to colour and order the lines. Pass the same
-#' colours used for the individual per-strategy plots to keep them consistent.
-#' Defaults to `NULL` (every line `"steelblue"`).
+#' order as `id_prefixes`, used to colour the lines. Pass the same colours used
+#' for the individual per-strategy plots to keep them consistent. Defaults to
+#' `NULL` (every line `"#4682B4"`, R's `"steelblue"`).
 #' @param toggles An optional `character` vector, the same length and order as
 #' `id_prefixes`, of checkbox input IDs that switch each strategy on. Only
 #' strategies whose toggle is `TRUE` are drawn. Defaults to `NULL` (all drawn).
 #'
-#' @return Output from [shiny::renderPlot()].
+#' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
 onset_to_isolation_dist_plot_combined <- function(input,
+                                                  session,
+                                                  box,
                                                   id_prefixes,
                                                   palette = NULL,
                                                   toggles = NULL) {
-  renderPlot({
+  observe({
     cols_all <- if (is.null(palette)) {
-      rep_len("steelblue", length(id_prefixes))
+      rep_len("#4682B4", length(id_prefixes))
     } else {
       rep_len(palette, length(id_prefixes))
     }
@@ -414,42 +418,30 @@ onset_to_isolation_dist_plot_combined <- function(input,
     } else {
       which(vapply(toggles, function(tg) isTRUE(input[[tg]]), logical(1)))
     }
-    req(length(keep) > 0)
     id_prefixes <- id_prefixes[keep]
-    labels <- names(id_prefixes)
-    cols <- cols_all[keep]
-    # Density for each kept strategy from its prefixed inputs
-    dens <- lapply(id_prefixes, function(p) {
-      onset_to_isolation_density(input, id_prefix = p)
+    # Density for each kept strategy from its prefixed inputs, stacked with a
+    # `series` column naming the strategy (no rows if none is ticked, which
+    # draws an empty chart)
+    dens <- lapply(names(id_prefixes), function(label) {
+      d <- onset_to_isolation_density(input, id_prefix = id_prefixes[[label]])
+      d$series <- rep(label, nrow(d))
+      d
     })
-    # Shared plotting region spanning every strategy's curve
-    xlim <- range(vapply(dens, function(d) range(d$x), numeric(2)))
-    ylim <- range(vapply(dens, function(d) range(d$y), numeric(2)))
-    # Draw the first strategy, then overlay the rest, each in its own colour.
-    # Explicit per-line colours (rather than a `palette` vector) keep this
-    # robust across tinyplot versions.
-    tinyplot(
-      dens[[1]]$y ~ dens[[1]]$x,
-      type = "l",
-      lwd = 3,
-      col = cols[1],
-      xlim = xlim,
-      ylim = ylim,
-      ylab = "Density",
-      xlab = "Onset-to-isolation delay (days)",
-      theme = "clean"
-    )
-    for (i in seq_along(dens)[-1]) {
-      tinyplot_add(dens[[i]]$y ~ dens[[i]]$x, type = "l", lwd = 3, col = cols[i])
+    data <- if (length(dens)) {
+      do.call(rbind, dens)
+    } else {
+      data.frame(x = numeric(0), y = numeric(0), series = character(0))
     }
-    legend(
-      "top",
-      legend = labels,
-      col = cols,
-      lwd = 3,
-      bty = "n",
-      horiz = TRUE
-    )
+    session$sendCustomMessage("plotDensity", list(
+      id = session$ns(box),
+      data = data,
+      xlab = "Onset-to-isolation delay (days)",
+      ylab = "Density",
+      # the strategies, in order, and their line colours, for the legend
+      series = I(names(id_prefixes)),
+      colours = I(cols_all[keep]),
+      series_label = "Strategy"
+    ))
   })
 }
 

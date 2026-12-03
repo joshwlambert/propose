@@ -22,8 +22,8 @@ A \code{data.frame} with numeric columns \code{x} (delay in days) and \code{y}
 Compute the onset-to-isolation delay probability density under the
 user-selected parametric distribution (\code{"lnorm"}, \code{"gamma"} or \code{"weibull"})
 for a single contact tracing strategy, reading the strategy's prefixed
-inputs. Reactive guards (\code{\link[shiny:req]{shiny::req()}}) hold rendering until the relevant
-inputs are valid, so this is intended to be called from within a
-\code{\link[shiny:renderPlot]{shiny::renderPlot()}} expression.
+inputs. Reactive guards (\code{\link[shiny:req]{shiny::req()}}) stop silently until the relevant
+inputs are valid, so this is intended to be called from within a reactive
+context, such as the \code{\link[shiny:observe]{shiny::observe()}} in \code{\link[=onset_to_isolation_dist_plot]{onset_to_isolation_dist_plot()}}.
 }
 \keyword{internal}
