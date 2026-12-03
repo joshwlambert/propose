@@ -55,9 +55,14 @@ function drawChart(box, options) {
   box.chartWidth = width;
 }
 
-// Explore page: the outbreak charts, cumulative cases and weekly cases (sent
-// by send_outbreak_chart() in R/mod_explore.R). Both charts use this code: R
-// sends the plotted column as 'cases', with the chart's axis title and caps.
+// Outbreak charts, cumulative cases and weekly cases, on the Explore and
+// Compare pages (sent by send_outbreak_chart() in R/mod_explore.R and
+// R/mod_compare.R). All four charts use this code: R sends the plotted column
+// as 'cases', with the chart's axis title and caps, and what to colour the
+// lines by: a 'group' column, with x.groups (the groups, in order), x.colours
+// (a colour for each), x.groupLabel (what a group is, for the tooltip) and
+// x.legend (whether to show a colour legend). Explore colours by whether each
+// outbreak was controlled ('Yes'/'No'), Compare by scenario.
 // The handler keeps the data on the box, so the chart can be redrawn at a new
 // width without asking R for the data again.
 Shiny.addCustomMessageHandler('plotOutbreakChart', function (x) {
@@ -103,9 +108,10 @@ function drawOutbreakChart(box) {
     x: { label: 'Week', labelAnchor: 'center', grid: true, domain: view.xDomain },
     y: { label: x.ylab, labelAnchor: 'center', grid: true, domain: view.yDomain },
 
-    // the colour scale: which colour each value of 'controlled' gets
-    // (x.colours is [green, red], sent from R with the data)
-    color: { domain: [true, false], range: x.colours },
+    // the colour scale: which colour each group gets (e.g. Explore's
+    // ['Yes', 'No'] get [green, red]), with a legend above the chart if R
+    // asked for one (not on the empty chart, which has no lines to explain)
+    color: { domain: x.groups, range: x.colours, legend: !x.empty && x.legend },
 
     marks: [
       // the time cap: a vertical line at the simulation's maximum time
@@ -133,15 +139,17 @@ function emptyMarks(x) {
     marks: [
       // frameAnchor 'middle' places the text in the centre of the plotting
       // area, whatever the axis ranges
-      Plot.text(["Click 'Simulate outbreak' to see projections"], {
+      // the message R sent (it differs between pages)
+      Plot.text([x.emptyText], {
         frameAnchor: 'middle', fontSize: 14, fill: 'grey'
       })
     ]
   };
 }
 
-// Trajectories view: one line per simulated outbreak, green if controlled and
-// red if not, with a dot at its end and a hover tooltip
+// Trajectories view: one line per simulated outbreak, coloured by its group
+// (on Explore green if controlled and red if not; on Compare its scenario),
+// with a dot at its end and a hover tooltip
 function trajectoryMarks(x) {
   const rows = columnsToRows(x.data);
   return {
@@ -151,16 +159,17 @@ function trajectoryMarks(x) {
     max: d3.max(rows, row => row.cases),
     marks: [
       // one line per simulated outbreak: z splits the rows into separate
-      // lines by their 'sim' value (like `| sim` in a tinyplot formula), and
-      // stroke colours each line by whether that outbreak was controlled
+      // lines, and stroke colours each line by its group. Compare's scenarios
+      // each number their outbreaks from 1, so a line is identified by its
+      // group and its sim together
       Plot.line(rows, {
-        x: 'week', y: 'cases', z: 'sim', stroke: 'controlled',
-        strokeWidth: 3                             // like lwd = 3
+        x: 'week', y: 'cases', z: lineId, stroke: 'group',
+        strokeWidth: 3
       }),
       // a dot at the end of each outbreak: the selectLast transform keeps
       // only the last row of each 'sim' (each line), so R sends no extra data
       Plot.dot(rows, Plot.selectLast({
-        x: 'week', y: 'cases', z: 'sim', fill: 'controlled',
+        x: 'week', y: 'cases', z: lineId, fill: 'group',
         r: 4                                       // dot radius, in pixels
       })),
       // hover tooltip: the pointer transform keeps only the row nearest the
@@ -168,39 +177,62 @@ function trajectoryMarks(x) {
       // so it is drawn on top of everything else.
       Plot.tip(rows, Plot.pointer({
         x: 'week', y: 'cases',
-        // extra rows in the tooltip, as label: value
+        // extra rows in the tooltip, as label: value. `[x.groupLabel]` uses
+        // the label R sent ('Controlled' or 'Scenario') as the name
         channels: {
           Outbreak: 'sim',
-          Controlled: row => row.controlled ? 'Yes' : 'No'
+          [x.groupLabel]: 'group'
         }
       }))
     ]
   };
 }
 
+// a line's identity in the Trajectories view: its group and its sim
+function lineId(row) {
+  return row.group + ' ' + row.sim;
+}
+
 // Mean & CI view: the mean across replicates each week, with a shaded band
-// for the 95% interval, and a hover tooltip for the week under the mouse
+// for the 95% interval, and a hover tooltip. Explore has one band and mean;
+// Compare has one of each per scenario, coloured by scenario (its summary
+// has a 'group' column)
 function summaryMarks(x) {
-  const rows = columnsToRows(x.summary);           // columns week, mean, lwr, upr
+  const rows = columnsToRows(x.summary);           // columns week, mean, lwr, upr (, group)
+  // one band and line per group? (`in` checks whether R sent a 'group' column)
+  const grouped = 'group' in x.summary;
+  // the tooltip's lines, in order, as label: column (plus the group, if any)
+  const channels = { Week: 'week', Mean: 'mean', 'Lower 95%': 'lwr', 'Upper 95%': 'upr' };
+  if (grouped) channels[x.groupLabel] = 'group';
   return {
     max: d3.max(rows, row => row.upr),             // the top of the band
     marks: [
       // the 95% interval band: areaY fills between a lower edge (y1) and an
-      // upper edge (y2) at each x, like a tinyplot "ribbon"
-      // fillOpacity 0.25 makes it pale and see-through, like the old ribbon
-      Plot.areaY(rows, { x: 'week', y1: 'lwr', y2: 'upr', fill: 'skyblue', fillOpacity: 0.25 }),
-      // the mean, drawn over the band
-      Plot.line(rows, { x: 'week', y: 'mean', stroke: 'steelblue', strokeWidth: 3 }),
-      // hover tooltip: pointerX picks the row nearest the mouse along the x
-      // axis only, so hovering anywhere above or below a week shows that week
-      Plot.tip(rows, Plot.pointerX({
+      // upper edge (y2) at each x, like a tinyplot "ribbon". Grouped, fill
+      // colours a band per group (and splits the rows into one band each);
+      // otherwise one sky-blue band. fillOpacity makes it pale and
+      // see-through, like the old ribbons
+      Plot.areaY(rows, grouped
+        ? { x: 'week', y1: 'lwr', y2: 'upr', z: 'group', fill: 'group', fillOpacity: 0.2 }
+        : { x: 'week', y1: 'lwr', y2: 'upr', fill: 'skyblue', fillOpacity: 0.25 }),
+      // the mean, drawn over the band: a line per group, or one steel blue
+      Plot.line(rows, {
+        x: 'week', y: 'mean', stroke: grouped ? 'group' : 'steelblue', strokeWidth: 3
+      }),
+      // hover tooltip. One mean: pointerX picks the row nearest the mouse
+      // along the x axis only, so hovering anywhere above or below a week
+      // shows that week. Several: pointer picks the nearest in both
+      // directions, so moving towards a line picks that scenario
+      Plot.tip(rows, (grouped ? Plot.pointer : Plot.pointerX)({
         x: 'week', y: 'mean',
-        // the tooltip's lines, in order, as label: column
-        channels: { Week: 'week', Mean: 'mean', 'Lower 95%': 'lwr', 'Upper 95%': 'upr' },
+        channels: channels,
         format: {
           // hide the automatic x and y lines (they repeat Week and Mean, with
           // the long axis titles as labels)
           x: false, y: false,
+          // the tooltip lists rows with a format first, so Week needs one
+          // (true: the default format) to stay at the top
+          Week: true,
           // ',.0f' is a d3 number format: "thousands separators, no
           // decimals" (like format(round(x), big.mark = ",") in R)
           Mean: ',.0f', 'Lower 95%': ',.0f', 'Upper 95%': ',.0f'
