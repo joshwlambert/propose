@@ -504,3 +504,73 @@ function boxesMarks(rows) {
     }))
   ];
 }
+
+// Stacked bars: one column per x value, split into categories that stack to
+// 1, such as the proportion of outbreaks in each size or length category at
+// each R0 on Outbreak Size & Length (sent by R/mod_outbreak_size.R after each
+// simulation). R sends:
+//   x.data         columns x, category, n (the count) and prop (the
+//                  proportion of that x's total), one row per x and category
+//   x.categories   the categories, bottom to top, with x.colours (one each)
+//                  and x.legendTitle
+//   x.xlab, x.ylab, x.xDomain (the x values, in order)
+//   x.empty        true before the first simulation, with x.emptyText
+Shiny.addCustomMessageHandler('plotStackedBars', function (x) {
+  const box = document.getElementById(x.id);
+  box.plotData = x;
+  drawStackedBars(box);
+  redrawOnResize(box, function () { drawStackedBars(box); });
+});
+
+function drawStackedBars(box) {
+  const x = box.plotData;
+  const marks = x.empty ? [
+    Plot.text([x.emptyText], { frameAnchor: 'middle', fontSize: 14, fill: 'grey' })
+  ] : stackedBarsMarks(x, columnsToRows(x.data));
+
+  drawChart(box, {
+    height: 400,
+    marginLeft: 60, marginBottom: 45, marginTop: 20,
+    // one equal-width slot per x value, in the order R sent
+    x: { type: 'band', domain: x.xDomain, padding: 0.2, label: x.xlab, labelAnchor: 'center' },
+    y: { label: x.ylab, labelAnchor: 'center', grid: true, domain: [0, 1] },
+    // a colour per category, with a legend above the chart. label titles
+    // the category in the tooltip
+    color: {
+      domain: x.categories, range: x.colours,
+      legend: true, label: x.legendTitle
+    },
+    marks: marks
+  });
+
+  // Plot's category legends (swatches) have no title, so add one: find the
+  // legend in the drawn chart (the element whose class contains
+  // '-swatches'; *= means 'contains') and put a bold <span> with the title
+  // at its start
+  const legend = box.querySelector('[class*="-swatches"]');
+  if (legend) {
+    const title = document.createElement('span');
+    title.textContent = x.legendTitle;
+    title.style.fontWeight = 'bold';
+    title.style.marginRight = '0.5em';
+    legend.prepend(title);
+  }
+}
+
+function stackedBarsMarks(x, rows) {
+  return [
+    // barY stacks bars that share an x automatically, one segment per
+    // category. order: x.categories stacks them in that order, bottom to
+    // top. Categories with no outbreaks have zero height, so they're
+    // dropped (filter) to keep them out of the tooltip
+    Plot.barY(rows.filter(d => d.n > 0), {
+      x: 'x', y: 'prop', fill: 'category',
+      order: x.categories,
+      stroke: 'white',
+      // hover tooltip on each segment (tip adds one). format shows the
+      // proportion as a percentage
+      tip: { format: { x: true, fill: true, y: '.0%' } }
+    }),
+    Plot.ruleY([0])
+  ];
+}
