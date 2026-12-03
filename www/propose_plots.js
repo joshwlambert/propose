@@ -276,7 +276,8 @@ function drawOffspringDist(box) {
 // incubation_dist_plot() and onset_to_isolation_dist_plot() in
 // R/distribution_plots.R whenever their inputs change). R sends the curve
 // (columns x and y) with the axis titles and the line colour, so every
-// density plot uses this code. For several curves on one chart (such as
+// density plot uses this code (presymptomatic_dist_plot() also sends
+// x.vline, the x position of a dashed vertical line). For several curves on one chart (such as
 // onset_to_isolation_dist_plot_combined()), R also sends a 'series' column
 // naming each row's curve, with x.series (the names, in order), x.colours
 // (a colour for each) and x.series_label (what a series is, for the
@@ -304,6 +305,11 @@ function drawDensity(box) {
     color: multi ? { domain: x.series, range: x.colours, legend: true } : undefined,
     marks: [
       Plot.ruleY([0]),                             // a baseline at 0
+      // an optional dashed vertical line, e.g. at symptom onset (day 0) for
+      // presymptomatic transmission; R sends x.vline only when it wants one.
+      // `x.vline != null` is false for both null and undefined (not sent).
+      // strokeDasharray '6,4' draws 6 pixels of line then a 4 pixel gap
+      x.vline != null ? Plot.ruleX([x.vline], { stroke: 'grey', strokeDasharray: '6,4' }) : null,
       // one line, or one per series (a stroke channel also splits the rows
       // into separate lines, like z did in the outbreak charts)
       Plot.line(rows, { x: 'x', y: 'y', stroke: multi ? 'series' : x.colour, strokeWidth: 3 }),
