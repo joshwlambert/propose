@@ -307,7 +307,7 @@ explore_server <- function(id) {
     # the two interactive outbreak charts (Observable Plot): the div each is
     # drawn into, the column of the simulation results it plots, its y-axis
     # titles for the Trajectories and Mean & CI views, and whether it has a
-    # case cap line (the weekly chart has none, as in the old plot)
+    # case cap line (the weekly chart has none)
     outbreak_charts <- list(
       list(
         box = "cumulative_cases",

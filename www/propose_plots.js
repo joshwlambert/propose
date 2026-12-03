@@ -169,11 +169,11 @@ function drawOutbreakChart(box) {
     view = trajectoryMarks(x);
   }
 
-  // dashed grey cap lines, as in the old plot
+  // dashed grey cap lines
   const capStyle = { stroke: 'grey', strokeDasharray: '4,4' };
 
   drawChart(box, {
-    // as tall as the old plot
+    // the same height as the other charts
     height: 400,
     // room for the y-axis title
     marginLeft: 60,
@@ -182,7 +182,7 @@ function drawOutbreakChart(box) {
     // so the top dot isn't clipped
     marginTop: 20,
 
-    // axes: titles in words, light grid lines like the old plot
+    // axes: titles in words, with light grid lines
     // (domain is the axis range: set only for the empty chart; when it is
     // undefined, Plot fits the axis to the data as usual)
     x: { label: 'Week', labelAnchor: 'center', grid: true, domain: view.xDomain },
@@ -199,7 +199,7 @@ function drawOutbreakChart(box) {
       // the case cap: a horizontal line, if the chart has one (x.cap_cases is
       // null for weekly cases) and the data reach it, because Plot fits the
       // axes around every mark and a cap far above the data would squash
-      // them (in the old plot it is simply out of view). `&&` means "and";
+      // them. `&&` means "and";
       // `test ? a : b` means "if test then a, else b"; Plot ignores a null mark.
       x.cap_cases !== null && view.max >= x.cap_cases ? Plot.ruleY([x.cap_cases], capStyle) : null,
       // then the view's own marks; `...` spreads an array's items into this
