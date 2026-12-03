@@ -113,7 +113,9 @@ explore_ui <- function(id) {
               ),
               nav_panel(
                 "Presymptomatic transmission",
-                plotOutput(ns("presymptomatic_dist_plot")),
+                # interactive chart (Observable Plot), drawn in the browser into
+                # this div by www/propose_plots.js; its height is reserved
+                div(id = ns("presymptomatic_dist_plot"), style = "min-height: 400px;"),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of when transmission occurs relative
@@ -400,7 +402,7 @@ explore_server <- function(id) {
     offspring_dist_plot(input, session, "offspring_dist_plot")
     incubation_dist_plot(input, session, "incubation_dist_plot")
     onset_to_isolation_dist_plot(input, session, "onset_to_isolation_dist_plot")
-    output$presymptomatic_dist_plot <- presymptomatic_dist_plot(input)
+    presymptomatic_dist_plot(input, session, "presymptomatic_dist_plot")
 
     observeEvent(input$reset, {
       # set pathogen_defaults back to default
