@@ -506,11 +506,12 @@ tracing_effectiveness_server <- function(id) {
       chart <- list(
         id = session$ns("max_weekly_vs_tracing"),
         xlab = "Contacts traced (%)",
-        ylab = "Maximum weekly cases in controlled outbreaks",
-        # the tracing levels, one box each
-        xDomain = I(tracing_seq() * 100)
+        ylab = "Maximum weekly cases in controlled outbreaks"
       )
       if (simulate() == 0) {
+        # the tracing levels set by the inputs, one slot each (this axis
+        # updates as the inputs change, until the first simulation)
+        chart$xDomain <- I(tracing_seq() * 100)
         chart$empty <- TRUE
         chart$emptyText <- "Click 'Simulate outbreak(s)' to see results"
         chart$yMax <- 1
@@ -526,6 +527,10 @@ tracing_effectiveness_server <- function(id) {
         if (length(v) == 0) rep(NA_real_, 5) else grDevices::boxplot.stats(v)$stats
       }, numeric(5)))
       chart$empty <- FALSE
+      # the tracing levels that were simulated, one box each. Taken from the
+      # results rather than the inputs, so changing the inputs after a run
+      # doesn't move the axis away from the boxes
+      chart$xDomain <- I(df$tracing_pct)
       chart$data <- data.frame(
         x = df$tracing_pct,
         lower = stats[, 1],
