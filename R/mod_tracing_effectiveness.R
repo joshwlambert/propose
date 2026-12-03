@@ -521,7 +521,7 @@ tracing_effectiveness_server <- function(id) {
       df <- sweep_results()
       # each box's statistics, as R's boxplot() calculates them: the lower
       # whisker, lower quartile, median, upper quartile and upper whisker
-      # (outliers beyond the whiskers aren't drawn, like outline = FALSE).
+      # (outliers beyond the whiskers aren't drawn).
       # NA where no outbreak was controlled at that tracing level
       stats <- t(vapply(df$max_weekly_cases, function(v) {
         if (length(v) == 0) rep(NA_real_, 5) else grDevices::boxplot.stats(v)$stats
