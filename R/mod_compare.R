@@ -237,7 +237,9 @@ compare_ui <- function(id) {
             uiOutput(ns("results_badge"), inline = TRUE)
           ),
           uiOutput(ns("control_boxes")),
-          plotOutput(ns("control_plot")),
+          # interactive chart (Observable Plot), drawn in the browser into this
+          # div by www/propose_plots.js; its height is reserved
+          div(id = ns("control_plot"), style = "min-height: 400px;"),
           tags$p(
             class = "small text-muted mt-2",
             "The proportion of simulated outbreaks that were controlled under
@@ -864,34 +866,42 @@ compare_server <- function(id) {
       do.call(layout_column_wrap, c(list(width = 1 / 2), boxes))
     })
 
-    output$control_plot <- renderPlot({
-      validate(need(run() > 0, RUN_PROMPT))
+    # probability of outbreak control for each scenario, with its 95% CI,
+    # drawn in the browser by the 'plotPointRange' handler in
+    # www/propose_plots.js: horizontal, one row per scenario (the first at the
+    # top), each in its scenario's colour. Before the first comparison it
+    # sends an empty chart with the run prompt instead.
+    observe({
+      chart <- list(
+        id = session$ns("control_plot"),
+        horizontal = TRUE,
+        valueAxis = "Probability of outbreak control (95% CI)",
+        valueDomain = c(0, 1),
+        # tooltip labels for the category and the value, and the value's
+        # rounding (2 decimal places)
+        categoryName = "Scenario",
+        valueName = "Probability",
+        valueFormat = ".2f"
+      )
+      if (run() == 0) {
+        chart$empty <- TRUE
+        chart$emptyText <- RUN_PROMPT
+        session$sendCustomMessage("plotPointRange", chart)
+        return()
+      }
       res <- results()
-      # reversed so the first scenario appears at the top of the flipped axis
-      order <- rev(seq_along(res$labels))
-      df <- data.frame(
-        scenario = factor(res$labels[order], levels = res$labels[order]),
-        p = vapply(res$control[order], `[[`, numeric(1), "p"),
-        lwr = vapply(res$control[order], `[[`, numeric(1), "lower"),
-        upr = vapply(res$control[order], `[[`, numeric(1), "upper")
+      chart$empty <- FALSE
+      chart$data <- data.frame(
+        category = res$labels,
+        value = vapply(res$control, `[[`, numeric(1), "p"),
+        lower = vapply(res$control, `[[`, numeric(1), "lower"),
+        upper = vapply(res$control, `[[`, numeric(1), "upper")
       )
-      tinyplot(
-        p ~ scenario | scenario,
-        data = df,
-        ymin = df$lwr,
-        ymax = df$upr,
-        type = "pointrange",
-        pch = 19,
-        cex = 1.2,
-        lwd = 3,
-        col = res$colours[order],
-        ylim = c(0, 1),
-        xlab = "",
-        ylab = "Probability of outbreak control (95% CI)",
-        legend = FALSE,
-        theme = "clean",
-        flip = TRUE
-      )
+      # the scenarios, in order, and their colours (the same as the scenario
+      # list and the value boxes)
+      chart$categories <- I(res$labels)
+      chart$colours <- I(res$colours)
+      session$sendCustomMessage("plotPointRange", chart)
     })
 
     # Layered outbreak projections --------------------------------------------
