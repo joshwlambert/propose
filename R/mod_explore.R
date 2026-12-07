@@ -280,15 +280,9 @@ explore_server <- function(id) {
         cap_cases = input$cap_cases
       )
 
-      # default to random seed if not specified by user. The seed is chosen
-      # first and then set, so the one used can be recorded for the export
-      seed_chosen <- !is.na(input$seed)
-      seed <- if (seed_chosen) {
-        as.integer(input$seed)
-      } else {
-        as.integer(runif(n = 1, min = 1, max = 1e5))
-      }
-      set.seed(seed)
+      # the seed entered, or a random one if left blank; recorded for the
+      # export
+      seed <- set_sim_seed(input$seed)
 
       # what this simulation ran with, for the Export results report (the
       # inputs may change afterwards)
@@ -298,8 +292,8 @@ explore_server <- function(id) {
         # as they were for this simulation
         inputs = reactiveValuesToList(input),
         shared = shared,
-        seed = seed,
-        seed_chosen = seed_chosen,
+        seed = seed$seed,
+        seed_chosen = seed$chosen,
         time = Sys.time()
       ))
 
