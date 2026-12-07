@@ -485,6 +485,32 @@ propose_description <- function() {
   desc
 }
 
+#' Set the random seed for a simulation
+#'
+#' @description
+#' Sets the seed the user entered or, if they left it blank, a seed chosen at
+#' random. The seed is chosen first and then set, rather than set from a
+#' random number directly, so the seed used is known and can be recorded
+#' and used to reproduce the results.
+#'
+#' @param seed The seed input's value: a `numeric` scalar, or `NA` (or
+#' `NULL`) if left blank.
+#'
+#' @return Invisibly, a named `list`: `seed`, the `integer` seed set, and
+#' `chosen`, `TRUE` if the user entered it, `FALSE` if it was chosen at random.
+#' @keywords internal
+set_sim_seed <- function(seed) {
+  # a blank box is NA; NULL (no value at all) is treated the same
+  chosen <- length(seed) == 1L && !is.na(seed)
+  seed <- if (chosen) {
+    as.integer(seed)
+  } else {
+    as.integer(runif(n = 1, min = 1, max = 1e5))
+  }
+  set.seed(seed)
+  invisible(list(seed = seed, chosen = chosen))
+}
+
 #' Build the ***propose*** citation from `DESCRIPTION`
 #'
 #' @description
