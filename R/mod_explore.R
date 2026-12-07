@@ -293,8 +293,7 @@ explore_server <- function(id) {
         inputs = reactiveValuesToList(input),
         shared = shared,
         seed = seed$seed,
-        seed_chosen = seed$chosen,
-        time = Sys.time()
+        seed_chosen = seed$chosen
       ))
 
       run_scenario(params, shared = shared)
