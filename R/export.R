@@ -1,24 +1,18 @@
-#' Header details for an exported results report
+#' Metadata for an exported results report
 #'
 #' @description
-#' The details shown in a report from the ***Export results*** button: its
-#' title, and (in its Metadata section) the R version, random number generator
-#' and versions of propose and ringbp it was produced with. The seed is
-#' reported with the simulation settings (see [export_settings_table()]), and
-#' the R packages in their own table (see [export_packages_table()]). When the
-#' report was generated is added in the browser, in the user's local time
-#' (`reportTimes()` in `www/propose_export.js`).
+#' The details in a report's Metadata section, from the ***Export results***
+#' button: the R version, random number generator and versions of propose and
+#' ringbp it was produced with. The seed is reported with the simulation
+#' settings (see [export_settings_table()]), and the R packages in their own
+#' table (see [export_packages_table()]).
 #'
-#' @param analysis A `character` string naming the page's analysis, used in
-#' the report's title, e.g. `"Exploratory analysis"`.
-#'
-#' @return A named `list` of `character` strings: `title`, `r_version`,
-#' `rng`, `propose_version` and `ringbp_version` (with where it was installed
-#' from, see [package_source()]).
+#' @return A named `list` of `character` strings: `r_version`, `rng`,
+#' `propose_version` and `ringbp_version` (with where it was installed from,
+#' see [package_source()]).
 #' @keywords internal
-export_header <- function(analysis) {
+export_metadata <- function() {
   list(
-    title = paste0("Early Outbreak Control Report: ", analysis),
     r_version = as.character(getRversion()),
     # the random number generator, normal and sampling methods: a seed only
     # reproduces results with the same ones
@@ -157,7 +151,7 @@ package_citation <- function(package) {
 #' depends on, and the packages the propose app depends on (its
 #' `DESCRIPTION` Imports, from [propose_description()]), each including the
 #' dependencies of their dependencies. ringbp itself is reported with the
-#' other versions in [export_header()], and cited in [export_references()].
+#' other versions in [export_metadata()], and cited in [export_references()].
 #'
 #' R's base packages are left out, as they come with R and are covered by the
 #' R version.

@@ -280,7 +280,9 @@ function figuresHtml(charts, heading) {
  * @returns {string} The report's HTML.
  */
 function buildReportHtml(x, generated) {
-  const h = x.header;
+  // the title starts the same in every report; R sends the page's analysis
+  const title = 'Early Outbreak Control Report: ' + x.analysis;
+  const m = x.metadata;
   // the definitions under the results table, each starting with its term in
   // bold
   const resultsNotes = x.results_notes.map(note =>
@@ -310,7 +312,7 @@ function buildReportHtml(x, generated) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(h.title)}</title>
+<title>${escapeHtml(title)}</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2em auto; padding: 0 1em; color: #222; line-height: 1.45; }
   h1 { text-align: center; margin-bottom: 0.2em; }
@@ -326,7 +328,7 @@ function buildReportHtml(x, generated) {
 </style>
 </head>
 <body>
-<h1>${escapeHtml(h.title)}</h1>
+<h1>${escapeHtml(title)}</h1>
 <p class="subtitle">Produced by <b><i>propose</i></b><sup>1</sup></p>
 <p class="generated">Report generated: ${escapeHtml(generated)}</p>
 <h2>Results</h2>
@@ -343,10 +345,10 @@ ${tableHtml(x.params)}
 ${tableHtml(x.settings)}
 ${moreInfo}
 <h2>Metadata</h2>
-<p>R version: ${escapeHtml(h.r_version)}<br>
-Random number generator: ${escapeHtml(h.rng)}<br>
-propose version: ${escapeHtml(h.propose_version)}<br>
-ringbp version: ${escapeHtml(h.ringbp_version)}</p>
+<p>R version: ${escapeHtml(m.r_version)}<br>
+Random number generator: ${escapeHtml(m.rng)}<br>
+propose version: ${escapeHtml(m.propose_version)}<br>
+ringbp version: ${escapeHtml(m.ringbp_version)}</p>
 <details>
 <summary>Software dependencies (${x.packages.Package.length} R packages, ${JS_LIBRARIES.length} JavaScript libraries)</summary>
 <h3>R packages propose and ringbp depend on</h3>
@@ -432,9 +434,12 @@ function downloadFile(filename, text, type) {
  * @param {string} x.filename_prefix - The start of the report's file name,
  *   e.g. `'propose-explore'`; the local date and time are added to it (see
  *   {@link reportTimes}).
- * @param {Object<string, string>} x.header - The title, the R version and
- *   random number generator, and the versions of propose and ringbp (see
- *   `export_header()` in `R/export.R`).
+ * @param {string} x.analysis - The page's analysis, which ends the report's
+ *   title, e.g. `'Exploratory analysis'` gives "Early Outbreak Control
+ *   Report: Exploratory analysis".
+ * @param {Object<string, string>} x.metadata - The R version and random
+ *   number generator, and the versions of propose and ringbp (see
+ *   `export_metadata()` in `R/export.R`).
  * @param {Object<string, Array>} x.results - The results table, as columns.
  * @param {Array<{term: string, text: string}>} x.results_notes - Definitions
  *   shown under the results table, e.g. of outbreak control (see
