@@ -350,7 +350,9 @@ app_header <- function() {
     tags$script(src = "lib/d3-7.9.2.min.js"),
     tags$script(src = "lib/plot-0.6.19.umd.min.js"),
     # propose's own interactive plot code, which uses the two libraries above
-    tags$script(src = "propose_plots.js")
+    tags$script(src = "propose_plots.js"),
+    # the Export results reports, which redraw charts with propose_plots.js
+    tags$script(src = "propose_export.js")
   )
 }
 
