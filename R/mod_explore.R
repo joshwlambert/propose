@@ -438,11 +438,9 @@ explore_server <- function(id) {
       ctrl <- control()
       pathogen <- export_pathogen(run$inputs$pathogen_defaults)
       session$sendCustomMessage("exportReport", list(
-        # the browser adds the local date and time, and ".html"
+        # the browser adds the local date, time and ".html" to the file name
         filename_prefix = "propose-explore",
-        header = export_header("Exploratory analysis"),
-        methods = I(export_methods(run$params, run$shared, pathogen)),
-        references = I(export_references()),
+        analysis = "Exploratory analysis",
         results = data.frame(
           Result = "Probability of outbreak control",
           Value = sprintf(
@@ -486,12 +484,15 @@ explore_server <- function(id) {
             view_captions = export_view_captions()
           )
         ),
+        methods = I(export_methods(run$params, run$shared, pathogen)),
         # the parameter distribution charts, drawn from the inputs the
         # simulation ran with (the page's charts follow the current inputs)
         distributions = export_distribution_charts(run$inputs, run$params),
         params = export_params_table(run$params, pathogen),
         settings = export_settings_table(run$shared, run$seed, run$seed_chosen),
-        packages = export_packages_table()
+        metadata = export_metadata(),
+        packages = export_packages_table(),
+        references = I(export_references())
       ))
     })
 
