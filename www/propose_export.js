@@ -163,7 +163,9 @@ const INFO_LINKS = [
 const CHART_DRAWERS = {
   outbreak: drawOutbreakChart,
   offspring: drawOffspringDist,
-  density: drawDensity
+  density: drawDensity,
+  lineBands: drawLineBands,
+  boxes: drawBoxes
 };
 
 
