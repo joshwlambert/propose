@@ -177,14 +177,30 @@ offspring_dist_data <- function(input) {
 #' @keywords internal
 offspring_dist_plot <- function(input, session, box) {
   observe({
-    df <- offspring_dist_data(input)
-    # factor to character: the settings, in their factor (and plot) order
-    df$setting <- as.character(df$setting)
-    session$sendCustomMessage("plotOffspringDist", list(
-      id = session$ns(box),
-      data = df
-    ))
+    session$sendCustomMessage(
+      "plotOffspringDist",
+      c(list(id = session$ns(box)), offspring_dist_message(input))
+    )
   })
+}
+
+#' The offspring distribution chart's message, without its target div
+#'
+#' @description
+#' What [offspring_dist_plot()] sends to the browser, apart from the id of the
+#' div to draw into: shared with the ***Export results*** report, which draws
+#' the chart from the inputs a simulation ran with.
+#'
+#' @inheritParams offspring_dist_data
+#'
+#' @return A `list` with element `data`, the distribution (see
+#' [offspring_dist_data()]) with `setting` as `character`.
+#' @keywords internal
+offspring_dist_message <- function(input) {
+  df <- offspring_dist_data(input)
+  # factor to character: the settings, in their factor (and plot) order
+  df$setting <- as.character(df$setting)
+  list(data = df)
 }
 
 #' Incubation period probability density
@@ -274,14 +290,30 @@ incubation_dist_data <- function(input) {
 #' @keywords internal
 incubation_dist_plot <- function(input, session, box) {
   observe({
-    session$sendCustomMessage("plotDensity", list(
-      id = session$ns(box),
-      data = incubation_dist_data(input),
-      xlab = "Incubation period (days)",
-      ylab = "Density",
-      colour = "#4682B4"
-    ))
+    session$sendCustomMessage(
+      "plotDensity",
+      c(list(id = session$ns(box)), incubation_dist_message(input))
+    )
   })
+}
+
+#' The incubation period chart's message, without its target div
+#'
+#' @description
+#' What [incubation_dist_plot()] sends to the browser, apart from the id of
+#' the div to draw into: shared with the ***Export results*** report.
+#'
+#' @inheritParams offspring_dist_data
+#'
+#' @return A `list` with elements `data`, `xlab`, `ylab` and `colour`.
+#' @keywords internal
+incubation_dist_message <- function(input) {
+  list(
+    data = incubation_dist_data(input),
+    xlab = "Incubation period (days)",
+    ylab = "Density",
+    colour = "#4682B4"
+  )
 }
 
 #' Send the onset-to-isolation delay density to the browser for a chart
@@ -309,14 +341,35 @@ onset_to_isolation_dist_plot <- function(input,
                                          id_prefix = "",
                                          col = "#4682B4") {
   observe({
-    session$sendCustomMessage("plotDensity", list(
-      id = session$ns(box),
-      data = onset_to_isolation_density(input, id_prefix = id_prefix),
-      xlab = "Onset-to-isolation delay (days)",
-      ylab = "Density",
-      colour = col
-    ))
+    session$sendCustomMessage(
+      "plotDensity",
+      c(
+        list(id = session$ns(box)),
+        onset_to_isolation_dist_message(input, id_prefix, col)
+      )
+    )
   })
+}
+
+#' The onset-to-isolation delay chart's message, without its target div
+#'
+#' @description
+#' What [onset_to_isolation_dist_plot()] sends to the browser, apart from the
+#' id of the div to draw into: shared with the ***Export results*** report.
+#'
+#' @inheritParams onset_to_isolation_dist_plot
+#'
+#' @return A `list` with elements `data`, `xlab`, `ylab` and `colour`.
+#' @keywords internal
+onset_to_isolation_dist_message <- function(input,
+                                            id_prefix = "",
+                                            col = "#4682B4") {
+  list(
+    data = onset_to_isolation_density(input, id_prefix = id_prefix),
+    xlab = "Onset-to-isolation delay (days)",
+    ylab = "Density",
+    colour = col
+  )
 }
 
 #' Evaluate the onset-to-isolation delay probability density
@@ -498,15 +551,32 @@ presymptomatic_dist_data <- function(input) {
 #' @keywords internal
 presymptomatic_dist_plot <- function(input, session, box) {
   observe({
-    session$sendCustomMessage("plotDensity", list(
-      id = session$ns(box),
-      data = presymptomatic_dist_data(input),
-      xlab = "Time since symptom onset (days)",
-      ylab = "Density",
-      colour = "#4682B4",
-      # a dashed vertical line at symptom onset: transmission to its left
-      # is presymptomatic
-      vline = 0
-    ))
+    session$sendCustomMessage(
+      "plotDensity",
+      c(list(id = session$ns(box)), presymptomatic_dist_message(input))
+    )
   })
+}
+
+#' The presymptomatic transmission chart's message, without its target div
+#'
+#' @description
+#' What [presymptomatic_dist_plot()] sends to the browser, apart from the id
+#' of the div to draw into: shared with the ***Export results*** report.
+#'
+#' @inheritParams offspring_dist_data
+#'
+#' @return A `list` with elements `data`, `xlab`, `ylab`, `colour` and
+#' `vline`.
+#' @keywords internal
+presymptomatic_dist_message <- function(input) {
+  list(
+    data = presymptomatic_dist_data(input),
+    xlab = "Time since symptom onset (days)",
+    ylab = "Density",
+    colour = "#4682B4",
+    # a dashed vertical line at symptom onset: transmission to its left
+    # is presymptomatic
+    vline = 0
+  )
 }
