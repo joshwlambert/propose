@@ -355,6 +355,10 @@ tracing_effectiveness_server <- function(id) {
       waiter_show(html = loading, color = transparent(0.75))
       on.exit(waiter_hide())
 
+      # the seed entered, or a random one if left blank. Set once for the
+      # whole sweep. Recorded for the export
+      set_sim_seed(input$seed)
+
       per_scenario <- lapply(tracing_seq(), function(p) {
         sim <- scenario_sim(
           n = input$replicates,
