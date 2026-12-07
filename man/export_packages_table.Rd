@@ -20,7 +20,7 @@ from, and a short citation: the packages ringbp (the outbreak model)
 depends on, and the packages the propose app depends on (its
 \code{DESCRIPTION} Imports, from \code{\link[=propose_description]{propose_description()}}), each including the
 dependencies of their dependencies. ringbp itself is reported with the
-other versions in \code{\link[=export_header]{export_header()}}, and cited in \code{\link[=export_references]{export_references()}}.
+other versions in \code{\link[=export_metadata]{export_metadata()}}, and cited in \code{\link[=export_references]{export_references()}}.
 
 R's base packages are left out, as they come with R and are covered by the
 R version.
