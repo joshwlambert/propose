@@ -453,6 +453,62 @@ ringbp_name <- function(suffix = "") {
   HTML(paste0("<code>{ringbp}</code>", suffix))
 }
 
+#' The running propose app's DESCRIPTION fields
+#'
+#' @description
+#' Reads the `DESCRIPTION` file in the working directory, which is the app's
+#' folder whenever the app runs: [shiny::runApp()] switches to it, and both
+#' deployments ship `DESCRIPTION` with the app (shinyapps.io uploads the app
+#' folder; the browser version's build, `deploy/build-site.sh`, copies it in).
+#' propose is never installed as a package alongside the app, so this is the
+#' only source of its details.
+#'
+#' Stops with an error if there is no propose `DESCRIPTION` in the working
+#' directory, e.g. when propose's functions are called from a console or test
+#' run from another folder.
+#'
+#' @return A named `list` of the DESCRIPTION's fields.
+#' @keywords internal
+propose_description <- function() {
+  stopifnot(
+    "propose must be run from its own folder (no DESCRIPTION file found)" =
+      file.exists("DESCRIPTION")
+  )
+  # propose is never installed as a package alongside the app, so
+  # packageVersion() and packageDescription() have nothing to find; read the
+  # DESCRIPTION file that ships with the app instead
+  desc <- as.list(read.dcf("DESCRIPTION")[1, ])
+  stopifnot(
+    "propose must be run from its own folder (DESCRIPTION is not propose's)" =
+      identical(desc$Package, "propose")
+  )
+  desc
+}
+
+#' Build the ***propose*** citation from `DESCRIPTION`
+#'
+#' @description
+#' ***propose*** is never installed as a package alongside the app, so
+#' `citation(package = "propose")` has nothing to find. Passing the app's own
+#' `DESCRIPTION` (from [propose_description()], which checks it's propose's)
+#' to [utils::citation()] through `auto` produces exactly the auto-generated
+#' citation R would build for an installed package -- without needing one, and
+#' without a second copy of the title, authors or URL to drift out of step.
+#'
+#' `citation(package = "ringbp")` in [citation_server()] is left as it is:
+#' `{ringbp}` *is* an installed package in every deployment.
+#'
+#' @return A [utils::bibentry()] object.
+#' @keywords internal
+propose_citation <- function() {
+  meta <- propose_description()
+  # A source DESCRIPTION has none of the fields utils::citation() reads a year
+  # from: `Date/Publication`, `Date` and `Packaged` are all added when a package
+  # is built or published. Without one the citation year renders as "(????)".
+  meta$Date <- format(Sys.Date())
+  utils::citation(auto = meta)
+}
+
 #' Generate [bslib::tooltip()] message for delay distribution parameters
 #'
 #' @param distribution a `character` string for the distribution type, e.g.,
