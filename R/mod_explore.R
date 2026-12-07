@@ -50,6 +50,15 @@ explore_ui <- function(id) {
             style = "min-width: 0;"
           )
         ),
+        # download a report of the last simulation (see R/export.R and
+        # www/propose_export.js); disabled until there are results to export
+        actionButton(
+          ns("export"),
+          "Export results",
+          icon = icon("download"),
+          class = "btn-outline-primary w-100 mb-3",
+          disabled = TRUE
+        ),
         tags$b("Pathogen Parameters"),
         patho_param_input(ns = ns),
         offspring_input(ns = ns),
@@ -236,6 +245,9 @@ explore_server <- function(id) {
     })
 
     simulate <- reactiveVal(0L)
+    # the parameters, settings and seed of the last simulation, recorded when
+    # it runs (see `scenario` below); NULL until the first simulation
+    run_info <- reactiveVal(NULL)
 
     # No runtime modalDialog on the Explore page (replicates capped at 100 and
     # RUNTIME_SECONDS_PER_SIM * replicates < RUNTIME_WARN_SECONDS)
@@ -261,23 +273,37 @@ explore_server <- function(id) {
       # translating the sidebar inputs into the {ringbp} option objects is
       # shared with the Compare page, which needs exactly the same mapping
       params <- collect_params(input)
-
-      # default to random seed if not specified by user
-      if (is.na(input$seed)) {
-        set.seed(runif(n = 1, min = 1, max = 1e5))
-      } else {
-        set.seed(input$seed)
-      }
-
-      run_scenario(
-        params,
-        shared = list(
-          replicates = input$replicates,
-          initial_cases = input$initial_cases,
-          cap_max_days = input$cap_max_days,
-          cap_cases = input$cap_cases
-        )
+      shared <- list(
+        replicates = input$replicates,
+        initial_cases = input$initial_cases,
+        cap_max_days = input$cap_max_days,
+        cap_cases = input$cap_cases
       )
+
+      # default to random seed if not specified by user. The seed is chosen
+      # first and then set, so the one used can be recorded for the export
+      seed_chosen <- !is.na(input$seed)
+      seed <- if (seed_chosen) {
+        as.integer(input$seed)
+      } else {
+        as.integer(runif(n = 1, min = 1, max = 1e5))
+      }
+      set.seed(seed)
+
+      # what this simulation ran with, for the Export results report (the
+      # inputs may change afterwards)
+      run_info(list(
+        params = params,
+        # the raw input values, to redraw the parameter distribution charts
+        # as they were for this simulation
+        inputs = reactiveValuesToList(input),
+        shared = shared,
+        seed = seed,
+        seed_chosen = seed_chosen,
+        time = Sys.time()
+      ))
+
+      run_scenario(params, shared = shared)
     })
 
     # capped outbreak to prevent overshooting the cumulative cases cap for
@@ -403,6 +429,76 @@ explore_server <- function(id) {
     # changes, send both outbreak charts
     observeEvent(list(scenario(), input$plot_style), {
       for (chart in outbreak_charts) send_outbreak_chart(chart)
+    })
+
+    # Export results ----------------------------------------------------------
+    # the button is enabled once there are results to export
+    observeEvent(scenario(), {
+      updateActionButton(session, "export", disabled = FALSE)
+    })
+    # send the report's content to the browser, where the 'exportReport'
+    # handler in www/propose_export.js adds the charts and downloads it
+    observeEvent(input$export, {
+      run <- run_info()
+      req(run)
+      ctrl <- control()
+      pathogen <- export_pathogen(run$inputs$pathogen_defaults)
+      session$sendCustomMessage("exportReport", list(
+        # the browser adds the local date and time, and ".html"
+        filename_prefix = "propose-explore",
+        header = export_header("Exploratory analysis"),
+        methods = I(export_methods(run$params, run$shared, pathogen)),
+        references = I(export_references()),
+        results = data.frame(
+          Result = "Probability of outbreak control",
+          Value = sprintf(
+            "%s (95%% CI: %s \u2013 %s)",
+            signif(ctrl$p, digits = 2),
+            signif(ctrl$lower, digits = 2),
+            signif(ctrl$upper, digits = 2)
+          )
+        ),
+        # definitions behind the result: what counts as controlled, and how
+        # the confidence interval is calculated
+        results_notes = export_control_notes(
+          controlled = round(ctrl$p * run$shared$replicates),
+          shared = run$shared
+        ),
+        # the results charts, in order; `views` asks for both views of an
+        # outbreak chart, drawn in the browser from the data it already has
+        charts = list(
+          list(
+            type = "outbreak",
+            id = session$ns("cumulative_cases"),
+            title = "Cumulative cases",
+            caption = paste(
+              "The cumulative number of cases (by date of symptom onset) over",
+              "the course of each outbreak. Dashed lines mark the maximum",
+              "case and time caps at which the simulation stops."
+            ),
+            views = I(c("indiv", "summary")),
+            view_captions = export_view_captions()
+          ),
+          list(
+            type = "outbreak",
+            id = session$ns("weekly_cases"),
+            title = "Weekly cases",
+            caption = paste(
+              "The number of new cases each week, counted by date of symptom",
+              "onset. A decline toward the end of an outbreak can be an",
+              "artefact of the maximum case cap."
+            ),
+            views = I(c("indiv", "summary")),
+            view_captions = export_view_captions()
+          )
+        ),
+        # the parameter distribution charts, drawn from the inputs the
+        # simulation ran with (the page's charts follow the current inputs)
+        distributions = export_distribution_charts(run$inputs, run$params),
+        params = export_params_table(run$params, pathogen),
+        settings = export_settings_table(run$shared, run$seed, run$seed_chosen),
+        packages = export_packages_table()
+      ))
     })
 
     # Parameter distribution plots ------------------------------------------
