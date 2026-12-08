@@ -443,15 +443,18 @@ export_references <- function() {
 #' report
 #'
 #' @description
-#' The notes under a report's results table: the technical definition of a
-#' controlled outbreak, matching how it is counted (the extinction status
-#' [ringbp::scenario_sim()] records, read by [ringbp::detect_extinct()] in
-#' [control_stats()]), and how the 95% confidence interval is calculated (the
-#' Clopper-Pearson exact binomial interval, from [stats::binom.test()]), with
-#' the run's numbers.
+#' The notes under a report's probability of outbreak control (its results
+#' table, or the chart of outbreak control on a page that sweeps a parameter):
+#' the technical definition of a controlled outbreak, matching how it is
+#' counted (the extinction status [ringbp::scenario_sim()] records, read by
+#' [ringbp::detect_extinct()] in [control_stats()]), and how the 95%
+#' confidence interval is calculated (the Clopper-Pearson exact binomial
+#' interval, from [stats::binom.test()]), with the run's numbers.
 #'
 #' @param controlled An `integer`, the number of simulated outbreaks that were
-#' controlled.
+#' controlled, or `NULL` for a page that sweeps contact tracing, where each
+#' level has its own number; the notes then describe the percentage
+#' controlled at each level.
 #' @param shared A `list` with elements `replicates`, `cap_max_days` and
 #' `cap_cases`, as passed to [run_scenario()].
 #'
@@ -471,20 +474,42 @@ export_control_notes <- function(controlled, shared) {
         "The simulation stops when the outbreak goes extinct, reaches ",
         num(shared$cap_cases), " cases, or its next infection would occur ",
         "after day ", num(shared$cap_max_days), "; an outbreak stopped by ",
-        "either cap is counted as not controlled. The probability of outbreak ",
-        "control is the proportion of simulated outbreaks that were ",
-        "controlled: ", num(controlled), " of ", num(shared$replicates), "."
+        "either cap is counted as not controlled. ",
+        if (is.null(controlled)) {
+          paste0(
+            "At each level of contact tracing, the percentage of outbreaks ",
+            "controlled is the percentage of that level's ",
+            num(shared$replicates), " simulated outbreaks that were controlled."
+          )
+        } else {
+          paste0(
+            "The probability of outbreak control is the proportion of ",
+            "simulated outbreaks that were controlled: ", num(controlled),
+            " of ", num(shared$replicates), "."
+          )
+        }
       )
     ),
     list(
       term = "95% confidence interval",
       text = paste0(
-        "The Clopper-Pearson exact binomial 95% confidence interval for this ",
-        "proportion (", num(controlled), " controlled out of ",
-        num(shared$replicates), " simulated outbreaks), calculated with R's ",
-        "binom.test(). It reflects the uncertainty from simulating a finite ",
-        "number of outbreaks: more simulation replicates give a narrower ",
-        "interval."
+        if (is.null(controlled)) {
+          paste0(
+            "The shaded band is the Clopper-Pearson exact binomial 95% ",
+            "confidence interval for the percentage controlled at each level ",
+            "(the number controlled out of ", num(shared$replicates),
+            " simulated outbreaks)"
+          )
+        } else {
+          paste0(
+            "The Clopper-Pearson exact binomial 95% confidence interval for ",
+            "this proportion (", num(controlled), " controlled out of ",
+            num(shared$replicates), " simulated outbreaks)"
+          )
+        },
+        ", calculated with R's binom.test(). It reflects the uncertainty from ",
+        "simulating a finite number of outbreaks: more simulation replicates ",
+        "give a narrower interval."
       )
     )
   )

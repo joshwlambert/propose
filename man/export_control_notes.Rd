@@ -9,7 +9,9 @@ export_control_notes(controlled, shared)
 }
 \arguments{
 \item{controlled}{An \code{integer}, the number of simulated outbreaks that were
-controlled.}
+controlled, or \code{NULL} for a page that sweeps contact tracing, where each
+level has its own number; the notes then describe the percentage
+controlled at each level.}
 
 \item{shared}{A \code{list} with elements \code{replicates}, \code{cap_max_days} and
 \code{cap_cases}, as passed to \code{\link[=run_scenario]{run_scenario()}}.}
@@ -19,11 +21,12 @@ A \code{list} of notes, each a \code{list} with elements \code{term} (what the n
 defines) and \code{text}.
 }
 \description{
-The notes under a report's results table: the technical definition of a
-controlled outbreak, matching how it is counted (the extinction status
-\code{\link[ringbp:scenario_sim]{ringbp::scenario_sim()}} records, read by \code{\link[ringbp:detect_extinct]{ringbp::detect_extinct()}} in
-\code{\link[=control_stats]{control_stats()}}), and how the 95\% confidence interval is calculated (the
-Clopper-Pearson exact binomial interval, from \code{\link[stats:binom.test]{stats::binom.test()}}), with
-the run's numbers.
+The notes under a report's probability of outbreak control (its results
+table, or the chart of outbreak control on a page that sweeps a parameter):
+the technical definition of a controlled outbreak, matching how it is
+counted (the extinction status \code{\link[ringbp:scenario_sim]{ringbp::scenario_sim()}} records, read by
+\code{\link[ringbp:detect_extinct]{ringbp::detect_extinct()}} in \code{\link[=control_stats]{control_stats()}}), and how the 95\%
+confidence interval is calculated (the Clopper-Pearson exact binomial
+interval, from \code{\link[stats:binom.test]{stats::binom.test()}}), with the run's numbers.
 }
 \keyword{internal}
