@@ -613,14 +613,27 @@ export_distribution_charts <- function(inputs, params) {
 #' @param params A canonical parameter list. See [canonical].
 #' @param pathogen A `list` describing the pathogen preset the simulation
 #' started from, from [export_pathogen()], shown as the table's first row.
+#' @inheritParams export_methods
 #'
 #' @return A `data.frame` with `character` columns `Parameter` and `Value`, one
-#' row per parameter.
+#' row per parameter. A swept parameter's value describes its levels, e.g.
+#' "Varied from 0% to 100% in steps of 20%" (see [sweep_levels()]).
 #' @keywords internal
-export_params_table <- function(params, pathogen) {
+export_params_table <- function(params, pathogen, sweep = NULL) {
   value <- vapply(names(params), function(nm) {
     x <- params[[nm]]
-    if (length(x) != 1L || is.na(x)) "Not applicable" else format_param(nm, x)
+    if (!is.null(sweep[[nm]])) {
+      levels <- sweep[[nm]]
+      if (length(levels) == 1) {
+        sweep_levels(levels)
+      } else {
+        paste("Varied", sweep_levels(levels))
+      }
+    } else if (length(x) != 1L || is.na(x)) {
+      "Not applicable"
+    } else {
+      format_param(nm, x)
+    }
   }, character(1))
   data.frame(
     Parameter = c(
