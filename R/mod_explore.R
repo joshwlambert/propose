@@ -169,12 +169,10 @@ explore_ui <- function(id) {
               div(id = ns("cumulative_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
-                "The cumulative number of cases (by date of symptom onset) over
-                the course of each outbreak. The Trajectories view shows one line
-                per simulated outbreak, green if it was controlled and red if it
-                was not; the Mean & CI view shows the mean across
-                replicates with a 95% interval. Dashed lines mark the maximum
-                case and time caps at which the simulation stops."
+                paste(
+                  CHART_CAPTIONS$explore_cumulative,
+                  CHART_CAPTIONS$explore_views
+                )
               )
             ),
             nav_panel(
@@ -185,11 +183,10 @@ explore_ui <- function(id) {
               div(id = ns("weekly_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
-                "The number of new cases each week, counted by date of symptom
-                onset. The Trajectories view shows one line per simulated
-                outbreak, green if it was controlled and red if it was not; the
-                Mean & CI view shows the mean across replicates
-                with a 95% interval."
+                paste(
+                  CHART_CAPTIONS$explore_weekly,
+                  CHART_CAPTIONS$explore_views
+                )
               ),
               div(
                 class = "alert alert-warning small mt-2",
@@ -462,25 +459,17 @@ explore_server <- function(id) {
             type = "outbreak",
             id = session$ns("cumulative_cases"),
             title = "Cumulative cases",
-            caption = paste(
-              "The cumulative number of cases (by date of symptom onset) over",
-              "the course of each outbreak. Dashed lines mark the maximum",
-              "case and time caps at which the simulation stops."
-            ),
+            caption = CHART_CAPTIONS$explore_cumulative,
             views = I(c("indiv", "summary")),
-            view_captions = export_view_captions()
+            view_captions = VIEW_CAPTIONS
           ),
           list(
             type = "outbreak",
             id = session$ns("weekly_cases"),
             title = "Weekly cases",
-            caption = paste(
-              "The number of new cases each week, counted by date of symptom",
-              "onset. A decline toward the end of an outbreak can be an",
-              "artefact of the maximum case cap."
-            ),
+            caption = CHART_CAPTIONS$explore_weekly,
             views = I(c("indiv", "summary")),
-            view_captions = export_view_captions()
+            view_captions = VIEW_CAPTIONS
           )
         ),
         methods = I(export_methods(run$params, run$shared, pathogen)),
