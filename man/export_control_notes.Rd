@@ -21,8 +21,8 @@ A \code{list} of notes, each a \code{list} with elements \code{term} (what the n
 defines) and \code{text}.
 }
 \description{
-The notes under a report's probability of outbreak control (its results
-table, or the chart of outbreak control on a page that sweeps a parameter):
+The notes in a report's Results section (under the results table, or
+above the charts on a page that sweeps a parameter):
 the technical definition of a controlled outbreak, matching how it is
 counted (the extinction status \code{\link[ringbp:scenario_sim]{ringbp::scenario_sim()}} records, read by
 \code{\link[ringbp:detect_extinct]{ringbp::detect_extinct()}} in \code{\link[=control_stats]{control_stats()}}), and how the 95\%

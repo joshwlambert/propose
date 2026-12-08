@@ -443,8 +443,8 @@ export_references <- function() {
 #' report
 #'
 #' @description
-#' The notes under a report's probability of outbreak control (its results
-#' table, or the chart of outbreak control on a page that sweeps a parameter):
+#' The notes in a report's Results section (under the results table, or
+#' above the charts on a page that sweeps a parameter):
 #' the technical definition of a controlled outbreak, matching how it is
 #' counted (the extinction status [ringbp::scenario_sim()] records, read by
 #' [ringbp::detect_extinct()] in [control_stats()]), and how the 95%
@@ -495,8 +495,9 @@ export_control_notes <- function(controlled, shared) {
       text = paste0(
         if (is.null(controlled)) {
           paste0(
-            "The shaded band is the Clopper-Pearson exact binomial 95% ",
-            "confidence interval for the percentage controlled at each level ",
+            "In the outbreak control chart, the shaded band is the ",
+            "Clopper-Pearson exact binomial 95% confidence interval for the ",
+            "percentage controlled at each level ",
             "(the number controlled out of ", num(shared$replicates),
             " simulated outbreaks)"
           )
