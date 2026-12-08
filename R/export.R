@@ -226,6 +226,44 @@ export_pathogen <- function(key) {
   list(description = description, preset = preset)
 }
 
+#' Describe the values a swept parameter took, for an exported report
+#'
+#' @description
+#' Describes the levels of a parameter a page sweeps (repeating the
+#' simulation at each, with every other parameter fixed): as a range with a
+#' step if they are evenly spaced, otherwise listed. Used by the report's
+#' Methods text ([export_methods()]) and parameters table
+#' ([export_params_table()]).
+#'
+#' @param x A `numeric` vector, the swept values in order, e.g. the
+#' percentages of contacts traced.
+#' @param suffix A `character` string written after each value. Defaults to
+#' `"%"`.
+#'
+#' @return A `character` string: `"from 0% to 100% in steps of 20%"` for
+#' evenly spaced values (three or more), `"over 0%, 50% and 90%"` otherwise,
+#' or just the value, e.g. `"40%"`, for a single one.
+#' @keywords internal
+sweep_levels <- function(x, suffix = "%") {
+  num <- function(x) format(signif(x, 3), big.mark = ",", trim = TRUE)
+  values <- paste0(num(x), suffix)
+  steps <- diff(x)
+  if (length(x) == 1) {
+    values
+  } else if (length(x) >= 3 && all(abs(steps - steps[1]) < 1e-8)) {
+    paste0(
+      "from ", values[1], " to ", values[length(values)], " in steps of ",
+      num(steps[1]), suffix
+    )
+  } else {
+    paste(
+      "over",
+      paste(paste(values[-length(values)], collapse = ", "), "and",
+            values[length(values)])
+    )
+  }
+}
+
 #' Description of the simulation method, for an exported report
 #'
 #' @description
