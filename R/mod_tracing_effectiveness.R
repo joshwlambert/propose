@@ -593,8 +593,7 @@ tracing_effectiveness_server <- function(id) {
       req(run)
       # the results charts, as on the page: each with its heading as the
       # title and the text below it as the caption, drawn in the browser from
-      # the data the page's chart already has. The definitions of outbreak
-      # control and its confidence interval go below the first
+      # the data the page's chart already has
       charts <- list(
         list(
           type = "lineBands",
@@ -604,8 +603,7 @@ tracing_effectiveness_server <- function(id) {
             "Percentage of simulated outbreaks that were brought under",
             "control (i.e., became extinct before reaching the case or time",
             "caps) at each level of contact tracing."
-          ),
-          notes = export_control_notes(controlled = NULL, shared = run$shared)
+          )
         ),
         list(
           type = "lineBands",
@@ -677,6 +675,11 @@ tracing_effectiveness_server <- function(id) {
         # the browser adds the local date, time and ".html" to the file name
         filename_prefix = "propose-tracing-effectiveness",
         analysis = "Contact tracing effectiveness",
+        # the definitions of outbreak control and its confidence interval,
+        # above the charts
+        results_notes = export_control_notes(
+          controlled = NULL, shared = run$shared
+        ),
         charts = charts,
         methods = I(methods),
         distributions = distributions,
