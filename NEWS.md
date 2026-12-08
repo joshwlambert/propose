@@ -7,6 +7,14 @@
 * The **Probability of outbreak control** value box on the Explore page is now coloured by the simulated probability, from red (0, no outbreaks controlled) through orange to green (1, all outbreaks controlled), with white text. It starts as a plain card until the first simulation. The colour scale is set by the new internal `control_prob_to_hex()`, which keeps a fixed luminance so the white text stays readable at every probability.
 * In the **Trajectories** view of the Explore page's cumulative and weekly case plots, each simulated outbreak's line is now coloured green if the outbreak was controlled and red if it was not, using the two ends of the same colour scale from `control_prob_to_hex()`.
 * All plots are now interactive. They are drawn in the browser with [Observable Plot](https://observablehq.com/plot/), a JavaScript plotting library, instead of `{tinyplot}` and base R graphics. Hovering over a plot shows the values. The R code still calculates each plot's data and sends it to the browser with `session$sendCustomMessage()`; the code that draws the plots is in `www/propose_plots.js`. Before the first simulation, the results plots show empty axes with a prompt to run a simulation, so each page has its final layout from the start (removing layout shift) (#73).
+* An **Export results** button on the Explore and Tracing Effectiveness pages download a report of the last simulation as a single HTML file, which can be opened in any browser, shared, or printed to PDF (#60). Both the Explore and Tracing Effectiveness include:
+  - Simulation results and distribution figures
+  - Explanations of the probability of outbreak control and 95% confidence interval
+  - Methods Summary describing the simulated scenario, with the parameter distribution plots and tables of the parameters and simulation settings, including the seed
+  - Metadata section recording how the results were produced: the R version, random number generator, ***propose*** and `{ringbp}` versions, and a collapsible table of every R package and JavaScript library used, with versions and citations
+  - References
+
+  Each report is built in the browser (`www/propose_export.js`), using the same plotting code as the app, so it also works in the browser (Shinylive) version. The button is disabled until a simulation has been run.
 
 ## Internal changes
 
@@ -14,9 +22,13 @@
 * D3 (v7.9.2) and Observable Plot (v0.6.19) are bundled with ***propose*** in `www/lib/`, with their ISC licences. Their copyright holders are added to `Authors@R` in the `DESCRIPTION` (role `cph`), and the README has a new **Third-party code** section (#73).
 * `{tinyplot}` is removed from `Imports`, which also removes it from the browser version's download.
 * The parameter distribution plot functions are each split into a function that calculates the plot's data (`offspring_dist_data()`, `incubation_dist_data()`, `presymptomatic_dist_data()`, and the existing `onset_to_isolation_density()`) and one that sends it to the browser (`offspring_dist_plot()`, `incubation_dist_plot()`, `onset_to_isolation_dist_plot()`, `onset_to_isolation_dist_plot_combined()` and `presymptomatic_dist_plot()`). The latter now take the module's `session` and the id of the chart's `div`, and return an observer rather than a `renderPlot()`.
+* New `R/export.R` contains the helpers (`export_*()`) that build the report's content in R; each page builds its own report message from them. `export_methods()` and `export_params_table()` take a `sweep` argument to describe a parameter a page varies, worded by the new `sweep_levels()`. Each parameter distribution plot now has a `*_dist_message()` function (e.g. `incubation_dist_message()`) that builds the data sent to the browser, shared by the page's plot and the report (#60).
+* New `set_sim_seed()` sets a simulation's seed (the one entered, or a random one if left blank) and returns the seed used, so it can be recorded.
+* New `propose_description()` reads the app's `DESCRIPTION` and stops with an error if it is missing or is not ***propose***'s. `propose_citation()` moves from `R/mod_citation.R` to `R/utils.R` and now uses `propose_description()`. The About page also uses it for the ***propose*** version.
 
 ## Bug fixes
 
+* The seed on the Tracing Effectiveness page is now used. Previously it was ignored, so entering a seed did not make a run reproducible. The seed is set once for the whole contact tracing sweep.
 * The dashed time and case cap lines on the Explore page's outbreak plots now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
 
 # propose 0.4.0
