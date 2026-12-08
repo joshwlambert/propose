@@ -516,32 +516,6 @@ export_control_notes <- function(controlled, shared) {
   )
 }
 
-#' Explanations of the outbreak charts' two views, for an exported report
-#'
-#' @description
-#' The sentences added to an outbreak chart's caption in a report, explaining
-#' how to read each view: what the Trajectories view's colours mean, and what
-#' the Mean & 95% CI view's line and band show.
-#'
-#' @return A named `list` of `character` strings, one per view: `indiv`
-#' (Trajectories) and `summary` (Mean & 95% CI).
-#' @keywords internal
-export_view_captions <- function() {
-  list(
-    indiv = paste(
-      "Each line is one simulated outbreak, ending with a dot: green if the",
-      "outbreak was controlled (it went extinct before reaching either cap),",
-      "red if it was not."
-    ),
-    summary = paste(
-      "The line is the mean across the simulated outbreaks each week; the",
-      "shaded band is the 95% interval, the range containing the middle 95%",
-      "of the simulated outbreaks each week (from the 2.5th to the 97.5th",
-      "percentile)."
-    )
-  )
-}
-
 #' Parameter distribution charts for an exported report
 #'
 #' @description

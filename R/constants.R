@@ -741,3 +741,75 @@ RUNTIME_SECONDS_PER_SIM <- 0.06
 #' an analysis page asks for confirmation before running. Every page uses this
 #' threshold.
 RUNTIME_WARN_SECONDS <- 30
+
+#' Constants for the captions of the results charts
+#'
+#' @description
+#' The captions under the results charts, written once and used both on the
+#' page (below each chart) and in the ***Export results*** report (below each
+#' figure), so the two always match.
+#'
+#' @details
+#' **`CHART_CAPTIONS`** is a named `list` of `character` strings, one per
+#' chart, named by page and chart. On the ***Explore*** page a chart's caption
+#' is followed by `explore_views`, explaining both views at once; in the report
+#' each view is its own figure, so its caption is followed by that view's
+#' sentence from `VIEW_CAPTIONS` instead.
+#'
+#' @name caption_constants
+#' @keywords internal
+CHART_CAPTIONS <- list(
+  explore_cumulative = paste(
+    "The cumulative number of cases (by date of symptom onset) over the",
+    "course of each outbreak. Dashed lines mark the maximum case and time",
+    "caps at which the simulation stops."
+  ),
+  explore_weekly = paste(
+    "The number of new cases each week, counted by date of symptom onset. A",
+    "decline toward the end of an outbreak can be an artefact of the maximum",
+    "case cap."
+  ),
+  explore_views = paste(
+    "The Trajectories view shows one line per simulated outbreak, green if it",
+    "was controlled and red if it was not; the Mean & CI view shows the mean",
+    "across replicates with a 95% interval."
+  ),
+  tracing_effectiveness_control = paste(
+    "Percentage of simulated outbreaks that were brought under control (i.e.,",
+    "became extinct before reaching the case or time caps) at each level of",
+    "contact tracing."
+  ),
+  tracing_effectiveness_reff = paste(
+    "Median effective reproduction number across simulated outbreaks at each",
+    "level of contact tracing. Shaded bands show the interquartile range",
+    "(darker) and 95% interval (lighter) across replicates. The dashed",
+    "horizontal line at R = 1 marks the threshold below which an outbreak is",
+    "expected to decline."
+  ),
+  tracing_effectiveness_max_weekly = paste(
+    "Distribution of the maximum number of cases observed in any single week,",
+    "across only those simulated outbreaks that were brought under control.",
+    "Box shading is proportional to the percentage of outbreaks controlled,",
+    "also labelled above each box."
+  )
+)
+
+#' @rdname caption_constants
+#' @details
+#' **`VIEW_CAPTIONS`** is a named `list` of `character` strings, one per view
+#' of an outbreak chart: `indiv` (Trajectories), what its colours mean, and
+#' `summary` (Mean & 95% CI), what its line and band show. The report adds a
+#' view's sentence to the caption of that view's figure.
+VIEW_CAPTIONS <- list(
+  indiv = paste(
+    "Each line is one simulated outbreak, ending with a dot: green if the",
+    "outbreak was controlled (it went extinct before reaching either cap),",
+    "red if it was not."
+  ),
+  summary = paste(
+    "The line is the mean across the simulated outbreaks each week; the",
+    "shaded band is the 95% interval, the range containing the middle 95%",
+    "of the simulated outbreaks each week (from the 2.5th to the 97.5th",
+    "percentile)."
+  )
+)
