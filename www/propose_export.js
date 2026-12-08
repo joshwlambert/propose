@@ -334,7 +334,7 @@ function buildReportHtml(x, generated) {
 <p class="subtitle">Produced by <b><i>propose</i></b><sup>1</sup></p>
 <p class="generated">Report generated: ${escapeHtml(generated)}</p>
 <h2>Results</h2>
-${tableHtml(x.results)}
+${x.results ? tableHtml(x.results) : ''}
 ${resultsNotes}
 ${figures}
 <h2>Methods Summary</h2>
@@ -442,10 +442,13 @@ function downloadFile(filename, text, type) {
  * @param {Object<string, string>} x.metadata - The R version and random
  *   number generator, and the versions of propose and ringbp (see
  *   `export_metadata()` in `R/export.R`).
- * @param {Object<string, Array>} x.results - The results table, as columns.
+ * @param {Object<string, Array>} [x.results] - The results table, as
+ *   columns: a page's value box, e.g. Explore's probability of outbreak
+ *   control. Left out by a page without one.
  * @param {Array<{term: string, text: string}>} x.results_notes - Definitions
- *   shown under the results table, e.g. of outbreak control (see
- *   `export_control_notes()` in `R/export.R`).
+ *   shown at the start of the Results section, under the results table if
+ *   there is one, e.g. of outbreak control (see `export_control_notes()` in
+ *   `R/export.R`).
  * @param {string[]} x.methods - The methods description, one paragraph per
  *   element, with citation markers such as `[2]` (see `export_methods()` in
  *   `R/export.R`).
