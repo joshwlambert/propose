@@ -4,7 +4,7 @@
 \alias{export_methods}
 \title{Description of the simulation method, for an exported report}
 \usage{
-export_methods(params, shared, pathogen)
+export_methods(params, shared, pathogen, sweep = NULL)
 }
 \arguments{
 \item{params}{A canonical parameter list. See \link{canonical}.}
@@ -14,6 +14,15 @@ export_methods(params, shared, pathogen)
 
 \item{pathogen}{A \code{list} describing the pathogen preset the simulation
 started from, from \code{\link[=export_pathogen]{export_pathogen()}}.}
+
+\item{sweep}{\code{NULL} (the default) for a single scenario, or, for a page
+that sweeps a parameter (repeating the simulation at several of its
+values, with every other parameter fixed), a named \code{list} with one
+element: the swept parameter's values, named by its canonical parameter.
+Supported: \code{symptomatic_traced}, the percentages of contacts traced
+(\emph{\strong{Tracing Effectiveness}} page), e.g.
+\code{list(symptomatic_traced = c(0, 20, 40, 60, 80, 100))}. The text then
+describes the sweep in place of the parameter's single value.}
 }
 \value{
 A \code{character} vector, one element per paragraph.

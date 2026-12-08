@@ -281,15 +281,35 @@ sweep_levels <- function(x, suffix = "%") {
 #' `cap_max_days` and `cap_cases`, as passed to [run_scenario()].
 #' @param pathogen A `list` describing the pathogen preset the simulation
 #' started from, from [export_pathogen()].
+#' @param sweep `NULL` (the default) for a single scenario, or, for a page
+#' that sweeps a parameter (repeating the simulation at several of its
+#' values, with every other parameter fixed), a named `list` with one
+#' element: the swept parameter's values, named by its canonical parameter.
+#' Supported: `symptomatic_traced`, the percentages of contacts traced
+#' (***Tracing Effectiveness*** page), e.g.
+#' `list(symptomatic_traced = c(0, 20, 40, 60, 80, 100))`. The text then
+#' describes the sweep in place of the parameter's single value.
 #'
 #' @return A `character` vector, one element per paragraph.
 #' @keywords internal
-export_methods <- function(params, shared, pathogen) {
+export_methods <- function(params, shared, pathogen, sweep = NULL) {
   s <- scenario_summary(params)
   num <- function(x) format(signif(x, 3), big.mark = ",")
   days <- function(x) sprintf("%.1f", x)
   pct <- function(name) format_param(name, params[[name]])
   dist <- function(x) tolower(unname(DISTRIBUTION_LABELS[x]))
+  # the swept percentages of contacts traced, or NULL if not swept
+  traced_levels <- sweep$symptomatic_traced
+
+  # how the swept percentages were set, e.g. "was varied from 0% to 100% in
+  # steps of 20%", or "was set to 40%" for a single level
+  levels_text <- function(x) {
+    if (length(x) == 1) {
+      paste("was set to", sweep_levels(x))
+    } else {
+      paste("was varied", sweep_levels(x))
+    }
+  }
 
   # how variable transmission is, for a Negative Binomial offspring
   # distribution (its dispersion, k); other distributions have none
@@ -337,7 +357,17 @@ export_methods <- function(params, shared, pathogen) {
       " days (standard deviation ", days(s$delay_sd), " days) after symptom ",
       "onset, after which they transmit with an R0 of ",
       num(params$isolated_r0), ". ",
-      if (isTRUE(all.equal(params$symptomatic_traced, 0))) {
+      if (!is.null(traced_levels)) {
+        paste0(
+          "The percentage of each case's contacts that are traced ",
+          levels_text(traced_levels), ", with every other parameter fixed. ",
+          if (isTRUE(params$quarantine)) {
+            "Traced contacts are quarantined before symptom onset. "
+          } else {
+            "Traced contacts who become cases are isolated sooner. "
+          }
+        )
+      } else if (isTRUE(all.equal(params$symptomatic_traced, 0))) {
         "No contacts are traced. "
       } else {
         paste0(
@@ -359,9 +389,31 @@ export_methods <- function(params, shared, pathogen) {
     "Each simulated outbreak runs until it goes extinct or reaches ",
     num(shared$cap_cases), " cases or ", num(shared$cap_max_days), " days; ",
     "an outbreak is counted as controlled if it goes extinct before reaching ",
-    "either cap. The simulation was repeated ", num(shared$replicates),
-    " times, giving the probability of outbreak control, with a 95% ",
-    "confidence interval, and the range of outbreak trajectories."
+    "either cap. ",
+    if (!is.null(traced_levels)) {
+      paste0(
+        "The simulation was repeated ", num(shared$replicates), " times at ",
+        # a sweep can have a single level (when its from and to are equal)
+        if (length(traced_levels) == 1) {
+          "the one level of contact tracing, giving "
+        } else {
+          paste0(
+            "each of the ", length(traced_levels), " levels of contact ",
+            "tracing, giving, at each level, "
+          )
+        },
+        "the probability of outbreak ",
+        "control with a 95% confidence interval, the distribution of the ",
+        "effective reproduction number, and the maximum weekly cases in the ",
+        "outbreaks that were controlled."
+      )
+    } else {
+      paste0(
+        "The simulation was repeated ", num(shared$replicates),
+        " times, giving the probability of outbreak control, with a 95% ",
+        "confidence interval, and the range of outbreak trajectories."
+      )
+    }
   )
 
   c(transmission, interventions, outcome)
