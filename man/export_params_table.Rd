@@ -4,17 +4,27 @@
 \alias{export_params_table}
 \title{Table of the parameters a simulation ran with, for an exported report}
 \usage{
-export_params_table(params, pathogen)
+export_params_table(params, pathogen, sweep = NULL)
 }
 \arguments{
 \item{params}{A canonical parameter list. See \link{canonical}.}
 
 \item{pathogen}{A \code{list} describing the pathogen preset the simulation
 started from, from \code{\link[=export_pathogen]{export_pathogen()}}, shown as the table's first row.}
+
+\item{sweep}{\code{NULL} (the default) for a single scenario, or, for a page
+that sweeps a parameter (repeating the simulation at several of its
+values, with every other parameter fixed), a named \code{list} with one
+element: the swept parameter's values, named by its canonical parameter.
+Supported: \code{symptomatic_traced}, the percentages of contacts traced
+(\emph{\strong{Tracing Effectiveness}} page), e.g.
+\code{list(symptomatic_traced = c(0, 20, 40, 60, 80, 100))}. The text then
+describes the sweep in place of the parameter's single value.}
 }
 \value{
 A \code{data.frame} with \code{character} columns \code{Parameter} and \code{Value}, one
-row per parameter.
+row per parameter. A swept parameter's value describes its levels, e.g.
+"Varied from 0\% to 100\% in steps of 20\%" (see \code{\link[=sweep_levels]{sweep_levels()}}).
 }
 \description{
 Turns a canonical parameter list into a two-column table of labelled,
