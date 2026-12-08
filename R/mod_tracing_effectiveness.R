@@ -47,6 +47,15 @@ tracing_effectiveness_ui <- function(id) {
             style = "min-width: 0;"
           )
         ),
+        # download a report of the last simulation (see R/export.R and
+        # www/propose_export.js); disabled until there are results to export
+        actionButton(
+          ns("export"),
+          "Export results",
+          icon = icon("download"),
+          class = "btn-outline-primary w-100 mb-3",
+          disabled = TRUE
+        ),
         tags$b("Contact Tracing Sweep"),
         contact_tracing_seq_input(ns = ns, from = 0, to = 100, by = 20),
         replicates_input(ns = ns, page = "tracing_effectiveness", numeric = TRUE),
@@ -298,6 +307,9 @@ tracing_effectiveness_server <- function(id) {
     })
 
     simulate <- reactiveVal(0L)
+    # the inputs, settings, seed and tracing levels of the last sweep, recorded
+    # when it runs (see `sweep_results` below); NULL until the first sweep
+    run_info <- reactiveVal(NULL)
 
     observeEvent(input$simulate, {
       req(!is.na(input$replicates), input$replicates >= 1)
@@ -357,7 +369,25 @@ tracing_effectiveness_server <- function(id) {
 
       # the seed entered, or a random one if left blank. Set once for the
       # whole sweep. Recorded for the export
-      set_sim_seed(input$seed)
+      seed <- set_sim_seed(input$seed)
+
+      # what this sweep ran with, for the Export results report (the inputs
+      # may change afterwards)
+      run_info(list(
+        # the raw input values, for the parameters and to redraw the
+        # parameter distribution charts as they were for this sweep
+        inputs = reactiveValuesToList(input),
+        shared = list(
+          replicates = input$replicates,
+          initial_cases = input$initial_cases,
+          cap_max_days = input$cap_max_days,
+          cap_cases = input$cap_cases
+        ),
+        seed = seed$seed,
+        seed_chosen = seed$chosen,
+        # the percentages of contacts traced that were simulated
+        tracing_pct = tracing_seq() * 100
+      ))
 
       per_scenario <- lapply(tracing_seq(), function(p) {
         sim <- scenario_sim(
@@ -549,6 +579,113 @@ tracing_effectiveness_server <- function(id) {
       # the y axis runs to the highest upper whisker (at least 1)
       chart$yMax <- max(c(stats[, 5], 1), na.rm = TRUE)
       session$sendCustomMessage("plotBoxes", chart)
+    })
+
+    # Export results ----------------------------------------------------------
+    # the button is enabled once there are results to export
+    observeEvent(sweep_results(), {
+      updateActionButton(session, "export", disabled = FALSE)
+    })
+    # send the report's content to the browser, where the 'exportReport'
+    # handler in www/propose_export.js adds the charts and downloads it
+    observeEvent(input$export, {
+      run <- run_info()
+      req(run)
+      # the results charts, as on the page: each with its heading as the
+      # title and the text below it as the caption, drawn in the browser from
+      # the data the page's chart already has. The definitions of outbreak
+      # control and its confidence interval go below the first
+      charts <- list(
+        list(
+          type = "lineBands",
+          id = session$ns("outbreak_control_vs_tracing"),
+          title = "Outbreak control",
+          caption = paste(
+            "Percentage of simulated outbreaks that were brought under",
+            "control (i.e., became extinct before reaching the case or time",
+            "caps) at each level of contact tracing."
+          ),
+          notes = export_control_notes(controlled = NULL, shared = run$shared)
+        ),
+        list(
+          type = "lineBands",
+          id = session$ns("reff_vs_tracing"),
+          title = "Effective reproduction number",
+          caption = paste(
+            "Median effective reproduction number across simulated outbreaks",
+            "at each level of contact tracing. Shaded bands show the",
+            "interquartile range (darker) and 95% interval (lighter) across",
+            "replicates. The dashed horizontal line at R = 1 marks the",
+            "threshold below which an outbreak is expected to decline."
+          )
+        ),
+        list(
+          type = "boxes",
+          id = session$ns("max_weekly_vs_tracing"),
+          title = "Maximum weekly cases in controlled outbreaks",
+          caption = paste(
+            "Distribution of the maximum number of cases observed in any",
+            "single week, across only those simulated outbreaks that were",
+            "brought under control. Box shading is proportional to the",
+            "percentage of outbreaks controlled, also labelled above each box."
+          )
+        )
+      )
+      # the parameters the sweep ran with (the contacts traced, which the
+      # sweep varies, is NA), and the parameter distribution charts drawn
+      # from them, as in the page's accordion (the page's charts follow the
+      # current inputs)
+      params <- canonical_params(run$inputs)
+      distributions <- export_distribution_charts(run$inputs, params)
+      # the parameters table, with the contacts traced described by the
+      # levels the sweep ran (e.g. "Varied from 0% to 100% in steps of 20%"),
+      # and the simulation settings table, as on Explore
+      pathogen <- export_pathogen(run$inputs$pathogen_defaults)
+      params_table <- export_params_table(
+        params, pathogen,
+        sweep = list(symptomatic_traced = run$tracing_pct)
+      )
+      settings <- export_settings_table(run$shared, run$seed, run$seed_chosen)
+      # the Methods text: first, the analysis this page reproduces (Hellewell
+      # et al. 2020, reference [3]), then the model, describing the sweep in
+      # place of a single level of contact tracing
+      methods <- c(
+        paste(
+          "This report presents an analysis like that of Hellewell et al.",
+          "(2020) [3], who in February 2020 evaluated the feasibility of",
+          "controlling the transmission of COVID-19, then a novel respiratory",
+          "pathogen, by isolating cases and tracing their contacts, at a time",
+          "when very limited data were available. Outbreaks are simulated at",
+          "a range of levels of contact tracing, to show how much contact",
+          "tracing is needed to bring them under control."
+        ),
+        export_methods(
+          params, run$shared, pathogen,
+          sweep = list(symptomatic_traced = run$tracing_pct)
+        )
+      )
+      # the references: propose [1], ringbp [2], Hellewell et al. [3]
+      bib <- bibtex::read.bib(file.path("www", "references.bib"))
+      references <- c(
+        export_references(),
+        format(bib["Hellewell2020"], style = "html")
+      )
+
+      # the report's content, in the order it appears in the report; there is
+      # no results table, as the page has no value box
+      session$sendCustomMessage("exportReport", list(
+        # the browser adds the local date, time and ".html" to the file name
+        filename_prefix = "propose-tracing-effectiveness",
+        analysis = "Contact tracing effectiveness",
+        charts = charts,
+        methods = I(methods),
+        distributions = distributions,
+        params = params_table,
+        settings = settings,
+        metadata = export_metadata(),
+        packages = export_packages_table(),
+        references = I(references)
+      ))
     })
 
     # Parameter distribution plots ------------------------------------------
