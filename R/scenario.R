@@ -197,6 +197,15 @@ lookup <- function(table, name) {
 #' `distribution`/`par1`/`par2` fields the Advanced mode fills directly, so a
 #' delay entered in either mode compares equal.
 #'
+#' The incubation period's Basic mode also offers a `"default"` variability,
+#' which uses the selected pathogen's incubation period distribution from
+#' [PROPOSE_DEFAULTS] (`vals$pathogen_defaults`), so a pathogen's published
+#' estimate can be used in the Basic mode. If the Basic average has been changed
+#' from that distribution's mean (rounded to 1 decimal place, as the Basic
+#' input shows it), the distribution is rescaled to the new mean, keeping its
+#' family and spread: `meanlog` changes for a Lognormal, `scale` for a Gamma or
+#' Weibull.
+#'
 #' @param vals A named `list` of raw input values.
 #' @param delay_type A `character` string, either `"incubation"` or
 #' `"onset_to_isolation"`.
@@ -209,10 +218,12 @@ delay_fields <- function(vals, delay_type) {
   val <- function(suffix) vals[[paste0(delay_type, suffix)]]
 
   if (identical(val("_ui"), "basic")) {
-    shape <- lookup(
-      BASIC_DELAY_SHAPE, vals[[paste0("basic_", delay_type, "_variability")]]
-    )
+    variability <- vals[[paste0("basic_", delay_type, "_variability")]]
     mean <- as_num_scalar(vals[[paste0("basic_", delay_type, "_mean")]])
+    if (identical(variability, "default")) {
+      return(preset_delay_fields(vals$pathogen_defaults, mean))
+    }
+    shape <- lookup(BASIC_DELAY_SHAPE, variability)
     return(list(distribution = "gamma", par1 = shape, par2 = mean / shape))
   }
 
@@ -230,6 +241,119 @@ delay_fields <- function(vals, delay_type) {
       par2 = as_num_scalar(val("_scale"))
     )
   }
+}
+
+#' A pathogen's incubation period distribution, with a given mean
+#'
+#' @description
+#' The incubation period the Basic mode's `"default"` variability uses (see
+#' [delay_fields()]): the distribution of `pathogen` in [PROPOSE_DEFAULTS],
+#' unchanged if `mean` is its mean (rounded to 1 decimal place, as the Basic
+#' input shows it), or otherwise rescaled to `mean`, keeping its family and
+#' spread.
+#'
+#' @param pathogen A `character` string naming a pathogen preset, such as
+#' `"covid_19_wt"`.
+#' @param mean A `numeric` scalar: the Basic average incubation period.
+#'
+#' @return A `list` with elements `distribution`, `par1` and `par2`, as
+#' [delay_fields()] returns. `par1` and `par2` are `NA` if `pathogen` is not a
+#' preset or `mean` is missing.
+#' @keywords internal
+preset_delay_fields <- function(pathogen, mean) {
+  pathogen <- as_chr_scalar(pathogen)
+  defaults <- if (pathogen %in% names(PATHOGEN_LABELS)) PROPOSE_DEFAULTS[[pathogen]]
+  distribution <- as_chr_scalar(defaults$incubation_distribution)
+  if (is.na(distribution) || is.na(mean)) {
+    return(list(distribution = distribution, par1 = NA_real_, par2 = NA_real_))
+  }
+  par1 <- if (distribution == "lnorm") defaults$incubation_meanlog else defaults$incubation_shape
+  par2 <- if (distribution == "lnorm") defaults$incubation_sdlog else defaults$incubation_scale
+  if (isTRUE(all.equal(mean, delay_summary(distribution, par1, par2)$mean))) {
+    return(list(distribution = distribution, par1 = par1, par2 = par2))
+  }
+  switch(
+    distribution,
+    lnorm = list(distribution = "lnorm", par1 = log(mean) - par2^2 / 2, par2 = par2),
+    gamma = list(distribution = "gamma", par1 = par1, par2 = mean / par1),
+    weibull = list(
+      distribution = "weibull", par1 = par1, par2 = mean / gamma(1 + 1 / par1)
+    )
+  )
+}
+
+#' Collect the incubation period inputs of the calling module
+#'
+#' @description
+#' The inputs [delay_fields()] reads for the incubation period (including the
+#' selected pathogen, for the Basic mode's `"default"` variability), gathered into a
+#' plain `list` so that a reactive using them depends on these inputs only.
+#'
+#' @param input The Shiny `input` reactive of the calling module.
+#'
+#' @return A named `list` of raw input values.
+#' @keywords internal
+incubation_inputs <- function(input) {
+  list(
+    pathogen_defaults = input$pathogen_defaults,
+    incubation_ui = input$incubation_ui,
+    basic_incubation_mean = input$basic_incubation_mean,
+    basic_incubation_variability = input$basic_incubation_variability,
+    incubation_distribution = input$incubation_distribution,
+    incubation_meanlog = input$incubation_meanlog,
+    incubation_sdlog = input$incubation_sdlog,
+    incubation_shape = input$incubation_shape,
+    incubation_scale = input$incubation_scale
+  )
+}
+
+#' Build the incubation period sampler from the calling module's inputs
+#'
+#' @description
+#' Resolves the incubation period inputs with [delay_fields()], in either mode,
+#' and returns a sampler for [ringbp::delay_opts()]. Uses [shiny::req()] to
+#' stop silently while inputs are missing (e.g. at startup) or invalid.
+#'
+#' @inheritParams incubation_inputs
+#'
+#' @return A `function` of a single argument `n`. See [delay_sampler()].
+#' @keywords internal
+incubation_sampler <- function(input) {
+  incubation <- delay_fields(incubation_inputs(input), "incubation")
+  req(
+    incubation$distribution %in% c("lnorm", "gamma", "weibull"),
+    is.finite(incubation$par1), is.finite(incubation$par2),
+    incubation$par2 > 0,
+    incubation$distribution == "lnorm" || incubation$par1 > 0
+  )
+  delay_sampler(incubation$distribution, incubation$par1, incubation$par2)
+}
+
+#' Whether the incubation period in use is the selected pathogen preset's
+#'
+#' @description
+#' Compares the incubation period the calling module would simulate, in either
+#' mode (see [delay_fields()]), with the one in [PROPOSE_DEFAULTS] for
+#' `pathogen`. Only while they are equal does the page cite the preset's source
+#' (or say it is a placeholder); once the user changes it, the page says it is
+#' user-defined.
+#'
+#' @inheritParams incubation_inputs
+#' @param pathogen A `character` string naming a pathogen preset, such as
+#' `"covid_19_wt"`.
+#'
+#' @return A `logical` scalar.
+#' @keywords internal
+incubation_matches_preset <- function(input, pathogen) {
+  current <- delay_fields(incubation_inputs(input), "incubation")
+  defaults <- PROPOSE_DEFAULTS[[pathogen]]
+  preset <- if (identical(defaults$incubation_distribution, "lnorm")) {
+    c(defaults$incubation_meanlog, defaults$incubation_sdlog)
+  } else {
+    c(defaults$incubation_shape, defaults$incubation_scale)
+  }
+  identical(current$distribution, defaults$incubation_distribution) &&
+    isTRUE(all.equal(c(current$par1, current$par2), preset))
 }
 
 #' Collect the sidebar inputs of the calling module into a canonical parameter
@@ -322,9 +446,13 @@ validate_params <- function(params) {
       params$asymptomatic_distribution, params$asymptomatic_disp, "Asymptomatic"
     )
   }
-  check(number(params$incubation_par1) && params$incubation_par1 > 0 &&
+  # a Lognormal's meanlog (par1) can be any number: 0 or below just means a
+  # median of 1 day or less. Every other delay parameter must be positive.
+  check(number(params$incubation_par1) &&
+          (identical(params$incubation_distribution, "lnorm") ||
+             params$incubation_par1 > 0) &&
           number(params$incubation_par2) && params$incubation_par2 > 0,
-        "The incubation period parameters must be greater than 0.")
+        "The incubation period parameters must be greater than 0, except a Lognormal meanlog, which can be any number.")
   if (isTRUE(params$isolation_on)) {
     check(number(params$onset_to_isolation_par1) &&
             params$onset_to_isolation_par1 > 0 &&
@@ -613,6 +741,9 @@ param_diff <- function(scenarios) {
 #' page's "Load into sidebar" action. It takes the *raw* input snapshot rather
 #' than the canonical parameters (see [canonical]) so the sidebar comes back in
 #' the mode the user entered it in, rather than being rewritten into the
+#' Advanced mode. The exception is an incubation period entered with the Basic
+#' mode's `"default"` variability: that is the saved pathogen's distribution,
+#' and as the pathogen selector is not restored, it is restored in the
 #' Advanced mode.
 #'
 #' @inheritParams shiny::updateSelectInput
@@ -622,6 +753,22 @@ param_diff <- function(scenarios) {
 #' @return Nothing, called for side-effects from `shiny::update*()` functions.
 #' @keywords internal
 apply_params <- function(session, vals) {
+  # a Basic "default" incubation period is the saved pathogen's distribution,
+  # but the pathogen selector is not restored (see RESTORE_SELECT_IDS), so
+  # restore the distribution it resolved to in the Advanced mode instead
+  if (identical(vals$incubation_ui, "basic") &&
+      identical(vals$basic_incubation_variability, "default")) {
+    incubation <- delay_fields(vals, "incubation")
+    vals$incubation_ui <- "advanced"
+    vals$incubation_distribution <- incubation$distribution
+    if (identical(incubation$distribution, "lnorm")) {
+      vals$incubation_meanlog <- incubation$par1
+      vals$incubation_sdlog <- incubation$par2
+    } else {
+      vals$incubation_shape <- incubation$par1
+      vals$incubation_scale <- incubation$par2
+    }
+  }
   set <- function(ids, update) {
     for (id in ids) {
       if (!is.null(vals[[id]])) update(id, vals[[id]])
@@ -761,7 +908,8 @@ preset_params <- function(pathogen) {
     asymptomatic_transmissibility_different = FALSE,
     incubation_ui = "basic",
     basic_incubation_mean = incubation$mean,
-    basic_incubation_variability = "moderate",
+    basic_incubation_variability = "default",
+    pathogen_defaults = pathogen,
     isolation_on = PROPOSE_DEFAULTS$isolation_on,
     onset_to_isolation_ui = "basic",
     basic_onset_to_isolation_mean = onset_to_isolation$mean,
