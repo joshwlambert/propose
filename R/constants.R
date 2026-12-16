@@ -38,6 +38,16 @@ NO_ISOLATION_DELAY <- 1e10
 #' parameters for the outbreak simulation. `replicates` is itself a list, with
 #' one entry per page keyed by the page name [replicates_input()] is called with.
 #'
+#' A pathogen parameters that are taken from a database are built in a
+#' [local()] block that reads its entry from `epiparameterDB::epiparameterDB`
+#' by index. The \pkg{epiparameterDB} version is pinned in so updating the
+#' version requires updating indexes. The whole entry is kept as
+#' `incubation_source` (for its citation), and `incubation_distribution` and
+#' its parameters are read from it, so the rest of the app reads every
+#' pathogen's incubation period the same way. The other pathogens' incubation
+#' periods are placeholders rather than literature estimates, and have no
+#' `incubation_source`.
+#'
 #' @name pathogen_constants
 #' @keywords internal
 PROPOSE_DEFAULTS <- list(
@@ -62,25 +72,33 @@ PROPOSE_DEFAULTS <- list(
     asymptomatic = 10,
     presymptomatic_transmission = 10
   ),
-  covid_19_wt = list(
-    # offspring
-    community_offspring_distribution = "nbinom",
-    community_r0 = 2.66,
-    community_disp = 0.1,
-    isolated_offspring_distribution = "pois",
-    isolated_r0 = 0.5,
-    # asymptomatic offspring (defaults mirror community)
-    asymptomatic_offspring_distribution = "nbinom",
-    asymptomatic_r0 = 2.66,
-    asymptomatic_disp = 0.1,
-    # incubation period
-    incubation_distribution = "lnorm",
-    incubation_meanlog = 1.525,
-    incubation_sdlog = 0.629,
-    # symptom event probs (%)
-    asymptomatic = 35,
-    presymptomatic_transmission = 40
-  ),
+  covid_19_wt = local({
+    # epiparameterDB v0.1.0 entry 98
+    incubation <- epiparameterDB::epiparameterDB[[98L]]
+    list(
+      # offspring
+      community_offspring_distribution = "nbinom",
+      community_r0 = 2.66,
+      community_disp = 0.1,
+      isolated_offspring_distribution = "pois",
+      isolated_r0 = 0.5,
+      # asymptomatic offspring (defaults mirror community)
+      asymptomatic_offspring_distribution = "nbinom",
+      asymptomatic_r0 = 2.66,
+      asymptomatic_disp = 0.1,
+      # incubation period: McAloon et al. (2020)
+      incubation_source = incubation,
+      incubation_distribution =
+        incubation$probability_distribution$prob_distribution,
+      incubation_meanlog =
+        incubation$probability_distribution$parameters$meanlog,
+      incubation_sdlog =
+        incubation$probability_distribution$parameters$sdlog,
+      # symptom event probs (%)
+      asymptomatic = 35,
+      presymptomatic_transmission = 40
+    )
+  }),
   covid_19_alpha = list(
     # offspring
     community_offspring_distribution = "nbinom",
@@ -252,25 +270,33 @@ PROPOSE_DEFAULTS <- list(
     asymptomatic = 3,
     presymptomatic_transmission = 5
   ),
-  influenza_h1n1pdm = list(
-    # offspring
-    community_offspring_distribution = "nbinom",
-    community_r0 = 1.44,
-    community_disp = 0.8,
-    isolated_offspring_distribution = "pois",
-    isolated_r0 = 0.05,
-    # asymptomatic offspring (defaults mirror community)
-    asymptomatic_offspring_distribution = "nbinom",
-    asymptomatic_r0 = 1.44,
-    asymptomatic_disp = 0.8,
-    # incubation period
-    incubation_distribution = "gamma",
-    incubation_shape = 3.36,
-    incubation_scale = 0.50,
-    # symptom event probs (%)
-    asymptomatic = 36,
-    presymptomatic_transmission = 20
-  ),
+  influenza_h1n1pdm = local({
+    # epiparameterDB v0.1.0 entry 15
+    incubation <- epiparameterDB::epiparameterDB[[15L]]
+    list(
+      # offspring
+      community_offspring_distribution = "nbinom",
+      community_r0 = 1.44,
+      community_disp = 0.8,
+      isolated_offspring_distribution = "pois",
+      isolated_r0 = 0.05,
+      # asymptomatic offspring (defaults mirror community)
+      asymptomatic_offspring_distribution = "nbinom",
+      asymptomatic_r0 = 1.44,
+      asymptomatic_disp = 0.8,
+      # incubation period: Nishiura & Inaba (2011)
+      incubation_source = incubation,
+      incubation_distribution =
+        incubation$probability_distribution$prob_distribution,
+      incubation_shape =
+        incubation$probability_distribution$parameters$shape,
+      incubation_scale =
+        incubation$probability_distribution$parameters$scale,
+      # symptom event probs (%)
+      asymptomatic = 36,
+      presymptomatic_transmission = 20
+    )
+  }),
   influenza_h7n9 = list(
     # offspring
     community_offspring_distribution = "nbinom",
