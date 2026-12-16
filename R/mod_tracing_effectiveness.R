@@ -160,6 +160,12 @@ tracing_effectiveness_server <- function(id) {
 
     ns <- session$ns
 
+    # apply the selected pathogen preset to the sidebar inputs
+    observeEvent(input$pathogen_defaults, {
+      defaults <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]
+      reset_pathogen_params(session = session, defaults = defaults)
+    })
+
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
     symptom_event_prob_feedback_server(input)
