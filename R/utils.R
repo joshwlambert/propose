@@ -162,7 +162,7 @@ reset_pathogen_params <- function(session, defaults) {
   updateRadioButtons(
     session,
     "basic_incubation_variability",
-    selected = "moderate"
+    selected = "default"
   )
   updateNumericInput(
     session,
