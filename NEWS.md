@@ -29,6 +29,7 @@
 
 ## Bug fixes
 
+* Choosing a pathogen on the Tracing Effectiveness page now sets the pathogen's parameters in the sidebar, as on the other modelling pages. Previously the page had no observer for the pathogen selector, so choosing a pathogen changed nothing and simulations used whatever values were in the sidebar.
 * The seed on the Tracing Effectiveness page is now used. Previously it was ignored, so entering a seed did not make a run reproducible. The seed is set once for the whole contact tracing sweep.
 * The dashed time and case cap lines on the Explore page's outbreak plots now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
 
