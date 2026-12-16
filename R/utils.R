@@ -108,7 +108,7 @@ reset_pathogen_params <- function(session, defaults) {
   updateRadioButtons(
     session,
     "basic_transmission_variability",
-    selected = "homogeneous"
+    selected = "default"
   )
   updateSelectInput(
     session,
@@ -589,4 +589,94 @@ format_citation <- function(citation) {
     paste(authors[1], "et al.")
   }
   sprintf("%s (%s)", author_text, citation$year)
+}
+
+#' Text saying where a pathogen parameter comes from
+#'
+#' @description
+#' The text a modelling page shows to say where a parameter of the selected
+#' pathogen comes from, shared by every parameter with a source (see
+#' [incubation_source_ui()] and [offspring_source_ui()]). While the parameter
+#' in use is the pathogen's (`matches`), it cites the \pkg{epiparameterDB}
+#' entry's `citation`, or says it is a placeholder if there is none; once the
+#' user changes it, it says it is user-defined.
+#'
+#' `source_ui()` is the sidebar's version: the authors, year, journal and DOI
+#' (linked), e.g. "Source: McAloon et al. (2020) BMJ Open. DOI:
+#' 10.1136/bmjopen-2020-039652".
+#'
+#' `caption_source_ui()` is a plot caption's version: the pathogen and the
+#' authors and year (linked), e.g. "Pathogen: COVID-19 (Wild-type). Source:
+#' McAloon et al. (2020)."
+#'
+#' @param citation The `citation` of the parameter's \pkg{epiparameterDB}
+#' entry, or `NULL` if the parameter is a placeholder.
+#' @param matches A `logical` scalar: whether the parameter in use is the
+#' pathogen's.
+#' @param what A `character` string saying which parameters the source covers,
+#' shown after "Source", e.g. `"community R0 and k"`, or `NULL` (the default)
+#' if that is clear from where the text is shown.
+#' @param pathogen A `character` string: the pathogen's name, as shown to users
+#' (see [PATHOGEN_LABELS]).
+#'
+#' @return A [shiny::tag] (`source_ui()`) or [shiny::tagList()]
+#' (`caption_source_ui()`).
+#' @name source_text
+#' @keywords internal
+NULL
+
+#' @rdname source_text
+source_ui <- function(citation, matches, what = NULL) {
+  source <- if (is.null(what)) "Source" else sprintf("Source (%s)", what)
+  if (!matches) {
+    return(div(class = "form-text text-body mt-0 mb-3", "User-defined value"))
+  }
+  if (is.null(citation)) {
+    return(
+      div(
+        class = "form-text text-body mt-0 mb-3",
+        "No estimate from literature available: Placeholder value used"
+      )
+    )
+  }
+  div(
+    class = "form-text text-body mt-0 mb-3",
+    sprintf("%s: %s %s. DOI:", source, format_citation(citation), citation$journal),
+    a(
+      citation$doi,
+      href = paste0("https://doi.org/", citation$doi),
+      target = "_blank",
+      rel = "noopener noreferrer",
+      title = citation$title
+    )
+  )
+}
+
+#' @rdname source_text
+caption_source_ui <- function(pathogen, citation, matches, what = NULL) {
+  source <- if (is.null(what)) "Source" else sprintf("Source (%s)", what)
+  if (!matches) {
+    return(tagList(sprintf("Pathogen: %s. User-defined value.", pathogen)))
+  }
+  if (is.null(citation)) {
+    return(
+      tagList(
+        sprintf("Pathogen: %s.", pathogen),
+        "No estimate from literature available: Placeholder value used."
+      )
+    )
+  }
+  tagList(
+    sprintf("Pathogen: %s. %s:", pathogen, source),
+    a(
+      format_citation(citation),
+      href = paste0("https://doi.org/", citation$doi),
+      target = "_blank",
+      rel = "noopener noreferrer",
+      title = citation$title,
+      # no space between the link and the full stop
+      .noWS = "after"
+    ),
+    "."
+  )
 }
