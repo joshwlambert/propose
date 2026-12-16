@@ -65,8 +65,7 @@ delays_input <- function(ns,
   # default basic mean derived from the advanced (lnorm) defaults, rounded to
   # 1 dp for a simpler default value
   basic_mean_default <- round(
-    epiparameter::convert_params_to_summary_stats(
-      "lnorm",
+    convert_params_lnorm(
       meanlog = defaults$meanlog,
       sdlog = defaults$sdlog
     )$mean,

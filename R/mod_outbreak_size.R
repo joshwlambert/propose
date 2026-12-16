@@ -554,8 +554,7 @@ outbreak_size_server <- function(id) {
         session,
         "basic_onset_to_isolation_mean",
         value = round(
-          epiparameter::convert_params_to_summary_stats(
-            "lnorm",
+          convert_params_lnorm(
             meanlog = PROPOSE_DEFAULTS$onset_to_isolation_meanlog,
             sdlog = PROPOSE_DEFAULTS$onset_to_isolation_sdlog
           )$mean,

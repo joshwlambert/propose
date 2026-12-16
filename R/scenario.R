@@ -701,15 +701,9 @@ delay_summary <- function(distribution, par1, par2) {
   }
   stats <- switch(
     distribution,
-    lnorm = epiparameter::convert_params_to_summary_stats(
-      "lnorm", meanlog = par1, sdlog = par2
-    ),
-    gamma = epiparameter::convert_params_to_summary_stats(
-      "gamma", shape = par1, scale = par2
-    ),
-    weibull = epiparameter::convert_params_to_summary_stats(
-      "weibull", shape = par1, scale = par2
-    )
+    lnorm = convert_params_lnorm(meanlog = par1, sdlog = par2),
+    gamma = convert_params_gamma(shape = par1, scale = par2),
+    weibull = convert_params_weibull(shape = par1, scale = par2)
   )
   list(mean = round(stats$mean, 1), sd = round(stats$sd, 1))
 }
