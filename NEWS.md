@@ -15,10 +15,20 @@
   - References
 
   Each report is built in the browser (`www/propose_export.js`), using the same plotting code as the app, so it also works in the browser (Shinylive) version. The button is disabled until a simulation has been run.
+* Pathogen presets now take parameters from [`{epiparameterDB}`](https://github.com/epiverse-trace/epiparameterDB) where it reports a fitted distribution, and each modelling page cites the source in the sidebar and in the parameter's plot caption (#39):
+  - Incubation period: COVID-19 (Wild-type) (McAloon et al. 2020) and Influenza (H1N1pdm) (Nishiura & Inaba 2011), which change slightly.
+  - Community offspring distribution (R0 and k): SARS, Ebola (Sudan) and Andes hantavirus (Lloyd-Smith et al. 2005). 
+  - Outbreak Size & Length, which sweeps R0, cites k only.
+
+  A parameter without an estimate shows "No estimate from literature available: Placeholder value used", and one the user has changed shows "User-defined value".
+
+* The Basic incubation period and transmissibility controls have a new **Default** variability, selected when a pathogen is chosen, which uses the pathogen's own distributions so its published estimates can be used in the Basic mode. Previously the Basic mode used a Gamma incubation period and homogeneous transmission (k = Inf) for every pathogen (#39).
 
 ## Internal changes
 
-* `{epiparameter}` is removed from `Imports`. `convert_params_lnorm()`, `convert_params_gamma()` and `convert_params_weibull()` are added, and remove the need for `epiparameter::convert_params_to_summary_stats()`, which was the only function being used from the `{epiparameter}` dependency.
+* `{epiparameterDB}` is added to `Imports`, pinned to version 0.1.0. Presets read their entry by index in a `local()` block and keep it as `incubation_source` or `offspring_source`, so updating `{epiparameterDB}` means checking each index (#39).
+* The Basic and Advanced modes of the incubation period and offspring distribution are each resolved in one place, `delay_fields()` (with new `preset_delay_fields()`) and new `offspring_settings()`, which the plots and the Tracing Effectiveness, Tracing Strategies and Outbreak Size & Length pages now use instead of their own copies. Other new helpers: `incubation_inputs()`, `incubation_sampler()`, `incubation_matches_preset()`, `offspring_inputs()`, `offspring_setting_sampler()`, `offspring_matches_preset()`, `format_citation()`, and `source_ui()` and `caption_source_ui()`, used by `incubation_source_ui()`, `offspring_source_ui()` and their caption versions. The Compare page restores a scenario that used a Basic **Default** variability in the Advanced mode (#39).
+* `{epiparameter}` is removed from `Imports`: its `convert_params_to_summary_stats()`, the only function propose used, is replaced by new `convert_params_lnorm()`, `convert_params_gamma()` and `convert_params_weibull()` (#39).
 * The app's UI is built by `propose_ui()` in `R/propose_ui.R`. The site is built by `deploy/build-site.sh`, which exports the app with Shinylive into `_site/app/` and renders the Home page into `_site/index.html`; the deploy workflow runs the same script.
 * D3 (v7.9.2) and Observable Plot (v0.6.19) are bundled with ***propose*** in `www/lib/`, with their ISC licences. Their copyright holders are added to `Authors@R` in the `DESCRIPTION` (role `cph`), and the README has a new **Third-party code** section (#73).
 * `{tinyplot}` is removed from `Imports`, which also removes it from the browser version's download.
@@ -29,7 +39,8 @@
 
 ## Bug fixes
 
-* Choosing a pathogen on the Tracing Effectiveness page now sets the pathogen's parameters in the sidebar, as on the other modelling pages. Previously the page had no observer for the pathogen selector, so choosing a pathogen changed nothing and simulations used whatever values were in the sidebar.
+* The Explore and Compare pages no longer refuse a Lognormal incubation period with a `meanlog` of 0 or less (a median of 1 day or less).
+* Choosing a pathogen on the Tracing Effectiveness page now sets its parameters in the sidebar; previously it changed nothing.
 * The seed on the Tracing Effectiveness page is now used. Previously it was ignored, so entering a seed did not make a run reproducible. The seed is set once for the whole contact tracing sweep.
 * The dashed time and case cap lines on the Explore page's outbreak plots now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
 
