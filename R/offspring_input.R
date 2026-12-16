@@ -448,3 +448,62 @@ offspring_feedback_server <- function(input) {
   })
   invisible(NULL)
 }
+
+#' The source of the offspring distribution, for a modelling page
+#'
+#' @description
+#' The text a modelling page shows to say where its community offspring
+#' distribution comes from (see [source_ui()]). While the community R0 and
+#' dispersion (k) in use are the selected pathogen's (see
+#' [offspring_matches_preset()]), it cites the pathogen's \pkg{epiparameterDB}
+#' source, or says it is a placeholder if it has none; once the user changes
+#' them, it says they are user-defined. The isolated R0 is always a
+#' placeholder, so the text names the parameters it covers.
+#'
+#' `offspring_source_ui()` is the sidebar's version, shown above the
+#' Basic/Advanced toggle in the `offspring_source` output [offspring_input()]
+#' and [r0_seq_input()] create, e.g. "Source (community R0 and k): Lloyd-Smith
+#' et al. (2005) Nature. DOI: 10.1038/nature04153". On a page that sweeps R0
+#' (`r0 = FALSE`), it covers the dispersion only.
+#'
+#' `offspring_caption_source_ui()` is the offspring distribution plot
+#' caption's version, ending the caption in the page's
+#' `offspring_caption_source` output.
+#'
+#' Each module renders them into its own outputs, e.g.
+#' `output$offspring_source <- renderUI(offspring_source_ui(input))`. Both use
+#' [shiny::req()] to show nothing at startup, before the offspring inputs
+#' register.
+#'
+#' @param input The Shiny `input` reactive of the calling module, or a named
+#' `list` of the same input values.
+#' @param r0 A `logical` scalar: whether the page uses the pathogen's R0.
+#' `FALSE` on a page that sweeps R0 (***Outbreak Size & Length***).
+#'
+#' @return A [shiny::tag] (`offspring_source_ui()`) or [shiny::tagList()]
+#' (`offspring_caption_source_ui()`).
+#' @name offspring_source
+#' @keywords internal
+NULL
+
+#' @rdname offspring_source
+offspring_source_ui <- function(input, r0 = TRUE) {
+  req(input$community_offspring_distribution)
+  if (r0) req(input$transmissibility_ui)
+  source_ui(
+    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$offspring_source$citation,
+    matches = offspring_matches_preset(input, input$pathogen_defaults, r0 = r0),
+    what = if (r0) "community R0 and k" else "k"
+  )
+}
+
+#' @rdname offspring_source
+offspring_caption_source_ui <- function(input) {
+  req(input$transmissibility_ui, input$community_offspring_distribution)
+  caption_source_ui(
+    pathogen = PATHOGEN_LABELS[[input$pathogen_defaults]],
+    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$offspring_source$citation,
+    matches = offspring_matches_preset(input, input$pathogen_defaults),
+    what = "community R0 and k"
+  )
+}
