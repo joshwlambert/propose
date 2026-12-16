@@ -86,6 +86,14 @@ delays_input <- function(ns,
 
   controls <- tagList(
 
+      # where the pathogen's incubation period comes from, above the mode
+      # toggle as it applies to both modes; filled by the page's server
+      # (onset-to-isolation is an intervention setting, so has no literature
+      # source)
+      if (delay_type == "incubation") {
+        uiOutput(iid("incubation_source"))
+      },
+
       # basic or advanced UI options
       radioButtons(
         inputId = iid(paste0(delay_type, "_ui")),
@@ -114,22 +122,35 @@ delays_input <- function(ns,
             paste(delay$Name, "variability"),
             tooltip(
               bs_icon("info-circle"),
-              sprintf(
-                "How much the %s varies between individuals. Higher variability
-                gives a longer tail, where some cases take much longer than the
-                average. These options set the shape of a Gamma distribution
-                with the average above: low (near-symmetric), moderate, and
-                high (long-tailed).",
-                delay$name
+              paste(
+                sprintf(
+                  "How much the %s varies between individuals. Higher
+                  variability gives a longer tail, where some cases take much
+                  longer than the average. Low, moderate and high set the shape
+                  of a Gamma distribution with the average above: low
+                  (near-symmetric), moderate, and high (long-tailed).",
+                  delay$name
+                ),
+                if (delay_type == "incubation") {
+                  "Default uses the selected pathogen's distribution (its
+                  published estimate where one is available), with the average
+                  above."
+                }
               )
             )
           ),
-          choices = list(
-            "Low variability" = "low",
-            "Moderate variability" = "moderate",
-            "High variability" = "high"
+          choices = c(
+            # the incubation period can also use the selected pathogen's own
+            # distribution, so a pathogen's published estimate can be used in
+            # the Basic mode
+            if (delay_type == "incubation") list("Default" = "default"),
+            list(
+              "Low variability" = "low",
+              "Moderate variability" = "moderate",
+              "High variability" = "high"
+            )
           ),
-          selected = "moderate"
+          selected = if (delay_type == "incubation") "default" else "moderate"
         ),
         ns = ns
       ),
