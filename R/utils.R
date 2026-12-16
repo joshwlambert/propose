@@ -556,3 +556,37 @@ scale_tip <- function(distribution, epiparameter) {
     "larger values produce longer ", epiparameter, "s."
   )
 }
+
+#' Format an \pkg{epiparameterDB} citation as authors and year
+#'
+#' @description
+#' Write the short form of a study's citation, e.g. `"McAloon et al. (2020)"`,
+#' from the `citation` of an \pkg{epiparameterDB} entry.
+#'
+#' @details
+#' One author is written as their family name, two as both family names joined
+#' by "&", and more as the first author's family name followed by "et al.". An
+#' organisation author (e.g. "WHO Ebola Response Team") has no family name in
+#' \pkg{epiparameterDB}, so its `given` name is used.
+#'
+#' @param citation The `citation` of an \pkg{epiparameterDB} entry: a `list`
+#' with `author` (a `list` of authors, each with `given` and `family`) and
+#' `year`.
+#'
+#' @return A `character` string.
+#' @keywords internal
+format_citation <- function(citation) {
+  authors <- vapply(
+    citation$author,
+    function(a) if (is.null(a$family)) a$given else a$family,
+    character(1)
+  )
+  author_text <- if (length(authors) == 1L) {
+    authors
+  } else if (length(authors) == 2L) {
+    paste(authors, collapse = " & ")
+  } else {
+    paste(authors[1], "et al.")
+  }
+  sprintf("%s (%s)", author_text, citation$year)
+}
