@@ -15,9 +15,8 @@ evenly spaced points.
 }
 \description{
 Computes the incubation period probability density under the
-user-selected parametric distribution (\code{"lnorm"}, \code{"gamma"} or
-\code{"weibull"}, or a gamma distribution from the basic UI's mean and
-variability), from 0 to its 99th percentile, for the incubation period
+incubation period the inputs describe in either mode, Basic or Advanced
+(see \code{\link[=delay_fields]{delay_fields()}}), from 0 to its 99th percentile, for the incubation period
 plots. Uses \code{\link[shiny:req]{shiny::req()}} to stop silently while inputs are missing or
 invalid.
 }
