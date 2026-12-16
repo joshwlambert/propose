@@ -92,7 +92,10 @@ explore_ui <- function(id) {
                   produced by a single infectious case, shown for community and
                   isolated cases (and asymptomatic cases when enabled). This is
                   the offspring distribution the branching-process model samples
-                  to generate onward transmission."
+                  to generate onward transmission.",
+                  # the selected pathogen and the source of its community R0
+                  # and dispersion, filled by the server
+                  uiOutput(ns("offspring_caption_source"), inline = TRUE)
                 )
               ),
               nav_panel(
@@ -230,6 +233,10 @@ explore_server <- function(id) {
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
     output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    # the source of the community R0 and dispersion, likewise, in the sidebar
+    # and in the offspring distribution plot's caption
+    output$offspring_source <- renderUI(offspring_source_ui(input))
+    output$offspring_caption_source <- renderUI(offspring_caption_source_ui(input))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
