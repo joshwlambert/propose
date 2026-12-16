@@ -178,6 +178,8 @@ outbreak_size_server <- function(id) {
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
     output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    # the source of the dispersion (R0 is swept, so it is not the pathogen's)
+    output$offspring_source <- renderUI(offspring_source_ui(input, r0 = FALSE))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)

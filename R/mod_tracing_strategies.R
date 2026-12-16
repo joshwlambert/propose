@@ -88,7 +88,13 @@ tracing_strategies_ui <- function(id) {
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;")
+                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;"),
+                tags$p(
+                  class = "small text-muted mt-2",
+                  # the selected pathogen and the source of its community R0
+                  # and dispersion, filled by the server
+                  uiOutput(ns("offspring_caption_source"), inline = TRUE)
+                )
               ),
               nav_panel(
                 "Incubation period",
@@ -478,46 +484,20 @@ tracing_strategies_server <- function(id) {
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
     output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    # the source of the community R0 and dispersion, likewise, in the sidebar
+    # and in the offspring distribution plot's caption
+    output$offspring_source <- renderUI(offspring_source_ui(input))
+    output$offspring_caption_source <- renderUI(offspring_caption_source_ui(input))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
     symptom_event_prob_feedback_server(input)
     sim_feedback_server(input)
 
-    community <- reactive({
-      if (isTRUE(input$transmissibility_ui == "basic")) {
-        req(!is.na(input$basic_community_r0), input$basic_community_r0 >= 0)
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$basic_transmission_variability)
-        k <- BASIC_K[[input$basic_transmission_variability]]
-        \(n) rnbinom(n = n, mu = input$basic_community_r0, size = k)
-      } else if (input$community_offspring_distribution == "nbinom") {
-        req(input$community_r0 >= 0)
-        \(n) rnbinom(n = n, mu = input$community_r0, size = input$community_disp)
-      } else if (input$community_offspring_distribution == "pois") {
-        req(input$community_r0 >= 0)
-        \(n) rpois(n = n, lambda = input$community_r0)
-      } else if (input$community_offspring_distribution == "geom") {
-        req(input$community_r0 >= 0)
-        \(n) rgeom(n = n, prob = 1 / (1 + input$community_r0))
-      }
-    })
-
-    isolated <- reactive({
-      if (isTRUE(input$transmissibility_ui == "basic")) {
-        req(!is.na(input$basic_isolated_r0), input$basic_isolated_r0 >= 0)
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$basic_transmission_variability)
-        k <- BASIC_K[[input$basic_transmission_variability]]
-        \(n) rnbinom(n = n, mu = input$basic_isolated_r0, size = k)
-      } else if (input$isolated_offspring_distribution == "nbinom") {
-        \(n) rnbinom(n = n, mu = input$isolated_r0, size = input$isolated_disp)
-      } else if (input$isolated_offspring_distribution == "pois") {
-        \(n) rpois(n = n, lambda = input$isolated_r0)
-      } else if (input$isolated_offspring_distribution == "geom") {
-        \(n) rgeom(n = n, prob = 1 / (1 + input$isolated_r0))
-      }
-    })
+    # the community and isolated offspring distributions in either mode,
+    # Basic or Advanced (see offspring_settings())
+    community <- reactive(offspring_setting_sampler(input, "community"))
+    isolated <- reactive(offspring_setting_sampler(input, "isolated"))
 
     # the incubation period in either mode, Basic or Advanced (see
     # delay_fields())
