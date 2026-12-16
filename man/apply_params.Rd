@@ -21,9 +21,9 @@ Restores the scenario a user added so they can edit it, on the \emph{\strong{Com
 page's "Load into sidebar" action. It takes the \emph{raw} input snapshot rather
 than the canonical parameters (see \link{canonical}) so the sidebar comes back in
 the mode the user entered it in, rather than being rewritten into the
-Advanced mode. The exception is an incubation period entered with the Basic
-mode's \code{"default"} variability: that is the saved pathogen's distribution,
-and as the pathogen selector is not restored, it is restored in the
-Advanced mode.
+Advanced mode. The exception is an incubation period or offspring
+distribution entered with the Basic mode's \code{"default"} variability: that is
+the saved pathogen's distribution, and as the pathogen selector is not
+restored, it is restored in the Advanced mode.
 }
 \keyword{internal}

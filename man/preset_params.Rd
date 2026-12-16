@@ -22,11 +22,15 @@ Basic is what those toggles start on, so this is the Basic rendering of the
 preset combined with the top-level intervention defaults in
 \link{PROPOSE_DEFAULTS}.
 
+The Basic rendering uses the \code{"default"} transmission and incubation period
+variability that selecting a pathogen sets, so it carries the pathogen's own
+offspring and incubation period distributions (see \code{\link[=offspring_settings]{offspring_settings()}}
+and \code{\link[=delay_fields]{delay_fields()}}).
+
 A scenario is described by how it departs from this, which is why a
-just-selected pathogen is named by its pathogen alone. An Advanced-mode
-scenario departs from it in the ways the Advanced controls allow — using the
-pathogen's published dispersion rather than the homogeneous simplification,
-for instance — and is named for those departures, which is the honest
-description of what the user did.
+just-selected pathogen is named by its pathogen alone. A scenario that
+changes the transmission variability or the delays departs from it, and is
+named for those departures, which is the honest description of what the
+user did.
 }
 \keyword{internal}

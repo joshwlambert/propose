@@ -45,31 +45,11 @@ NULL
 #' @return A named `list` of scalars. See [canonical].
 #' @keywords internal
 canonical_params <- function(vals) {
-  # offspring: the Basic mode is a Negative Binomial whose dispersion is set by
-  # the transmission-variability radio, so it resolves onto the same three
-  # fields the Advanced mode exposes directly.
-  if (identical(vals$transmissibility_ui, "basic")) {
-    k <- lookup(BASIC_K, vals$basic_transmission_variability)
-    community <- list(distribution = "nbinom", r0 = as_num_scalar(vals$basic_community_r0), disp = k)
-    isolated <- list(distribution = "nbinom", r0 = as_num_scalar(vals$basic_isolated_r0), disp = k)
-    asymptomatic <- list(distribution = NA_character_, r0 = NA_real_, disp = NA_real_)
-  } else {
-    community <- offspring_fields(
-      vals$community_offspring_distribution, vals$community_r0, vals$community_disp
-    )
-    isolated <- offspring_fields(
-      vals$isolated_offspring_distribution, vals$isolated_r0, vals$isolated_disp
-    )
-    asymptomatic <- if (isTRUE(vals$asymptomatic_transmissibility_different)) {
-      offspring_fields(
-        vals$asymptomatic_offspring_distribution,
-        vals$asymptomatic_r0,
-        vals$asymptomatic_disp
-      )
-    } else {
-      list(distribution = NA_character_, r0 = NA_real_, disp = NA_real_)
-    }
-  }
+  # offspring, in either mode (see offspring_settings())
+  offspring <- offspring_settings(vals)
+  community <- offspring$community
+  isolated <- offspring$isolated
+  asymptomatic <- offspring$asymptomatic
 
   incubation <- delay_fields(vals, "incubation")
 
@@ -123,6 +103,160 @@ canonical_params <- function(vals) {
     test_sensitivity = interventions$test_sensitivity,
     npi_activation_day = interventions$npi_activation_day
   )
+}
+
+#' Resolve the offspring distributions into canonical fields
+#'
+#' @description
+#' The community, isolated and asymptomatic offspring distributions the inputs
+#' describe, in either mode. The Basic mode is a Negative Binomial whose
+#' dispersion is set by the transmission-variability radio ([BASIC_K]), with
+#' the Basic R0s, so it resolves onto the same fields the Advanced mode exposes
+#' directly. Its `"default"` variability instead uses the selected pathogen's
+#' own community and isolated offspring distributions from [PROPOSE_DEFAULTS]
+#' (`vals$pathogen_defaults`), with the Basic R0s, so a pathogen's published
+#' estimate can be used in the Basic mode. The asymptomatic offspring
+#' distribution is only set separately in the Advanced mode; otherwise it is
+#' `NA` (inert, see [canonical]).
+#'
+#' @param vals A named `list` of raw input values.
+#'
+#' @return A `list` with elements `community`, `isolated` and `asymptomatic`,
+#' each a `list` with elements `distribution`, `r0` and `disp` (see
+#' [offspring_fields()]).
+#' @keywords internal
+offspring_settings <- function(vals) {
+  inert <- list(distribution = NA_character_, r0 = NA_real_, disp = NA_real_)
+
+  if (identical(vals$transmissibility_ui, "basic")) {
+    community_r0 <- as_num_scalar(vals$basic_community_r0)
+    isolated_r0 <- as_num_scalar(vals$basic_isolated_r0)
+    if (identical(vals$basic_transmission_variability, "default")) {
+      pathogen <- as_chr_scalar(vals$pathogen_defaults)
+      defaults <- if (pathogen %in% names(PATHOGEN_LABELS)) PROPOSE_DEFAULTS[[pathogen]]
+      return(list(
+        community = offspring_fields(
+          defaults$community_offspring_distribution, community_r0,
+          defaults$community_disp
+        ),
+        isolated = offspring_fields(
+          defaults$isolated_offspring_distribution, isolated_r0,
+          defaults$isolated_disp
+        ),
+        asymptomatic = inert
+      ))
+    }
+    k <- lookup(BASIC_K, vals$basic_transmission_variability)
+    return(list(
+      community = list(distribution = "nbinom", r0 = community_r0, disp = k),
+      isolated = list(distribution = "nbinom", r0 = isolated_r0, disp = k),
+      asymptomatic = inert
+    ))
+  }
+
+  list(
+    community = offspring_fields(
+      vals$community_offspring_distribution, vals$community_r0, vals$community_disp
+    ),
+    isolated = offspring_fields(
+      vals$isolated_offspring_distribution, vals$isolated_r0, vals$isolated_disp
+    ),
+    asymptomatic = if (isTRUE(vals$asymptomatic_transmissibility_different)) {
+      offspring_fields(
+        vals$asymptomatic_offspring_distribution,
+        vals$asymptomatic_r0,
+        vals$asymptomatic_disp
+      )
+    } else {
+      inert
+    }
+  )
+}
+
+#' Collect the offspring distribution inputs of the calling module
+#'
+#' @description
+#' The inputs [offspring_settings()] reads (including the selected pathogen,
+#' for the Basic mode's `"default"` variability), gathered into a plain `list`
+#' so that a reactive using them depends on these inputs only.
+#'
+#' @param input The Shiny `input` reactive of the calling module.
+#'
+#' @return A named `list` of raw input values.
+#' @keywords internal
+offspring_inputs <- function(input) {
+  list(
+    pathogen_defaults = input$pathogen_defaults,
+    transmissibility_ui = input$transmissibility_ui,
+    basic_community_r0 = input$basic_community_r0,
+    basic_isolated_r0 = input$basic_isolated_r0,
+    basic_transmission_variability = input$basic_transmission_variability,
+    community_offspring_distribution = input$community_offspring_distribution,
+    community_r0 = input$community_r0,
+    community_disp = input$community_disp,
+    isolated_offspring_distribution = input$isolated_offspring_distribution,
+    isolated_r0 = input$isolated_r0,
+    isolated_disp = input$isolated_disp,
+    asymptomatic_transmissibility_different =
+      input$asymptomatic_transmissibility_different,
+    asymptomatic_offspring_distribution = input$asymptomatic_offspring_distribution,
+    asymptomatic_r0 = input$asymptomatic_r0,
+    asymptomatic_disp = input$asymptomatic_disp
+  )
+}
+
+#' Build an offspring distribution sampler from the calling module's inputs
+#'
+#' @description
+#' Resolves the offspring inputs with [offspring_settings()], in either mode,
+#' and returns a sampler for one setting, for [ringbp::offspring_opts()]. Uses
+#' [shiny::req()] to stop silently while inputs are missing (e.g. at startup)
+#' or invalid.
+#'
+#' @inheritParams offspring_inputs
+#' @param setting A `character` string: `"community"`, `"isolated"` or
+#' `"asymptomatic"`.
+#'
+#' @return A `function` of a single argument `n`. See [offspring_sampler()].
+#' @keywords internal
+offspring_setting_sampler <- function(input, setting) {
+  offspring <- offspring_settings(offspring_inputs(input))[[setting]]
+  req(
+    offspring$distribution %in% c("nbinom", "pois", "geom"),
+    is.finite(offspring$r0), offspring$r0 >= 0,
+    offspring$distribution != "nbinom" || isTRUE(offspring$disp > 0)
+  )
+  offspring_sampler(offspring$distribution, offspring$r0, offspring$disp)
+}
+
+#' Whether the community offspring distribution in use is the selected
+#' pathogen preset's
+#'
+#' @description
+#' Compares the community offspring distribution the calling module would
+#' simulate, in either mode (see [offspring_settings()]), with the one in
+#' [PROPOSE_DEFAULTS] for `pathogen`: the distribution, its R0 and, for a
+#' Negative Binomial, its dispersion. Only while they are equal does the page
+#' cite the preset's source (or say it is a placeholder); once the user changes
+#' them, the page says they are user-defined. The isolated offspring
+#' distribution is not compared: it is always a placeholder.
+#'
+#' @inheritParams offspring_inputs
+#' @param pathogen A `character` string naming a pathogen preset, such as
+#' `"sars"`.
+#' @param r0 A `logical` scalar: whether to compare R0. `FALSE` on a page that
+#' sweeps R0 (***Outbreak Size & Length***), where only the distribution and
+#' dispersion are the preset's.
+#'
+#' @return A `logical` scalar.
+#' @keywords internal
+offspring_matches_preset <- function(input, pathogen, r0 = TRUE) {
+  current <- offspring_settings(offspring_inputs(input))$community
+  defaults <- PROPOSE_DEFAULTS[[pathogen]]
+  identical(current$distribution, defaults$community_offspring_distribution) &&
+    (!identical(current$distribution, "nbinom") ||
+       isTRUE(all.equal(current$disp, defaults$community_disp))) &&
+    (!r0 || isTRUE(all.equal(current$r0, defaults$community_r0)))
 }
 
 #' Resolve one offspring distribution into canonical fields
@@ -741,10 +875,10 @@ param_diff <- function(scenarios) {
 #' page's "Load into sidebar" action. It takes the *raw* input snapshot rather
 #' than the canonical parameters (see [canonical]) so the sidebar comes back in
 #' the mode the user entered it in, rather than being rewritten into the
-#' Advanced mode. The exception is an incubation period entered with the Basic
-#' mode's `"default"` variability: that is the saved pathogen's distribution,
-#' and as the pathogen selector is not restored, it is restored in the
-#' Advanced mode.
+#' Advanced mode. The exception is an incubation period or offspring
+#' distribution entered with the Basic mode's `"default"` variability: that is
+#' the saved pathogen's distribution, and as the pathogen selector is not
+#' restored, it is restored in the Advanced mode.
 #'
 #' @inheritParams shiny::updateSelectInput
 #' @param vals A named `list` of raw input values, as captured by
@@ -768,6 +902,20 @@ apply_params <- function(session, vals) {
       vals$incubation_shape <- incubation$par1
       vals$incubation_scale <- incubation$par2
     }
+  }
+  # likewise a Basic "default" offspring distribution is the saved pathogen's,
+  # so restore the distributions it resolved to in the Advanced mode
+  if (identical(vals$transmissibility_ui, "basic") &&
+      identical(vals$basic_transmission_variability, "default")) {
+    offspring <- offspring_settings(vals)
+    vals$transmissibility_ui <- "advanced"
+    vals$community_offspring_distribution <- offspring$community$distribution
+    vals$community_r0 <- offspring$community$r0
+    vals$isolated_offspring_distribution <- offspring$isolated$distribution
+    vals$isolated_r0 <- offspring$isolated$r0
+    vals$asymptomatic_transmissibility_different <- FALSE
+    if (!is.na(offspring$community$disp)) vals$community_disp <- offspring$community$disp
+    if (!is.na(offspring$isolated$disp)) vals$isolated_disp <- offspring$isolated$disp
   }
   set <- function(ids, update) {
     for (id in ids) {
@@ -866,12 +1014,16 @@ delay_summary <- function(distribution, par1, par2) {
 #' preset combined with the top-level intervention defaults in
 #' [PROPOSE_DEFAULTS].
 #'
+#' The Basic rendering uses the `"default"` transmission and incubation period
+#' variability that selecting a pathogen sets, so it carries the pathogen's own
+#' offspring and incubation period distributions (see [offspring_settings()]
+#' and [delay_fields()]).
+#'
 #' A scenario is described by how it departs from this, which is why a
-#' just-selected pathogen is named by its pathogen alone. An Advanced-mode
-#' scenario departs from it in the ways the Advanced controls allow — using the
-#' pathogen's published dispersion rather than the homogeneous simplification,
-#' for instance — and is named for those departures, which is the honest
-#' description of what the user did.
+#' just-selected pathogen is named by its pathogen alone. A scenario that
+#' changes the transmission variability or the delays departs from it, and is
+#' named for those departures, which is the honest description of what the
+#' user did.
 #'
 #' @param pathogen A `character` string naming a pathogen preset, such as
 #' `"sars"`.
@@ -904,7 +1056,7 @@ preset_params <- function(pathogen) {
     transmissibility_ui = "basic",
     basic_community_r0 = defaults$community_r0,
     basic_isolated_r0 = defaults$isolated_r0,
-    basic_transmission_variability = "homogeneous",
+    basic_transmission_variability = "default",
     asymptomatic_transmissibility_different = FALSE,
     incubation_ui = "basic",
     basic_incubation_mean = incubation$mean,
