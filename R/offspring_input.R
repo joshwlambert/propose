@@ -29,6 +29,10 @@ offspring_input <- function(ns, ...) {
       title = "Pathogen transmissibility",
       icon = bs_icon("diagram-3-fill"),
 
+      # where the pathogen's community R0 and dispersion come from, above the
+      # mode toggle as it applies to both modes; filled by the page's server
+      uiOutput(ns("offspring_source")),
+
       # basic or advanced UI options
       radioButtons(
         inputId = ns("transmissibility_ui"),
@@ -73,17 +77,23 @@ offspring_input <- function(ns, ...) {
               individuals. Homogeneous transmission means everyone infects a
               similar number of people, while higher variability allows for
               superspreading, where a few individuals cause most infections.
-              These options set the dispersion (k) of a Negative Binomial
-              offspring distribution: homogeneous (k = Inf, equivalent to
-              Poisson), moderate (k = 1, equivalent to Geometric), and high
-              (k = 0.1)."
+              Default uses the selected pathogen's offspring distributions
+              (its published estimate where one is available), with the R0s
+              above. The other options set the dispersion (k) of a Negative
+              Binomial offspring distribution: homogeneous (k = Inf,
+              equivalent to Poisson), moderate (k = 1, equivalent to
+              Geometric), and high (k = 0.1)."
             )
           ),
           choices = list(
+            # the selected pathogen's own offspring distributions, so a
+            # pathogen's published estimate can be used in the Basic mode
+            "Default" = "default",
             "Homogeneous transmission" = "homogeneous",
             "Moderate transmission variability" = "moderate",
             "High transmission variability" = "high"
-          )
+          ),
+          selected = "default"
         ),
         ns = ns
       ),
@@ -247,6 +257,9 @@ r0_seq_input <- function(ns, from, to, by, ...) {
     accordion_panel(
       title = "Pathogen transmissibility (R0 sweep)",
       icon = bs_icon("diagram-3-fill"),
+      # where the pathogen's dispersion comes from (R0 is swept, so it is not
+      # the pathogen's); filled by the page's server
+      uiOutput(ns("offspring_source")),
       selectInput(
         ns("community_offspring_distribution"),
         label = tagList(
