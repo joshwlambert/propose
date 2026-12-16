@@ -100,7 +100,13 @@ tracing_effectiveness_ui <- function(id) {
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;")
+                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;"),
+                tags$p(
+                  class = "small text-muted mt-2",
+                  # the selected pathogen and the source of its incubation
+                  # period, filled by the server
+                  uiOutput(ns("incubation_caption_source"), inline = TRUE)
+                )
               ),
               nav_panel(
                 "Onset-to-isolation",
@@ -166,6 +172,11 @@ tracing_effectiveness_server <- function(id) {
       reset_pathogen_params(session = session, defaults = defaults)
     })
 
+    # the source of the incubation period (or that it is a placeholder or
+    # user-defined), in the sidebar and in the incubation period plot's caption
+    output$incubation_source <- renderUI(incubation_source_ui(input))
+    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
     symptom_event_prob_feedback_server(input)
@@ -209,25 +220,9 @@ tracing_effectiveness_server <- function(id) {
       }
     })
 
-    incubation_period <- reactive({
-      if (isTRUE(input$incubation_ui == "basic")) {
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$basic_incubation_variability)
-        req(!is.na(input$basic_incubation_mean), input$basic_incubation_mean > 0)
-        shape <- BASIC_DELAY_SHAPE[[input$basic_incubation_variability]]
-        \(n) rgamma(
-          n = n,
-          shape = shape,
-          scale = input$basic_incubation_mean / shape
-        )
-      } else if (input$incubation_distribution == "lnorm") {
-        \(n) rlnorm(n = n, meanlog = input$incubation_meanlog, sdlog = input$incubation_sdlog)
-      } else if (input$incubation_distribution == "gamma") {
-        \(n) rgamma(n = n, shape = input$incubation_shape, scale = input$incubation_scale)
-      } else if (input$incubation_distribution == "weibull") {
-        \(n) rweibull(n = n, shape = input$incubation_shape, scale = input$incubation_scale)
-      }
-    })
+    # the incubation period in either mode, Basic or Advanced (see
+    # delay_fields())
+    incubation_period <- reactive(incubation_sampler(input))
 
     onset_to_isolation <- reactive({
       if (isTRUE(input$onset_to_isolation_ui == "basic")) {
