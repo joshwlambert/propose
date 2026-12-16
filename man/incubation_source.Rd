@@ -20,10 +20,10 @@ A \link[shiny:tag]{shiny::tag} (\code{incubation_source_ui()}) or \code{\link[sh
 }
 \description{
 The text a modelling page shows to say where its incubation period comes
-from. While the incubation period in use is the selected pathogen's (see
-\code{\link[=incubation_matches_preset]{incubation_matches_preset()}}), it cites the pathogen's
-\pkg{epiparameterDB} source, or says it is a placeholder if it has none;
-once the user changes it, it says it is user-defined.
+from (see \code{\link[=source_ui]{source_ui()}}). While the incubation period in use is the
+selected pathogen's (see \code{\link[=incubation_matches_preset]{incubation_matches_preset()}}), it cites the
+pathogen's \pkg{epiparameterDB} source, or says it is a placeholder if it
+has none; once the user changes it, it says it is user-defined.
 
 \code{incubation_source_ui()} is the sidebar's version, shown above the
 Basic/Advanced toggle in the \code{incubation_source} output \code{\link[=delays_input]{delays_input()}}

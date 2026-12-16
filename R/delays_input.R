@@ -289,10 +289,10 @@ delays_input <- function(ns,
 #'
 #' @description
 #' The text a modelling page shows to say where its incubation period comes
-#' from. While the incubation period in use is the selected pathogen's (see
-#' [incubation_matches_preset()]), it cites the pathogen's
-#' \pkg{epiparameterDB} source, or says it is a placeholder if it has none;
-#' once the user changes it, it says it is user-defined.
+#' from (see [source_ui()]). While the incubation period in use is the
+#' selected pathogen's (see [incubation_matches_preset()]), it cites the
+#' pathogen's \pkg{epiparameterDB} source, or says it is a placeholder if it
+#' has none; once the user changes it, it says it is user-defined.
 #'
 #' `incubation_source_ui()` is the sidebar's version, shown above the
 #' Basic/Advanced toggle in the `incubation_source` output [delays_input()]
@@ -321,59 +321,18 @@ NULL
 #' @rdname incubation_source
 incubation_source_ui <- function(input) {
   req(input$incubation_ui, input$incubation_distribution)
-  # the citation (or placeholder note) only describes the preset's values
-  if (!incubation_matches_preset(input, input$pathogen_defaults)) {
-    return(div(class = "form-text text-body mt-0 mb-3", "User-defined value"))
-  }
-  citation <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation
-  if (is.null(citation)) {
-    return(
-      div(
-        class = "form-text text-body mt-0 mb-3",
-        "No estimate from literature available: Placeholder value used"
-      )
-    )
-  }
-  div(
-    class = "form-text text-body mt-0 mb-3",
-    sprintf("Source: %s %s. DOI:", format_citation(citation), citation$journal),
-    a(
-      citation$doi,
-      href = paste0("https://doi.org/", citation$doi),
-      target = "_blank",
-      rel = "noopener noreferrer",
-      title = citation$title
-    )
+  source_ui(
+    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation,
+    matches = incubation_matches_preset(input, input$pathogen_defaults)
   )
 }
 
 #' @rdname incubation_source
 incubation_caption_source_ui <- function(input) {
   req(input$incubation_ui, input$incubation_distribution)
-  pathogen <- PATHOGEN_LABELS[[input$pathogen_defaults]]
-  if (!incubation_matches_preset(input, input$pathogen_defaults)) {
-    return(tagList(sprintf("Pathogen: %s. User-defined value.", pathogen)))
-  }
-  citation <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation
-  if (is.null(citation)) {
-    return(
-      tagList(
-        sprintf("Pathogen: %s.", pathogen),
-        "No estimate from literature available: Placeholder value used."
-      )
-    )
-  }
-  tagList(
-    sprintf("Pathogen: %s. Source:", pathogen),
-    a(
-      format_citation(citation),
-      href = paste0("https://doi.org/", citation$doi),
-      target = "_blank",
-      rel = "noopener noreferrer",
-      title = citation$title,
-      # no space between the link and the full stop
-      .noWS = "after"
-    ),
-    "."
+  caption_source_ui(
+    pathogen = PATHOGEN_LABELS[[input$pathogen_defaults]],
+    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation,
+    matches = incubation_matches_preset(input, input$pathogen_defaults)
   )
 }
