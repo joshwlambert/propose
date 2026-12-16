@@ -177,7 +177,10 @@ compare_ui <- function(id) {
                   "The probability density of the incubation period — the delay
                   from infection to symptom onset — under the selected
                   distribution. Each simulated case draws its symptom onset time
-                  from this distribution."
+                  from this distribution.",
+                  # the selected pathogen and the source of its incubation
+                  # period, filled by the server
+                  uiOutput(ns("incubation_caption_source"), inline = TRUE)
                 )
               ),
               nav_panel(
@@ -346,6 +349,11 @@ compare_server <- function(id) {
       defaults <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]
       reset_pathogen_params(session = session, defaults = defaults)
     })
+
+    # the source of the incubation period (or that it is a placeholder or
+    # user-defined), in the sidebar and in the incubation period plot's caption
+    output$incubation_source <- renderUI(incubation_source_ui(input))
+    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
