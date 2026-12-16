@@ -32,6 +32,7 @@ Imports:
     bsicons,
     bslib,
     data.table,
+    epiparameterDB (== 0.1.0),
     grDevices,
     shiny,
     shinyFeedback,
