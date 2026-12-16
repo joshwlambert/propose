@@ -263,3 +263,96 @@ delays_input <- function(ns,
     open = FALSE
   )
 }
+
+#' The source of the incubation period
+#'
+#' @description
+#' The text a modelling page shows to say where its incubation period comes
+#' from. While the incubation period in use is the selected pathogen's (see
+#' [incubation_matches_preset()]), it cites the pathogen's
+#' \pkg{epiparameterDB} source, or says it is a placeholder if it has none;
+#' once the user changes it, it says it is user-defined.
+#'
+#' `incubation_source_ui()` is the sidebar's version, shown above the
+#' Basic/Advanced toggle in the `incubation_source` output [delays_input()]
+#' creates: the authors, year, journal and DOI (linked), e.g. "Source: McAloon
+#' et al. (2020) BMJ Open. DOI: 10.1136/bmjopen-2020-039652".
+#'
+#' `incubation_caption_source_ui()` is the incubation period plot caption's
+#' version, ending the caption in the page's `incubation_caption_source`
+#' output: the pathogen and the authors and year (linked), e.g. "Pathogen:
+#' COVID-19 (Wild-type). Source: McAloon et al. (2020)."
+#'
+#' Each module renders them into its own outputs, e.g.
+#' `output$incubation_source <- renderUI(incubation_source_ui(input))`. Both
+#' use [shiny::req()] to show nothing at startup, before the incubation period
+#' inputs register.
+#'
+#' @param input The Shiny `input` reactive of the calling module, or a named
+#' `list` of the same input values.
+#'
+#' @return A [shiny::tag] (`incubation_source_ui()`) or [shiny::tagList()]
+#' (`incubation_caption_source_ui()`).
+#' @name incubation_source
+#' @keywords internal
+NULL
+
+#' @rdname incubation_source
+incubation_source_ui <- function(input) {
+  req(input$incubation_ui, input$incubation_distribution)
+  # the citation (or placeholder note) only describes the preset's values
+  if (!incubation_matches_preset(input, input$pathogen_defaults)) {
+    return(div(class = "form-text text-body mt-0 mb-3", "User-defined value"))
+  }
+  citation <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation
+  if (is.null(citation)) {
+    return(
+      div(
+        class = "form-text text-body mt-0 mb-3",
+        "No estimate from literature available: Placeholder value used"
+      )
+    )
+  }
+  div(
+    class = "form-text text-body mt-0 mb-3",
+    sprintf("Source: %s %s. DOI:", format_citation(citation), citation$journal),
+    a(
+      citation$doi,
+      href = paste0("https://doi.org/", citation$doi),
+      target = "_blank",
+      rel = "noopener noreferrer",
+      title = citation$title
+    )
+  )
+}
+
+#' @rdname incubation_source
+incubation_caption_source_ui <- function(input) {
+  req(input$incubation_ui, input$incubation_distribution)
+  pathogen <- PATHOGEN_LABELS[[input$pathogen_defaults]]
+  if (!incubation_matches_preset(input, input$pathogen_defaults)) {
+    return(tagList(sprintf("Pathogen: %s. User-defined value.", pathogen)))
+  }
+  citation <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation
+  if (is.null(citation)) {
+    return(
+      tagList(
+        sprintf("Pathogen: %s.", pathogen),
+        "No estimate from literature available: Placeholder value used."
+      )
+    )
+  }
+  tagList(
+    sprintf("Pathogen: %s. Source:", pathogen),
+    a(
+      format_citation(citation),
+      href = paste0("https://doi.org/", citation$doi),
+      target = "_blank",
+      rel = "noopener noreferrer",
+      title = citation$title,
+      # no space between the link and the full stop
+      .noWS = "after"
+    ),
+    "."
+  )
+}
