@@ -18,6 +18,7 @@
 
 ## Internal changes
 
+* `{epiparameter}` is removed from `Imports`. `convert_params_lnorm()`, `convert_params_gamma()` and `convert_params_weibull()` are added, and remove the need for `epiparameter::convert_params_to_summary_stats()`, which was the only function being used from the `{epiparameter}` dependency.
 * The app's UI is built by `propose_ui()` in `R/propose_ui.R`. The site is built by `deploy/build-site.sh`, which exports the app with Shinylive into `_site/app/` and renders the Home page into `_site/index.html`; the deploy workflow runs the same script.
 * D3 (v7.9.2) and Observable Plot (v0.6.19) are bundled with ***propose*** in `www/lib/`, with their ISC licences. Their copyright holders are added to `Authors@R` in the `DESCRIPTION` (role `cph`), and the README has a new **Third-party code** section (#73).
 * `{tinyplot}` is removed from `Imports`, which also removes it from the browser version's download.
