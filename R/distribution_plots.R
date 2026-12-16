@@ -57,37 +57,26 @@ offspring_x_max <- function(distribution, r0, disp) {
 #' when shown, Asymptomatic).
 #' @keywords internal
 offspring_dist_data <- function(input) {
-  # asymptomatic cases are only drawn as a separate group when the advanced
-  # UI toggle is enabled; otherwise they are assumed equal to community.
-  show_asymptomatic <- FALSE
-  # handle different parameterisation from basic and advanced UIs
-  if (isTRUE(input$transmissibility_ui == "basic")) {
-    # guard for startup where input is NULL before the radioButtons registers
-    req(input$basic_transmission_variability)
-    k <- BASIC_K[[input$basic_transmission_variability]]
-    community_distribution <- "nbinom"
-    isolated_distribution <- "nbinom"
-    community_r0 <- input$basic_community_r0
-    isolated_r0 <- input$basic_isolated_r0
-    community_disp <- k
-    isolated_disp <- k
-  } else {
-    community_distribution <- input$community_offspring_distribution
-    isolated_distribution <- input$isolated_offspring_distribution
-    community_r0 <- input$community_r0
-    isolated_r0 <- input$isolated_r0
-    community_disp <- input$community_disp
-    isolated_disp <- input$isolated_disp
-    if (isTRUE(input$asymptomatic_transmissibility_different)) {
-      show_asymptomatic <- TRUE
-      asymptomatic_distribution <- input$asymptomatic_offspring_distribution
-      asymptomatic_r0 <- input$asymptomatic_r0
-      asymptomatic_disp <- input$asymptomatic_disp
-    }
+  # the offspring distributions in either mode, Basic or Advanced (see
+  # offspring_settings()); asymptomatic cases are only drawn as a separate
+  # group when set separately in the Advanced mode, otherwise they are assumed
+  # equal to community
+  offspring <- offspring_settings(offspring_inputs(input))
+  community_distribution <- offspring$community$distribution
+  community_r0 <- offspring$community$r0
+  community_disp <- offspring$community$disp
+  isolated_distribution <- offspring$isolated$distribution
+  isolated_r0 <- offspring$isolated$r0
+  isolated_disp <- offspring$isolated$disp
+  show_asymptomatic <- !is.na(offspring$asymptomatic$distribution)
+  if (show_asymptomatic) {
+    asymptomatic_distribution <- offspring$asymptomatic$distribution
+    asymptomatic_r0 <- offspring$asymptomatic$r0
+    asymptomatic_disp <- offspring$asymptomatic$disp
   }
 
   # validate parameters shared by UI modes
-  req(community_distribution, isolated_distribution)
+  req(!is.na(community_distribution), !is.na(isolated_distribution))
   req(!is.na(community_r0), community_r0 >= 0)
   req(!is.na(isolated_r0), isolated_r0 >= 0)
   if (community_distribution == "nbinom") {
