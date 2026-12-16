@@ -38,15 +38,14 @@ NO_ISOLATION_DELAY <- 1e10
 #' parameters for the outbreak simulation. `replicates` is itself a list, with
 #' one entry per page keyed by the page name [replicates_input()] is called with.
 #'
-#' A pathogen parameters that are taken from a database are built in a
-#' [local()] block that reads its entry from `epiparameterDB::epiparameterDB`
-#' by index. The \pkg{epiparameterDB} version is pinned in so updating the
-#' version requires updating indexes. The whole entry is kept as
-#' `incubation_source` (for its citation), and `incubation_distribution` and
-#' its parameters are read from it, so the rest of the app reads every
-#' pathogen's incubation period the same way. The other pathogens' incubation
-#' periods are placeholders rather than literature estimates, and have no
-#' `incubation_source`.
+#' Pathogen parameters that are taken from a database are built in a
+#' [local()] block that reads their entry from `epiparameterDB::epiparameterDB`
+#' by index. The \pkg{epiparameterDB} version is pinned in the `DESCRIPTION`,
+#' so updating the version requires updating the indexes. The whole entry is
+#' kept, for its citation, and the parameters are read from it, so the rest of
+#' the app reads every pathogen's parameters the same way. A pathogen without
+#' a source for a parameter has a placeholder value rather than a literature
+#' estimate.
 #'
 #' @name pathogen_constants
 #' @keywords internal
@@ -156,25 +155,36 @@ PROPOSE_DEFAULTS <- list(
     asymptomatic = 29,
     presymptomatic_transmission = 40
   ),
-  sars = list(
-    # offspring
-    community_offspring_distribution = "nbinom",
-    community_r0 = 2.7,
-    community_disp = 0.16,
-    isolated_offspring_distribution = "pois",
-    isolated_r0 = 0.05,
-    # asymptomatic offspring (defaults mirror community)
-    asymptomatic_offspring_distribution = "nbinom",
-    asymptomatic_r0 = 2.7,
-    asymptomatic_disp = 0.16,
-    # incubation period
-    incubation_distribution = "lnorm",
-    incubation_meanlog = 1.39,
-    incubation_sdlog = 0.59,
-    # symptom event probs (%)
-    asymptomatic = 7.5,
-    presymptomatic_transmission = 5.5
-  ),
+  sars = local({
+    # epiparameterDB v0.1.0 entry 32
+    offspring <- epiparameterDB::epiparameterDB[[32L]]
+    list(
+      # offspring: Lloyd-Smith et al. (2005), Singapore
+      offspring_source = offspring,
+      community_offspring_distribution =
+        offspring$probability_distribution$prob_distribution,
+      community_r0 =
+        offspring$probability_distribution$parameters$mean,
+      community_disp =
+        offspring$probability_distribution$parameters$dispersion,
+      isolated_offspring_distribution = "pois",
+      isolated_r0 = 0.05,
+      # asymptomatic offspring (defaults mirror community)
+      asymptomatic_offspring_distribution =
+        offspring$probability_distribution$prob_distribution,
+      asymptomatic_r0 =
+        offspring$probability_distribution$parameters$mean,
+      asymptomatic_disp =
+        offspring$probability_distribution$parameters$dispersion,
+      # incubation period
+      incubation_distribution = "lnorm",
+      incubation_meanlog = 1.39,
+      incubation_sdlog = 0.59,
+      # symptom event probs (%)
+      asymptomatic = 7.5,
+      presymptomatic_transmission = 5.5
+    )
+  }),
   mers = list(
     # offspring
     community_offspring_distribution = "nbinom",
@@ -213,25 +223,36 @@ PROPOSE_DEFAULTS <- list(
     asymptomatic = 0,
     presymptomatic_transmission = 0
   ),
-  ebola_sudan = list(
-    # offspring
-    community_offspring_distribution = "nbinom",
-    community_r0 = 2.5,
-    community_disp = 0.3,
-    isolated_offspring_distribution = "pois",
-    isolated_r0 = 0.1,
-    # asymptomatic offspring (defaults mirror community)
-    asymptomatic_offspring_distribution = "nbinom",
-    asymptomatic_r0 = 2.5,
-    asymptomatic_disp = 0.3,
-    # incubation period
-    incubation_distribution = "gamma",
-    incubation_shape = 3.0,
-    incubation_scale = 2.33,
-    # symptom event probs (%)
-    asymptomatic = 0,
-    presymptomatic_transmission = 0
-  ),
+  ebola_sudan = local({
+    # epiparameterDB v0.1.0 entry 41
+    offspring <- epiparameterDB::epiparameterDB[[41L]]
+    list(
+      # offspring: Lloyd-Smith et al. (2005), Uganda, Sudan virus
+      offspring_source = offspring,
+      community_offspring_distribution =
+        offspring$probability_distribution$prob_distribution,
+      community_r0 =
+        offspring$probability_distribution$parameters$mean,
+      community_disp =
+        offspring$probability_distribution$parameters$dispersion,
+      isolated_offspring_distribution = "pois",
+      isolated_r0 = 0.1,
+      # asymptomatic offspring (defaults mirror community)
+      asymptomatic_offspring_distribution =
+        offspring$probability_distribution$prob_distribution,
+      asymptomatic_r0 =
+        offspring$probability_distribution$parameters$mean,
+      asymptomatic_disp =
+        offspring$probability_distribution$parameters$dispersion,
+      # incubation period
+      incubation_distribution = "gamma",
+      incubation_shape = 3.0,
+      incubation_scale = 2.33,
+      # symptom event probs (%)
+      asymptomatic = 0,
+      presymptomatic_transmission = 0
+    )
+  }),
   marburg = list(
     # offspring
     community_offspring_distribution = "nbinom",
@@ -335,25 +356,36 @@ PROPOSE_DEFAULTS <- list(
     asymptomatic = 98, # carriage-model interpretation
     presymptomatic_transmission = 0
   ),
-  andes_hantavirus = list(
-    # offspring
-    community_offspring_distribution = "nbinom",
-    community_r0 = 2.12,
-    community_disp = 0.15,
-    isolated_offspring_distribution = "pois",
-    isolated_r0 = 0.2,
-    # asymptomatic offspring (defaults mirror community)
-    asymptomatic_offspring_distribution = "nbinom",
-    asymptomatic_r0 = 2.12,
-    asymptomatic_disp = 0.15,
-    # incubation period
-    incubation_distribution = "lnorm",
-    incubation_meanlog = 3.13,
-    incubation_sdlog = 0.38,
-    # symptom event probs (%)
-    asymptomatic = 0,
-    presymptomatic_transmission = 0.05
-  ),
+  andes_hantavirus = local({
+    # epiparameterDB v0.1.0 entry 40
+    offspring <- epiparameterDB::epiparameterDB[[40L]]
+    list(
+      # offspring: Lloyd-Smith et al. (2005), Argentina
+      offspring_source = offspring,
+      community_offspring_distribution =
+        offspring$probability_distribution$prob_distribution,
+      community_r0 =
+        offspring$probability_distribution$parameters$mean,
+      community_disp =
+        offspring$probability_distribution$parameters$dispersion,
+      isolated_offspring_distribution = "pois",
+      isolated_r0 = 0.2,
+      # asymptomatic offspring (defaults mirror community)
+      asymptomatic_offspring_distribution =
+        offspring$probability_distribution$prob_distribution,
+      asymptomatic_r0 =
+        offspring$probability_distribution$parameters$mean,
+      asymptomatic_disp =
+        offspring$probability_distribution$parameters$dispersion,
+      # incubation period
+      incubation_distribution = "lnorm",
+      incubation_meanlog = 3.13,
+      incubation_sdlog = 0.38,
+      # symptom event probs (%)
+      asymptomatic = 0,
+      presymptomatic_transmission = 0.05
+    )
+  }),
   # intervention parameters
   # delays
   onset_to_isolation_distribution = "lnorm",

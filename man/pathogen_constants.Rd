@@ -21,15 +21,14 @@ pathogen. The non-list values in \code{PROPOSE_DEFAULTS} are the non-pathogen
 parameters for the outbreak simulation. \code{replicates} is itself a list, with
 one entry per page keyed by the page name \code{\link[=replicates_input]{replicates_input()}} is called with.
 
-A pathogen parameters that are taken from a database are built in a
-\code{\link[=local]{local()}} block that reads its entry from \code{epiparameterDB::epiparameterDB}
-by index. The \pkg{epiparameterDB} version is pinned in so updating the
-version requires updating indexes. The whole entry is kept as
-\code{incubation_source} (for its citation), and \code{incubation_distribution} and
-its parameters are read from it, so the rest of the app reads every
-pathogen's incubation period the same way. The other pathogens' incubation
-periods are placeholders rather than literature estimates, and have no
-\code{incubation_source}.
+Pathogen parameters that are taken from a database are built in a
+\code{\link[=local]{local()}} block that reads their entry from \code{epiparameterDB::epiparameterDB}
+by index. The \pkg{epiparameterDB} version is pinned in the \code{DESCRIPTION},
+so updating the version requires updating the indexes. The whole entry is
+kept, for its citation, and the parameters are read from it, so the rest of
+the app reads every pathogen's parameters the same way. A pathogen without
+a source for a parameter has a placeholder value rather than a literature
+estimate.
 
 \strong{\code{PATHOGEN_LABELS}} maps each key of the pathogen sublists in
 \code{PROPOSE_DEFAULTS} to the name shown to users. It is the single source of
