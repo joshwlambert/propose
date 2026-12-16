@@ -139,18 +139,15 @@ reset_pathogen_params <- function(session, defaults) {
   incubation_mean <- round(
     switch(
       defaults$incubation_distribution,
-      lnorm = epiparameter::convert_params_to_summary_stats(
-        "lnorm",
+      lnorm = convert_params_lnorm(
         meanlog = defaults$incubation_meanlog,
         sdlog = defaults$incubation_sdlog
       )$mean,
-      gamma = epiparameter::convert_params_to_summary_stats(
-        "gamma",
+      gamma = convert_params_gamma(
         shape = defaults$incubation_shape,
         scale = defaults$incubation_scale
       )$mean,
-      weibull = epiparameter::convert_params_to_summary_stats(
-        "weibull",
+      weibull = convert_params_weibull(
         shape = defaults$incubation_shape,
         scale = defaults$incubation_scale
       )$mean
@@ -233,8 +230,7 @@ reset_intervention_params <- function(session) {
     session,
     "basic_onset_to_isolation_mean",
     value = round(
-      epiparameter::convert_params_to_summary_stats(
-        "lnorm",
+      convert_params_lnorm(
         meanlog = PROPOSE_DEFAULTS$onset_to_isolation_meanlog,
         sdlog = PROPOSE_DEFAULTS$onset_to_isolation_sdlog
       )$mean,
