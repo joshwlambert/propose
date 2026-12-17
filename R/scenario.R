@@ -331,14 +331,15 @@ lookup <- function(table, name) {
 #' `distribution`/`par1`/`par2` fields the Advanced mode fills directly, so a
 #' delay entered in either mode compares equal.
 #'
-#' The incubation period's Basic mode also offers a `"default"` variability,
-#' which uses the selected pathogen's incubation period distribution from
-#' [PROPOSE_DEFAULTS] (`vals$pathogen_defaults`), so a pathogen's published
-#' estimate can be used in the Basic mode. If the Basic average has been changed
-#' from that distribution's mean (rounded to 1 decimal place, as the Basic
-#' input shows it), the distribution is rescaled to the new mean, keeping its
-#' family and spread: `meanlog` changes for a Lognormal, `scale` for a Gamma or
-#' Weibull.
+#' The Basic mode also offers a `"default"` variability, which uses the
+#' delay's default distribution from [PROPOSE_DEFAULTS] (see
+#' [preset_delay_fields()]): for the incubation period, the selected
+#' pathogen's (`vals$pathogen_defaults`), so a pathogen's published estimate can
+#' be used in the Basic mode; for the onset-to-isolation delay, the app's
+#' default. If the Basic average has been changed from that distribution's mean
+#' (rounded to 1 decimal place, as the Basic input shows it), the distribution
+#' is rescaled to the new mean, keeping its family and spread: `meanlog` changes
+#' for a Lognormal, `scale` for a Gamma or Weibull.
 #'
 #' @param vals A named `list` of raw input values.
 #' @param delay_type A `character` string, either `"incubation"` or
@@ -355,7 +356,7 @@ delay_fields <- function(vals, delay_type) {
     variability <- vals[[paste0("basic_", delay_type, "_variability")]]
     mean <- as_num_scalar(vals[[paste0("basic_", delay_type, "_mean")]])
     if (identical(variability, "default")) {
-      return(preset_delay_fields(vals$pathogen_defaults, mean))
+      return(preset_delay_fields(vals$pathogen_defaults, mean, delay_type))
     }
     shape <- lookup(BASIC_DELAY_SHAPE, variability)
     return(list(distribution = "gamma", par1 = shape, par2 = mean / shape))
@@ -377,32 +378,41 @@ delay_fields <- function(vals, delay_type) {
   }
 }
 
-#' A pathogen's incubation period distribution, with a given mean
+#' A delay's default distribution, with a given mean
 #'
 #' @description
-#' The incubation period the Basic mode's `"default"` variability uses (see
-#' [delay_fields()]): the distribution of `pathogen` in [PROPOSE_DEFAULTS],
-#' unchanged if `mean` is its mean (rounded to 1 decimal place, as the Basic
-#' input shows it), or otherwise rescaled to `mean`, keeping its family and
-#' spread.
+#' The delay distribution the Basic mode's `"default"` variability uses (see
+#' [delay_fields()]): for the incubation period, the distribution of
+#' `pathogen` in [PROPOSE_DEFAULTS]; for the onset-to-isolation delay, which is
+#' an intervention setting rather than a property of the pathogen, the app's
+#' default in [PROPOSE_DEFAULTS]. It is unchanged if `mean` is its mean
+#' (rounded to 1 decimal place, as the Basic input shows it), or otherwise
+#' rescaled to `mean`, keeping its family and spread.
 #'
 #' @param pathogen A `character` string naming a pathogen preset, such as
-#' `"covid_19_wt"`.
-#' @param mean A `numeric` scalar: the Basic average incubation period.
+#' `"covid_19_wt"`. Not used for the onset-to-isolation delay.
+#' @param mean A `numeric` scalar: the Basic average delay.
+#' @param delay_type A `character` string, either `"incubation"` (the default)
+#' or `"onset_to_isolation"`.
 #'
 #' @return A `list` with elements `distribution`, `par1` and `par2`, as
-#' [delay_fields()] returns. `par1` and `par2` are `NA` if `pathogen` is not a
-#' preset or `mean` is missing.
+#' [delay_fields()] returns. `par1` and `par2` are `NA` if the incubation
+#' period's `pathogen` is not a preset or `mean` is missing.
 #' @keywords internal
-preset_delay_fields <- function(pathogen, mean) {
-  pathogen <- as_chr_scalar(pathogen)
-  defaults <- if (pathogen %in% names(PATHOGEN_LABELS)) PROPOSE_DEFAULTS[[pathogen]]
-  distribution <- as_chr_scalar(defaults$incubation_distribution)
+preset_delay_fields <- function(pathogen, mean, delay_type = "incubation") {
+  defaults <- if (identical(delay_type, "incubation")) {
+    pathogen <- as_chr_scalar(pathogen)
+    if (pathogen %in% names(PATHOGEN_LABELS)) PROPOSE_DEFAULTS[[pathogen]]
+  } else {
+    PROPOSE_DEFAULTS
+  }
+  field <- function(suffix) defaults[[paste0(delay_type, suffix)]]
+  distribution <- as_chr_scalar(field("_distribution"))
   if (is.na(distribution) || is.na(mean)) {
     return(list(distribution = distribution, par1 = NA_real_, par2 = NA_real_))
   }
-  par1 <- if (distribution == "lnorm") defaults$incubation_meanlog else defaults$incubation_shape
-  par2 <- if (distribution == "lnorm") defaults$incubation_sdlog else defaults$incubation_scale
+  par1 <- if (distribution == "lnorm") field("_meanlog") else field("_shape")
+  par2 <- if (distribution == "lnorm") field("_sdlog") else field("_scale")
   if (isTRUE(all.equal(mean, delay_summary(distribution, par1, par2)$mean))) {
     return(list(distribution = distribution, par1 = par1, par2 = par2))
   }
@@ -416,51 +426,71 @@ preset_delay_fields <- function(pathogen, mean) {
   )
 }
 
-#' Collect the incubation period inputs of the calling module
+#' Collect the inputs of one delay distribution of the calling module
 #'
 #' @description
-#' The inputs [delay_fields()] reads for the incubation period (including the
-#' selected pathogen, for the Basic mode's `"default"` variability), gathered into a
+#' The inputs [delay_fields()] reads for one delay (and the selected pathogen,
+#' for the incubation period's Basic `"default"` variability), gathered into a
 #' plain `list` so that a reactive using them depends on these inputs only.
+#' The input IDs are read with `id_prefix` and returned without it, as
+#' [delay_fields()] expects.
 #'
-#' @param input The Shiny `input` reactive of the calling module.
+#' @param input The Shiny `input` reactive of the calling module, or a named
+#' `list` of the same input values.
+#' @param delay_type A `character` string, either `"incubation"` or
+#' `"onset_to_isolation"`.
+#' @param id_prefix A `character` string prepended to the delay's input IDs,
+#' as passed to [delays_input()] (e.g. `"dct_"` on the ***Tracing
+#' Strategies*** page). Defaults to `""` (no prefix).
 #'
 #' @return A named `list` of raw input values.
 #' @keywords internal
-incubation_inputs <- function(input) {
-  list(
-    pathogen_defaults = input$pathogen_defaults,
-    incubation_ui = input$incubation_ui,
-    basic_incubation_mean = input$basic_incubation_mean,
-    basic_incubation_variability = input$basic_incubation_variability,
-    incubation_distribution = input$incubation_distribution,
-    incubation_meanlog = input$incubation_meanlog,
-    incubation_sdlog = input$incubation_sdlog,
-    incubation_shape = input$incubation_shape,
-    incubation_scale = input$incubation_scale
+delay_inputs <- function(input, delay_type, id_prefix = "") {
+  ids <- c(
+    paste0(delay_type, c("_ui", "_distribution", "_meanlog", "_sdlog", "_shape", "_scale")),
+    paste0("basic_", delay_type, c("_mean", "_variability"))
+  )
+  vals <- lapply(ids, function(id) input[[paste0(id_prefix, id)]])
+  names(vals) <- ids
+  c(list(pathogen_defaults = input$pathogen_defaults), vals)
+}
+
+#' Whether a resolved delay distribution can be simulated
+#'
+#' @description
+#' A known distribution with two finite parameters, the second (`sdlog` or
+#' `scale`) positive, and the first positive too unless it is a Lognormal's
+#' `meanlog`, which can be any number.
+#'
+#' @param delay A `list` with elements `distribution`, `par1` and `par2`, as
+#' [delay_fields()] returns.
+#'
+#' @return A `logical` scalar.
+#' @keywords internal
+valid_delay <- function(delay) {
+  isTRUE(
+    delay$distribution %in% c("lnorm", "gamma", "weibull") &&
+      is.finite(delay$par1) && is.finite(delay$par2) &&
+      delay$par2 > 0 &&
+      (delay$distribution == "lnorm" || delay$par1 > 0)
   )
 }
 
-#' Build the incubation period sampler from the calling module's inputs
+#' Build a delay distribution sampler from the calling module's inputs
 #'
 #' @description
-#' Resolves the incubation period inputs with [delay_fields()], in either mode,
-#' and returns a sampler for [ringbp::delay_opts()]. Uses [shiny::req()] to
-#' stop silently while inputs are missing (e.g. at startup) or invalid.
+#' Resolves one delay's inputs with [delay_fields()], in either mode, and
+#' returns a sampler for [ringbp::delay_opts()]. Uses [shiny::req()] to stop
+#' silently while inputs are missing (e.g. at startup) or invalid.
 #'
-#' @inheritParams incubation_inputs
+#' @inheritParams delay_inputs
 #'
 #' @return A `function` of a single argument `n`. See [delay_sampler()].
 #' @keywords internal
-incubation_sampler <- function(input) {
-  incubation <- delay_fields(incubation_inputs(input), "incubation")
-  req(
-    incubation$distribution %in% c("lnorm", "gamma", "weibull"),
-    is.finite(incubation$par1), is.finite(incubation$par2),
-    incubation$par2 > 0,
-    incubation$distribution == "lnorm" || incubation$par1 > 0
-  )
-  delay_sampler(incubation$distribution, incubation$par1, incubation$par2)
+delay_input_sampler <- function(input, delay_type, id_prefix = "") {
+  delay <- delay_fields(delay_inputs(input, delay_type, id_prefix), delay_type)
+  req(valid_delay(delay))
+  delay_sampler(delay$distribution, delay$par1, delay$par2)
 }
 
 #' Whether the incubation period in use is the selected pathogen preset's
@@ -472,14 +502,14 @@ incubation_sampler <- function(input) {
 #' (or say it is a placeholder); once the user changes it, the page says it is
 #' user-defined.
 #'
-#' @inheritParams incubation_inputs
+#' @inheritParams delay_inputs
 #' @param pathogen A `character` string naming a pathogen preset, such as
 #' `"covid_19_wt"`.
 #'
 #' @return A `logical` scalar.
 #' @keywords internal
 incubation_matches_preset <- function(input, pathogen) {
-  current <- delay_fields(incubation_inputs(input), "incubation")
+  current <- delay_fields(delay_inputs(input, "incubation"), "incubation")
   defaults <- PROPOSE_DEFAULTS[[pathogen]]
   preset <- if (identical(defaults$incubation_distribution, "lnorm")) {
     c(defaults$incubation_meanlog, defaults$incubation_sdlog)
@@ -1014,10 +1044,11 @@ delay_summary <- function(distribution, par1, par2) {
 #' preset combined with the top-level intervention defaults in
 #' [PROPOSE_DEFAULTS].
 #'
-#' The Basic rendering uses the `"default"` transmission and incubation period
-#' variability that selecting a pathogen sets, so it carries the pathogen's own
-#' offspring and incubation period distributions (see [offspring_settings()]
-#' and [delay_fields()]).
+#' The Basic rendering uses the `"default"` transmission, incubation period and
+#' onset-to-isolation variability the app starts on, so it carries the
+#' pathogen's own offspring and incubation period distributions and the app's
+#' default onset-to-isolation delay (see [offspring_settings()] and
+#' [delay_fields()]).
 #'
 #' A scenario is described by how it departs from this, which is why a
 #' just-selected pathogen is named by its pathogen alone. A scenario that
@@ -1065,7 +1096,7 @@ preset_params <- function(pathogen) {
     isolation_on = PROPOSE_DEFAULTS$isolation_on,
     onset_to_isolation_ui = "basic",
     basic_onset_to_isolation_mean = onset_to_isolation$mean,
-    basic_onset_to_isolation_variability = "moderate",
+    basic_onset_to_isolation_variability = "default",
     asymptomatic = defaults$asymptomatic,
     presymptomatic_transmission = defaults$presymptomatic_transmission,
     symptomatic_traced = PROPOSE_DEFAULTS$symptomatic_traced,

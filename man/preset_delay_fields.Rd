@@ -2,26 +2,31 @@
 % Please edit documentation in R/scenario.R
 \name{preset_delay_fields}
 \alias{preset_delay_fields}
-\title{A pathogen's incubation period distribution, with a given mean}
+\title{A delay's default distribution, with a given mean}
 \usage{
-preset_delay_fields(pathogen, mean)
+preset_delay_fields(pathogen, mean, delay_type = "incubation")
 }
 \arguments{
 \item{pathogen}{A \code{character} string naming a pathogen preset, such as
-\code{"covid_19_wt"}.}
+\code{"covid_19_wt"}. Not used for the onset-to-isolation delay.}
 
-\item{mean}{A \code{numeric} scalar: the Basic average incubation period.}
+\item{mean}{A \code{numeric} scalar: the Basic average delay.}
+
+\item{delay_type}{A \code{character} string, either \code{"incubation"} (the default)
+or \code{"onset_to_isolation"}.}
 }
 \value{
 A \code{list} with elements \code{distribution}, \code{par1} and \code{par2}, as
-\code{\link[=delay_fields]{delay_fields()}} returns. \code{par1} and \code{par2} are \code{NA} if \code{pathogen} is not a
-preset or \code{mean} is missing.
+\code{\link[=delay_fields]{delay_fields()}} returns. \code{par1} and \code{par2} are \code{NA} if the incubation
+period's \code{pathogen} is not a preset or \code{mean} is missing.
 }
 \description{
-The incubation period the Basic mode's \code{"default"} variability uses (see
-\code{\link[=delay_fields]{delay_fields()}}): the distribution of \code{pathogen} in \link{PROPOSE_DEFAULTS},
-unchanged if \code{mean} is its mean (rounded to 1 decimal place, as the Basic
-input shows it), or otherwise rescaled to \code{mean}, keeping its family and
-spread.
+The delay distribution the Basic mode's \code{"default"} variability uses (see
+\code{\link[=delay_fields]{delay_fields()}}): for the incubation period, the distribution of
+\code{pathogen} in \link{PROPOSE_DEFAULTS}; for the onset-to-isolation delay, which is
+an intervention setting rather than a property of the pathogen, the app's
+default in \link{PROPOSE_DEFAULTS}. It is unchanged if \code{mean} is its mean
+(rounded to 1 decimal place, as the Basic input shows it), or otherwise
+rescaled to \code{mean}, keeping its family and spread.
 }
 \keyword{internal}

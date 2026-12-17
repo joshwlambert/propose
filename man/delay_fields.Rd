@@ -24,13 +24,14 @@ parameterise a Gamma distribution with shape from \link{BASIC_DELAY_SHAPE} and
 \code{distribution}/\code{par1}/\code{par2} fields the Advanced mode fills directly, so a
 delay entered in either mode compares equal.
 
-The incubation period's Basic mode also offers a \code{"default"} variability,
-which uses the selected pathogen's incubation period distribution from
-\link{PROPOSE_DEFAULTS} (\code{vals$pathogen_defaults}), so a pathogen's published
-estimate can be used in the Basic mode. If the Basic average has been changed
-from that distribution's mean (rounded to 1 decimal place, as the Basic
-input shows it), the distribution is rescaled to the new mean, keeping its
-family and spread: \code{meanlog} changes for a Lognormal, \code{scale} for a Gamma or
-Weibull.
+The Basic mode also offers a \code{"default"} variability, which uses the
+delay's default distribution from \link{PROPOSE_DEFAULTS} (see
+\code{\link[=preset_delay_fields]{preset_delay_fields()}}): for the incubation period, the selected
+pathogen's (\code{vals$pathogen_defaults}), so a pathogen's published estimate can
+be used in the Basic mode; for the onset-to-isolation delay, the app's
+default. If the Basic average has been changed from that distribution's mean
+(rounded to 1 decimal place, as the Basic input shows it), the distribution
+is rescaled to the new mean, keeping its family and spread: \code{meanlog} changes
+for a Lognormal, \code{scale} for a Gamma or Weibull.
 }
 \keyword{internal}

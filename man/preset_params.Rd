@@ -22,10 +22,11 @@ Basic is what those toggles start on, so this is the Basic rendering of the
 preset combined with the top-level intervention defaults in
 \link{PROPOSE_DEFAULTS}.
 
-The Basic rendering uses the \code{"default"} transmission and incubation period
-variability that selecting a pathogen sets, so it carries the pathogen's own
-offspring and incubation period distributions (see \code{\link[=offspring_settings]{offspring_settings()}}
-and \code{\link[=delay_fields]{delay_fields()}}).
+The Basic rendering uses the \code{"default"} transmission, incubation period and
+onset-to-isolation variability the app starts on, so it carries the
+pathogen's own offspring and incubation period distributions and the app's
+default onset-to-isolation delay (see \code{\link[=offspring_settings]{offspring_settings()}} and
+\code{\link[=delay_fields]{delay_fields()}}).
 
 A scenario is described by how it departs from this, which is why a
 just-selected pathogen is named by its pathogen alone. A scenario that

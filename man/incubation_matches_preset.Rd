@@ -7,7 +7,8 @@
 incubation_matches_preset(input, pathogen)
 }
 \arguments{
-\item{input}{The Shiny \code{input} reactive of the calling module.}
+\item{input}{The Shiny \code{input} reactive of the calling module, or a named
+\code{list} of the same input values.}
 
 \item{pathogen}{A \code{character} string naming a pathogen preset, such as
 \code{"covid_19_wt"}.}
