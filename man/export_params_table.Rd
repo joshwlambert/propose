@@ -4,7 +4,7 @@
 \alias{export_params_table}
 \title{Table of the parameters a simulation ran with, for an exported report}
 \usage{
-export_params_table(params, pathogen, sweep = NULL)
+export_params_table(params, pathogen, sweep = NULL, citations = NULL)
 }
 \arguments{
 \item{params}{A canonical parameter list. See \link{canonical}.}
@@ -20,6 +20,11 @@ Supported: \code{symptomatic_traced}, the percentages of contacts traced
 (\emph{\strong{Tracing Effectiveness}} page), e.g.
 \code{list(symptomatic_traced = c(0, 20, 40, 60, 80, 100))}. The text then
 describes the sweep in place of the parameter's single value.}
+
+\item{citations}{A named \code{integer} vector: for each parameter whose value
+comes from a published source, named by its canonical parameter, the
+number of its reference, as returned by \code{\link[=export_references]{export_references()}}.
+Defaults to \code{NULL} (no citations).}
 }
 \value{
 A \code{data.frame} with \code{character} columns \code{Parameter} and \code{Value}, one
@@ -32,5 +37,9 @@ formatted values, using the same labels (\code{\link[=param_label]{param_label()
 (\code{\link[=format_param]{format_param()}}) as the \emph{\strong{Compare}} page's parameter table. Parameters
 that cannot affect the scenario (\code{NA}, see \link{canonical}) are reported as
 "Not applicable".
+
+A value taken from a published source (see \code{\link[=export_references]{export_references()}})
+is followed by its reference's number as a citation marker, e.g.
+\code{"1.63 [3]"}, which the report shows as a superscript.
 }
 \keyword{internal}
