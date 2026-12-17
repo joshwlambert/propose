@@ -319,9 +319,101 @@ propose_ui <- function(static_home = FALSE) {
       icon = bs_icon("envelope"),
       if (!static_home) contact_ui("contact")
     ),
-    footer = tags$div(
-      style = "padding: 20px; border-top: 1px solid #eee; margin-top: 50px;
-        text-align: center; color: #888;",
+    footer = app_footer()
+  )
+}
+
+#' Page footer for the app and the static Home page
+#'
+#' @description
+#' The ***propose*** logo and links to every page, grouped under the same
+#' headings as the navbar, above the copyright line and a link to the source
+#' code. Each link holds the name of the page it opens (its `value` in the
+#' navbar) in its `data-value`. In the app a click sends that name to the
+#' server as `input$requested_tab` (see [app_header()]); on the static Home page
+#' `www/home.js` opens the app on that page.
+#'
+#' @return A `<footer>` [htmltools::tag].
+#' @keywords internal
+#' @importFrom shiny img tagList tags
+#' @importFrom bsicons bs_icon
+app_footer <- function() {
+  # one element per column: its headings, each with its links, as the page's
+  # name in the navbar = the text shown
+  columns <- list(
+    list(
+      Explore = list(Explore = "Explore"),
+      Compare = list(Compare = "Compare")
+    ),
+    list(
+      Analyses = list(
+        "Tracing Effectiveness" = "Tracing Effectiveness",
+        "Tracing Strategies" = "Tracing Strategies",
+        "Outbreak Size & Length" = "Outbreak Size & Length"
+      )
+    ),
+    list(
+      Docs = list(
+        manual = tagList(propose_name(), " manual"),
+        "COVID-19 Singapore" = "COVID-19 Singapore",
+        "COVID-19 England" = "COVID-19 England",
+        "ringbp vignettes" = tagList(ringbp_name(), " vignettes")
+      )
+    ),
+    list(
+      About = list(
+        About = "About",
+        FAQs = "FAQs",
+        Citation = "Citation",
+        Funding = "Funding",
+        "Contact Us" = "Contact Us"
+      )
+    )
+  )
+
+  # a heading with its list of links
+  link_group <- function(heading, links) {
+    tags$div(
+      tags$h2(
+        class = "h6 fw-bold mb-2",
+        style = "font-variant: small-caps; font-size: 1.15rem;",
+        heading
+      ),
+      tags$ul(
+        class = "list-unstyled mb-0",
+        lapply(names(links), function(page) {
+          tags$li(
+            class = "mb-1",
+            tags$a(
+              href = page_address(page),
+              class = "open-page link-secondary text-decoration-none",
+              `data-value` = page,
+              links[[page]]
+            )
+          )
+        })
+      )
+    )
+  }
+
+  tags$footer(
+    class = "border-top mt-5 px-3 pt-4 pb-3",
+    tags$div(
+      class = "row gy-3",
+      tags$div(
+        class = "col-12 col-lg-3 align-self-center",
+        img(src = "name_logo.png", height = "80px", alt = "Propose logo")
+      ),
+      lapply(columns, function(column) {
+        tags$div(
+          class = "col-6 col-md-3 col-lg d-flex flex-column gap-3",
+          Map(link_group, names(column), column, USE.NAMES = FALSE)
+        )
+      })
+    ),
+    tags$div(
+      class = "border-top mt-4 pt-3 text-center",
+      style = "color: #888;",
       tags$p("\u00A9 2026 ", propose_name(), " project."),
       tags$p("Powered by ", ringbp_name()),
       tags$a(
