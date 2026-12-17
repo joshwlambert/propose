@@ -72,7 +72,7 @@ PROPOSE_DEFAULTS <- list(
     presymptomatic_transmission = 10
   ),
   covid_19_wt = local({
-    # epiparameterDB v0.1.0 entry 98
+    # {epiparameterDB} v0.1.0 entry 98
     incubation <- epiparameterDB::epiparameterDB[[98L]]
     list(
       # offspring
@@ -156,7 +156,7 @@ PROPOSE_DEFAULTS <- list(
     presymptomatic_transmission = 40
   ),
   sars = local({
-    # epiparameterDB v0.1.0 entry 32
+    # {epiparameterDB} v0.1.0 entry 32
     offspring <- epiparameterDB::epiparameterDB[[32L]]
     list(
       # offspring: Lloyd-Smith et al. (2005), Singapore
@@ -224,7 +224,7 @@ PROPOSE_DEFAULTS <- list(
     presymptomatic_transmission = 0
   ),
   ebola_sudan = local({
-    # epiparameterDB v0.1.0 entry 41
+    # {epiparameterDB} v0.1.0 entry 41
     offspring <- epiparameterDB::epiparameterDB[[41L]]
     list(
       # offspring: Lloyd-Smith et al. (2005), Uganda, Sudan virus
@@ -292,7 +292,7 @@ PROPOSE_DEFAULTS <- list(
     presymptomatic_transmission = 5
   ),
   influenza_h1n1pdm = local({
-    # epiparameterDB v0.1.0 entry 15
+    # {epiparameterDB} v0.1.0 entry 15
     incubation <- epiparameterDB::epiparameterDB[[15L]]
     list(
       # offspring
@@ -357,7 +357,7 @@ PROPOSE_DEFAULTS <- list(
     presymptomatic_transmission = 0
   ),
   andes_hantavirus = local({
-    # epiparameterDB v0.1.0 entry 40
+    # {epiparameterDB} v0.1.0 entry 40
     offspring <- epiparameterDB::epiparameterDB[[40L]]
     list(
       # offspring: Lloyd-Smith et al. (2005), Argentina

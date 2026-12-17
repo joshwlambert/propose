@@ -556,8 +556,8 @@ collect_params <- function(input) {
 #' Check a canonical parameter list for values the simulation cannot accept
 #'
 #' @description
-#' A last line of defence behind the `shinyFeedback` validators registered by
-#' the `*_feedback_server()` functions. Those give live feedback next to the
+#' A last line of defence behind the \pkg{shinyFeedback} validators registered
+#' by the `*_feedback_server()` functions. Those give live feedback next to the
 #' offending input; this reports the same problems as text, so a scenario with
 #' an invalid parameter can be refused outright rather than added and then
 #' failing at simulation time.
@@ -589,7 +589,7 @@ validate_params <- function(params) {
   # distributions have no dispersion) and for "the user left the box blank", and
   # only the first of those should be skipped. Skipping both let a blank
   # dispersion reach rnbinom(size = NA), which returns NaN and fails inside
-  # ringbp with an opaque message about `community`.
+  # {ringbp} with an opaque message about `community`.
   check_dispersion <- function(distribution, value, setting) {
     if (!identical(distribution, "nbinom")) {
       return(invisible(NULL))

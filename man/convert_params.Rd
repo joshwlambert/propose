@@ -28,7 +28,8 @@ Weibull distribution.}
 }
 \value{
 A named \code{list} with elements \code{mean} and \code{sd}, the mean and standard
-deviation of the distribution (the only summary statistics propose uses).
+deviation of the distribution (the only summary statistics \emph{\strong{propose}}
+uses).
 }
 \description{
 Calculate the summary statistics of a Lognormal (\code{convert_params_lnorm()}),
@@ -36,6 +37,6 @@ Gamma (\code{convert_params_gamma()}) or Weibull (\code{convert_params_weibull()
 distribution from its parameters.
 }
 \details{
-Code adapted from the {epiparameter} R package (MIT licenced).
+Code adapted from the \pkg{epiparameter} R package (MIT licenced).
 }
 \keyword{internal}

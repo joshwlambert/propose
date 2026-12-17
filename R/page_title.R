@@ -1,4 +1,4 @@
-#' Create title for \pkg{propose} page (i.e. [bslib::nav_panel()])
+#' Create title for ***propose*** page (i.e. [bslib::nav_panel()])
 #'
 #' @param title A `character` string of length 1.
 #' @param ... Extra arguments, not currently used (will warn if used).

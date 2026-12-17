@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{propose_description}
 \alias{propose_description}
-\title{The running propose app's DESCRIPTION fields}
+\title{The running \emph{\strong{propose}} app's DESCRIPTION fields}
 \usage{
 propose_description()
 }
@@ -14,11 +14,11 @@ Reads the \code{DESCRIPTION} file in the working directory, which is the app's
 folder whenever the app runs: \code{\link[shiny:runApp]{shiny::runApp()}} switches to it, and both
 deployments ship \code{DESCRIPTION} with the app (shinyapps.io uploads the app
 folder; the browser version's build, \code{deploy/build-site.sh}, copies it in).
-propose is never installed as a package alongside the app, so this is the
-only source of its details.
+\emph{\strong{propose}} is never installed as a package alongside the app, so this is
+the only source of its details.
 
-Stops with an error if there is no propose \code{DESCRIPTION} in the working
-directory, e.g. when propose's functions are called from a console or test
-run from another folder.
+Stops with an error if there is no \emph{\strong{propose}} \code{DESCRIPTION} in the
+working directory, e.g. when \emph{\strong{propose}}'s functions are called from a
+console or test run from another folder.
 }
 \keyword{internal}

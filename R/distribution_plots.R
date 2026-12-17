@@ -447,7 +447,7 @@ presymptomatic_dist_data <- function(input) {
     input$presymptomatic_transmission >= 0,
     input$presymptomatic_transmission <= 100
   )
-  # Match ringbp's parameterisation: xi = 0, omega = 2, alpha derived from
+  # Match {ringbp}'s parameterisation: xi = 0, omega = 2, alpha derived from
   # the proportion of transmission that occurs before symptom onset.
   # UI collects percentages; the model expects proportions (0-1).
   opts <- ringbp::event_prob_opts(

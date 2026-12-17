@@ -578,7 +578,7 @@ tracing_effectiveness_server <- function(id) {
       params <- canonical_params(run$inputs)
       distributions <- export_distribution_charts(run$inputs, params)
       pathogen <- export_pathogen(run$inputs$pathogen_defaults)
-      # the references: propose [1], ringbp [2], Hellewell et al. [3], then
+      # the references: propose [1], {ringbp} [2], Hellewell et al. [3], then
       # the published sources of the parameters the simulation took from the
       # preset, cited in the parameters table
       bib <- bibtex::read.bib(file.path("www", "references.bib"))

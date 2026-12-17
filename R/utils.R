@@ -8,13 +8,13 @@
 #' argument in [ringbp::event_prob_opts()] and the `test_sensitivity` argument
 #' in [ringbp::intervention_opts()] accept a function of time `t`.
 #'
-#' [ringbp] coerces scalar intervention values to constant functions of `t`
+#' \pkg{ringbp} coerces scalar intervention values to constant functions of `t`
 #' internally, and only ever evaluates them at the (continuous, strictly
 #' positive) `onset` / `exposure` times of cases, so `activation_day = 0`
 #' reproduces the original scalar behaviour exactly. The strict `t >`
-#' comparison follows the same convention as upstream ringbp usage; it would
-#' only differ from the scalar if the function were ever evaluated at a
-#' discrete `t = 0`, which ringbp does not do.
+#' comparison follows the same convention as upstream \pkg{ringbp} usage; it
+#' would only differ from the scalar if the function were ever evaluated at a
+#' discrete `t = 0`, which \pkg{ringbp} does not do.
 #'
 #' @param value A `numeric` scalar in `[0, 1]`: the intervention value applied
 #' once NPIs are active.
@@ -412,7 +412,7 @@ cap_scenario <- function(scenario, cap_cases) {
   dt[]
 }
 
-#' The styled app name, *propose*, for use in UI text
+#' The styled app name, ***propose***, for use in UI text
 #'
 #' @description
 #' Returns the app name "propose" styled in bold italic, for use inline in UI
@@ -449,19 +449,19 @@ ringbp_name <- function(suffix = "") {
   HTML(paste0("<code>{ringbp}</code>", suffix))
 }
 
-#' The running propose app's DESCRIPTION fields
+#' The running ***propose*** app's DESCRIPTION fields
 #'
 #' @description
 #' Reads the `DESCRIPTION` file in the working directory, which is the app's
 #' folder whenever the app runs: [shiny::runApp()] switches to it, and both
 #' deployments ship `DESCRIPTION` with the app (shinyapps.io uploads the app
 #' folder; the browser version's build, `deploy/build-site.sh`, copies it in).
-#' propose is never installed as a package alongside the app, so this is the
-#' only source of its details.
+#' ***propose*** is never installed as a package alongside the app, so this is
+#' the only source of its details.
 #'
-#' Stops with an error if there is no propose `DESCRIPTION` in the working
-#' directory, e.g. when propose's functions are called from a console or test
-#' run from another folder.
+#' Stops with an error if there is no ***propose*** `DESCRIPTION` in the
+#' working directory, e.g. when ***propose***'s functions are called from a
+#' console or test run from another folder.
 #'
 #' @return A named `list` of the DESCRIPTION's fields.
 #' @keywords internal
@@ -512,13 +512,14 @@ set_sim_seed <- function(seed) {
 #' @description
 #' ***propose*** is never installed as a package alongside the app, so
 #' `citation(package = "propose")` has nothing to find. Passing the app's own
-#' `DESCRIPTION` (from [propose_description()], which checks it's propose's)
-#' to [utils::citation()] through `auto` produces exactly the auto-generated
-#' citation R would build for an installed package -- without needing one, and
-#' without a second copy of the title, authors or URL to drift out of step.
+#' `DESCRIPTION` (from [propose_description()], which checks it's
+#' ***propose***'s) to [utils::citation()] through `auto` produces exactly the
+#' auto-generated citation R would build for an installed package -- without
+#' needing one, and without a second copy of the title, authors or URL to drift
+#' out of step.
 #'
 #' `citation(package = "ringbp")` in [citation_server()] is left as it is:
-#' `{ringbp}` *is* an installed package in every deployment.
+#' \pkg{ringbp} *is* an installed package in every deployment.
 #'
 #' @return A [utils::bibentry()] object.
 #' @keywords internal

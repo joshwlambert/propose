@@ -448,7 +448,7 @@ explore_server <- function(id) {
       req(run)
       ctrl <- control()
       pathogen <- export_pathogen(run$inputs$pathogen_defaults)
-      # the references: propose [1] and ringbp [2], then the published
+      # the references: propose [1] and {ringbp} [2], then the published
       # sources of the parameters the simulation took from the preset, cited
       # in the parameters table
       references <- export_references(run$inputs)

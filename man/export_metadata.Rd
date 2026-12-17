@@ -13,9 +13,9 @@ see \code{\link[=package_source]{package_source()}}).
 }
 \description{
 The details in a report's Metadata section, from the \emph{\strong{Export results}}
-button: the R version, random number generator and versions of propose and
-ringbp it was produced with. The seed is reported with the simulation
-settings (see \code{\link[=export_settings_table]{export_settings_table()}}), and the R packages in their own
-table (see \code{\link[=export_packages_table]{export_packages_table()}}).
+button: the R version, random number generator and versions of
+\emph{\strong{propose}} and \pkg{ringbp} it was produced with. The seed is reported
+with the simulation settings (see \code{\link[=export_settings_table]{export_settings_table()}}), and the R
+packages in their own table (see \code{\link[=export_packages_table]{export_packages_table()}}).
 }
 \keyword{internal}

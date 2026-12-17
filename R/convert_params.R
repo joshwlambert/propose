@@ -6,7 +6,7 @@
 #' distribution from its parameters.
 #'
 #' @details
-#' Code adapted from the {epiparameter} R package (MIT licenced).
+#' Code adapted from the \pkg{epiparameter} R package (MIT licenced).
 #'
 #' @param meanlog A `numeric` scalar: the mean of the Lognormal distribution
 #'   on the log scale.
@@ -18,7 +18,8 @@
 #'   Weibull distribution.
 #'
 #' @return A named `list` with elements `mean` and `sd`, the mean and standard
-#'   deviation of the distribution (the only summary statistics propose uses).
+#'   deviation of the distribution (the only summary statistics ***propose***
+#'   uses).
 #' @name convert_params
 #' @keywords internal
 NULL

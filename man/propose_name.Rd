@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{propose_name}
 \alias{propose_name}
-\title{The styled app name, \emph{propose}, for use in UI text}
+\title{The styled app name, \emph{\strong{propose}}, for use in UI text}
 \usage{
 propose_name(suffix = "")
 }

@@ -2,10 +2,10 @@
 #'
 #' @description
 #' The details in a report's Metadata section, from the ***Export results***
-#' button: the R version, random number generator and versions of propose and
-#' ringbp it was produced with. The seed is reported with the simulation
-#' settings (see [export_settings_table()]), and the R packages in their own
-#' table (see [export_packages_table()]).
+#' button: the R version, random number generator and versions of
+#' ***propose*** and \pkg{ringbp} it was produced with. The seed is reported
+#' with the simulation settings (see [export_settings_table()]), and the R
+#' packages in their own table (see [export_packages_table()]).
 #'
 #' @return A named `list` of `character` strings: `r_version`, `rng`,
 #' `propose_version` and `ringbp_version` (with where it was installed from,
@@ -28,7 +28,7 @@ export_metadata <- function() {
 #' Where an installed R package was installed from
 #'
 #' @description
-#' Reads the same information renv records in a lockfile: the repository a
+#' Reads the same information \pkg{renv} records in a lockfile: the repository a
 #' package was installed from (e.g. `"CRAN"`), or, for a package installed from
 #' GitHub, its repository and the commit it was installed at, since a
 #' development version's number alone doesn't identify its code.
@@ -56,9 +56,9 @@ package_source <- function(package) {
 #'
 #' @description
 #' The packages, the packages they depend on, the packages those depend on,
-#' and so on, as renv would record them in a lockfile. R's base packages (such
-#' as `stats`) are left out, as they come with R and are covered by the R
-#' version.
+#' and so on, as \pkg{renv} would record them in a lockfile. R's base
+#' packages (such as \pkg{stats}) are left out, as they come with R and are
+#' covered by the R version.
 #'
 #' @param packages A `character` vector of package names.
 #' @param include A `logical`: whether to include `packages` themselves, as
@@ -145,12 +145,12 @@ package_citation <- function(package) {
 #' Table of the R packages behind a report, for an exported report
 #'
 #' @description
-#' Every R package needed to produce the report's results, as renv would
+#' Every R package needed to produce the report's results, as \pkg{renv} would
 #' record them in a lockfile, with each one's version, where it was installed
-#' from, and a short citation: the packages ringbp (the outbreak model)
-#' depends on, and the packages the propose app depends on (its
+#' from, and a short citation: the packages \pkg{ringbp} (the outbreak model)
+#' depends on, and the packages the ***propose*** app depends on (its
 #' `DESCRIPTION` Imports, from [propose_description()]), each including the
-#' dependencies of their dependencies. ringbp itself is reported with the
+#' dependencies of their dependencies. \pkg{ringbp} itself is reported with the
 #' other versions in [export_metadata()], and cited in [export_references()].
 #'
 #' R's base packages are left out, as they come with R and are covered by the
@@ -164,7 +164,7 @@ package_citation <- function(package) {
 #' @keywords internal
 export_packages_table <- function() {
   # which packages: propose's Imports, without version requirements
-  # ("ringbp (>= 1.0.0)" becomes "ringbp"), and their and ringbp's
+  # ("ringbp (>= 1.0.0)" becomes "ringbp"), and their and {ringbp}'s
   # dependencies
   imports <- propose_description()$Imports
   imports <- if (is.null(imports)) {
@@ -183,7 +183,7 @@ export_packages_table <- function() {
   data.frame(
     Package = packages,
     # the version as written in the package's DESCRIPTION (e.g. "7.3-65"),
-    # as renv records it; packageVersion() would give "7.3.65"
+    # as {renv} records it; packageVersion() would give "7.3.65"
     Version = vapply(
       packages, function(p) utils::packageDescription(p)$Version, character(1)
     ),
@@ -267,7 +267,7 @@ sweep_levels <- function(x, suffix = "%") {
 #' Description of the simulation method, for an exported report
 #'
 #' @description
-#' The paragraphs at the start of a report's Methods section: how ringbp
+#' The paragraphs at the start of a report's Methods section: how \pkg{ringbp}
 #' simulates outbreaks, written for the scenario that was run, with its
 #' values (the initial cases, offspring distribution, delays, interventions
 #' and caps) in the text. The full set of parameters is also in the report's
@@ -425,8 +425,8 @@ export_methods <- function(params, shared, pathogen, sweep = NULL) {
 #' Every numbered reference listed at the end of a report, and the numbers
 #' that cite the parameters taken from published sources:
 #'
-#' * 1, the propose app ([propose_citation()]), and 2, the ringbp R package
-#'   ([utils::citation()]), as cited on the ***Citation*** page;
+#' * 1, the ***propose*** app ([propose_citation()]), and 2, the \pkg{ringbp}
+#'   R package ([utils::citation()]), as cited on the ***Citation*** page;
 #' * then any references the page adds (`page`), e.g. the analysis the page
 #'   reproduces;
 #' * then the published sources of the parameters the simulation ran with.
@@ -451,7 +451,7 @@ export_methods <- function(params, shared, pathogen, sweep = NULL) {
 #' with, as recorded by [shiny::reactiveValuesToList()] (`run$inputs`),
 #' including the selected pathogen preset (`pathogen_defaults`).
 #' @param page A `character` vector of HTML: the page's own references, which
-#' follow propose and ringbp. Defaults to none.
+#' follow ***propose*** and \pkg{ringbp}. Defaults to none.
 #'
 #' @return A `list` with elements `references`, a `character` vector of HTML,
 #' one element per reference, in numbered order (formatted with the title in

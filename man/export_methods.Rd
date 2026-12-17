@@ -28,7 +28,7 @@ describes the sweep in place of the parameter's single value.}
 A \code{character} vector, one element per paragraph.
 }
 \description{
-The paragraphs at the start of a report's Methods section: how ringbp
+The paragraphs at the start of a report's Methods section: how \pkg{ringbp}
 simulates outbreaks, written for the scenario that was run, with its
 values (the initial cases, offspring distribution, delays, interventions
 and caps) in the text. The full set of parameters is also in the report's

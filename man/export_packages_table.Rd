@@ -14,12 +14,12 @@ report shows as a link on \code{Citation} rather than as a column), one row per
 package, in alphabetical order.
 }
 \description{
-Every R package needed to produce the report's results, as renv would
+Every R package needed to produce the report's results, as \pkg{renv} would
 record them in a lockfile, with each one's version, where it was installed
-from, and a short citation: the packages ringbp (the outbreak model)
-depends on, and the packages the propose app depends on (its
+from, and a short citation: the packages \pkg{ringbp} (the outbreak model)
+depends on, and the packages the \emph{\strong{propose}} app depends on (its
 \code{DESCRIPTION} Imports, from \code{\link[=propose_description]{propose_description()}}), each including the
-dependencies of their dependencies. ringbp itself is reported with the
+dependencies of their dependencies. \pkg{ringbp} itself is reported with the
 other versions in \code{\link[=export_metadata]{export_metadata()}}, and cited in \code{\link[=export_references]{export_references()}}.
 
 R's base packages are left out, as they come with R and are covered by the

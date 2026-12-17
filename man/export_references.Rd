@@ -12,7 +12,7 @@ with, as recorded by \code{\link[shiny:reactiveValuesToList]{shiny::reactiveValu
 including the selected pathogen preset (\code{pathogen_defaults}).}
 
 \item{page}{A \code{character} vector of HTML: the page's own references, which
-follow propose and ringbp. Defaults to none.}
+follow \emph{\strong{propose}} and \pkg{ringbp}. Defaults to none.}
 }
 \value{
 A \code{list} with elements \code{references}, a \code{character} vector of HTML,
@@ -25,8 +25,8 @@ parameter (for \code{\link[=export_params_table]{export_params_table()}}).
 Every numbered reference listed at the end of a report, and the numbers
 that cite the parameters taken from published sources:
 \itemize{
-\item 1, the propose app (\code{\link[=propose_citation]{propose_citation()}}), and 2, the ringbp R package
-(\code{\link[utils:citation]{utils::citation()}}), as cited on the \emph{\strong{Citation}} page;
+\item 1, the \emph{\strong{propose}} app (\code{\link[=propose_citation]{propose_citation()}}), and 2, the \pkg{ringbp}
+R package (\code{\link[utils:citation]{utils::citation()}}), as cited on the \emph{\strong{Citation}} page;
 \item then any references the page adds (\code{page}), e.g. the analysis the page
 reproduces;
 \item then the published sources of the parameters the simulation ran with.

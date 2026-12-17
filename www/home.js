@@ -87,7 +87,7 @@
     document.querySelectorAll('[data-bs-toggle="dropdown"][aria-expanded="true"]').forEach(function (t) {
       t.setAttribute('aria-expanded', 'false');
     });
-    // the narrow-screen menu button (bslib renders it as .navbar-toggle)
+    // the narrow-screen menu button ({bslib} renders it as .navbar-toggle)
     document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function (t) {
       t.setAttribute('aria-expanded', 'false');
       t.classList.add('collapsed');

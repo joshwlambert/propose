@@ -12,12 +12,13 @@ A \code{\link[utils:bibentry]{utils::bibentry()}} object.
 \description{
 \emph{\strong{propose}} is never installed as a package alongside the app, so
 \code{citation(package = "propose")} has nothing to find. Passing the app's own
-\code{DESCRIPTION} (from \code{\link[=propose_description]{propose_description()}}, which checks it's propose's)
-to \code{\link[utils:citation]{utils::citation()}} through \code{auto} produces exactly the auto-generated
-citation R would build for an installed package -- without needing one, and
-without a second copy of the title, authors or URL to drift out of step.
+\code{DESCRIPTION} (from \code{\link[=propose_description]{propose_description()}}, which checks it's
+\emph{\strong{propose}}'s) to \code{\link[utils:citation]{utils::citation()}} through \code{auto} produces exactly the
+auto-generated citation R would build for an installed package -- without
+needing one, and without a second copy of the title, authors or URL to drift
+out of step.
 
 \code{citation(package = "ringbp")} in \code{\link[=citation_server]{citation_server()}} is left as it is:
-\code{{ringbp}} \emph{is} an installed package in every deployment.
+\pkg{ringbp} \emph{is} an installed package in every deployment.
 }
 \keyword{internal}

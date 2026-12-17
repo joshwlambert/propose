@@ -14,7 +14,7 @@ A \code{character} string, e.g. \code{"CRAN"} or
 \code{"GitHub (epiforecasts/ringbp@1a2b3c4)"}, or \code{"unknown"}.
 }
 \description{
-Reads the same information renv records in a lockfile: the repository a
+Reads the same information \pkg{renv} records in a lockfile: the repository a
 package was installed from (e.g. \code{"CRAN"}), or, for a package installed from
 GitHub, its repository and the commit it was installed at, since a
 development version's number alone doesn't identify its code.

@@ -17,8 +17,8 @@ A \code{character} vector of package names, in alphabetical order.
 }
 \description{
 The packages, the packages they depend on, the packages those depend on,
-and so on, as renv would record them in a lockfile. R's base packages (such
-as \code{stats}) are left out, as they come with R and are covered by the R
-version.
+and so on, as \pkg{renv} would record them in a lockfile. R's base
+packages (such as \pkg{stats}) are left out, as they come with R and are
+covered by the R version.
 }
 \keyword{internal}

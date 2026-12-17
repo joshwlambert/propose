@@ -24,12 +24,12 @@ user-specified value applies. This mirrors how the \code{symptomatic_traced}
 argument in \code{\link[ringbp:event_prob_opts]{ringbp::event_prob_opts()}} and the \code{test_sensitivity} argument
 in \code{\link[ringbp:intervention_opts]{ringbp::intervention_opts()}} accept a function of time \code{t}.
 
-\link[ringbp:ringbp]{ringbp} coerces scalar intervention values to constant functions of \code{t}
+\pkg{ringbp} coerces scalar intervention values to constant functions of \code{t}
 internally, and only ever evaluates them at the (continuous, strictly
 positive) \code{onset} / \code{exposure} times of cases, so \code{activation_day = 0}
 reproduces the original scalar behaviour exactly. The strict \verb{t >}
-comparison follows the same convention as upstream ringbp usage; it would
-only differ from the scalar if the function were ever evaluated at a
-discrete \code{t = 0}, which ringbp does not do.
+comparison follows the same convention as upstream \pkg{ringbp} usage; it
+would only differ from the scalar if the function were ever evaluated at a
+discrete \code{t = 0}, which \pkg{ringbp} does not do.
 }
 \keyword{internal}

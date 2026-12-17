@@ -4,8 +4,9 @@
 #                     the app in the background (www/home.js)
 #   _site/app/        the full propose app, exported with Shinylive
 #
-# Run from the repository root. Needs shinylive, and ringbp installed from the
-# epiforecasts r-universe so that shinylive bundles its WebAssembly binary.
+# Run from the repository root. Needs {shinylive}, and {ringbp} installed from
+# the epiforecasts r-universe so that {shinylive} bundles its WebAssembly
+# binary.
 set -eu
 
 # Preflight: the two set-ups that otherwise give a silently broken app
@@ -25,7 +26,7 @@ cp -R R www _stage/
 # the app
 Rscript -e 'shinylive::export("_stage", "_site", subdir = "app")'
 
-# shinylive only warns when a package has no WebAssembly binary, and the app
+# {shinylive} only warns when a package has no WebAssembly binary, and the app
 # then fails in the browser, so stop here instead
 Rscript -e '
   m <- readRDS("_site/shinylive/webr/packages/metadata.rds")

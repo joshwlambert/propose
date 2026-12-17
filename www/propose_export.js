@@ -131,7 +131,7 @@ function jsLibrariesTable() {
 
 /**
  * The links for more information that end a report's Methods Summary: on the
- * outbreak model (ringbp's website) and on the propose app (its online Manual
+ * outbreak model ({ringbp}'s website) and on the propose app (its online Manual
  * page, and its GitHub repository for the source code, version history and
  * issues).
  *
@@ -273,7 +273,7 @@ function figuresHtml(charts, heading) {
  * methods summary (a description of the model, the parameter distribution
  * charts, the parameters, the simulation settings and links for more
  * information, {@link INFO_LINKS}), the metadata (the R version, random
- * number generator, and versions of propose and ringbp, with the R packages
+ * number generator, and versions of propose and {ringbp}, with the R packages
  * and JavaScript libraries they depend on, each with a short citation), and
  * the references. Its styles are included in the file, and print rules keep
  * each figure and table on one page when printed to PDF.
@@ -443,7 +443,7 @@ function downloadFile(filename, text, type) {
  *   title, e.g. `'Exploratory analysis'` gives "Early Outbreak Control
  *   Report: Exploratory analysis".
  * @param {Object<string, string>} x.metadata - The R version and random
- *   number generator, and the versions of propose and ringbp (see
+ *   number generator, and the versions of propose and {ringbp} (see
  *   `export_metadata()` in `R/export.R`).
  * @param {Object<string, Array>} [x.results] - The results table, as
  *   columns: a page's value box, e.g. Explore's probability of outbreak
@@ -466,7 +466,7 @@ function downloadFile(filename, text, type) {
  * @param {Object<string, Array>} x.settings - The simulation settings table,
  *   as columns.
  * @param {Object<string, Array>} x.packages - The R packages propose and
- *   ringbp depend on, as columns, with a citation for each (see
+ *   {ringbp} depend on, as columns, with a citation for each (see
  *   `export_packages_table()` in `R/export.R`). Shown, with the JavaScript
  *   libraries ({@link JS_LIBRARIES}), in a collapsible section, closed by
  *   default.

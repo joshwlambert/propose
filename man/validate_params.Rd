@@ -14,8 +14,8 @@ A \code{character} vector of human-readable problems, empty when the
 parameters are valid.
 }
 \description{
-A last line of defence behind the \code{shinyFeedback} validators registered by
-the \verb{*_feedback_server()} functions. Those give live feedback next to the
+A last line of defence behind the \pkg{shinyFeedback} validators registered
+by the \verb{*_feedback_server()} functions. Those give live feedback next to the
 offending input; this reports the same problems as text, so a scenario with
 an invalid parameter can be refused outright rather than added and then
 failing at simulation time.
