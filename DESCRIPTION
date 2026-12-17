@@ -34,6 +34,7 @@ Imports:
     data.table,
     epiparameterDB (== 0.1.0),
     grDevices,
+    pkgload,
     shiny,
     shinyFeedback,
     ringbp (>= 1.0.0),
