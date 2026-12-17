@@ -422,20 +422,114 @@ export_methods <- function(params, shared, pathogen, sweep = NULL) {
 #' References for an exported report
 #'
 #' @description
-#' The numbered references listed at the end of a report: 1, the propose app
-#' ([propose_citation()]), and 2, the ringbp R package
-#' ([utils::citation()]), as cited on the ***Citation*** page. Each is
-#' formatted as HTML (with the title in italics and the URL as a link). The
-#' report's citation markers (e.g. `"[2]"`, see [export_methods()]) refer to
-#' these numbers.
+#' Every numbered reference listed at the end of a report, and the numbers
+#' that cite the parameters taken from published sources:
 #'
-#' @return A `character` vector of HTML, one element per reference, in
-#' numbered order.
+#' * 1, the propose app ([propose_citation()]), and 2, the ringbp R package
+#'   ([utils::citation()]), as cited on the ***Citation*** page;
+#' * then any references the page adds (`page`), e.g. the analysis the page
+#'   reproduces;
+#' * then the published sources of the parameters the simulation ran with.
+#'
+#' The report's citation markers (e.g. `"[2]"`, see [export_methods()]) refer
+#' to these numbers.
+#'
+#' @details
+#' A parameter is cited if its value comes from a published source: the
+#' pathogen preset in [PROPOSE_DEFAULTS] has an \pkg{epiparameterDB} entry for
+#' it (`offspring_source`, `incubation_source`) and the user left it
+#' unchanged, decided by the same functions the modelling pages use to cite a
+#' source in the sidebar ([offspring_matches_preset()],
+#' [incubation_matches_preset()]). The cited
+#' parameters are the numeric ones: the community R0 and dispersion, and the
+#' incubation period's parameters. Each source is numbered once, in the order
+#' its parameters appear in the report's parameters table
+#' ([export_params_table()]); a source giving several parameters, or the same
+#' study giving two of them, shares one number.
+#'
+#' @param inputs A named `list` of the raw input values the simulation ran
+#' with, as recorded by [shiny::reactiveValuesToList()] (`run$inputs`),
+#' including the selected pathogen preset (`pathogen_defaults`).
+#' @param page A `character` vector of HTML: the page's own references, which
+#' follow propose and ringbp. Defaults to none.
+#'
+#' @return A `list` with elements `references`, a `character` vector of HTML,
+#' one element per reference, in numbered order (formatted with the title in
+#' italics and the URL or DOI as a link), and `citations`, a named `integer`
+#' vector of each cited parameter's reference number, named by its canonical
+#' parameter (for [export_params_table()]).
 #' @keywords internal
-export_references <- function() {
-  c(
+export_references <- function(inputs, page = character()) {
+  references <- c(
     format(propose_citation(), style = "html"),
-    format(utils::citation("ringbp"), style = "html")
+    format(utils::citation("ringbp"), style = "html"),
+    page
+  )
+
+  # the parameters each published source gives, in the order of the
+  # parameters table
+  pathogen <- inputs$pathogen_defaults
+  defaults <- PROPOSE_DEFAULTS[[pathogen]]
+  sources <- list()
+  if (!is.null(defaults$offspring_source) &&
+      offspring_matches_preset(inputs, pathogen)) {
+    sources <- c(sources, list(list(
+      params = c("community_r0", "community_disp"),
+      citation = defaults$offspring_source$citation
+    )))
+  }
+  if (!is.null(defaults$incubation_source) &&
+      incubation_matches_preset(inputs, pathogen)) {
+    sources <- c(sources, list(list(
+      params = c("incubation_par1", "incubation_par2"),
+      citation = defaults$incubation_source$citation
+    )))
+  }
+
+  # one number per study, in order of first appearance, after the other
+  # references
+  dois <- vapply(sources, function(source) source$citation$doi, character(1))
+  studies <- unique(dois)
+  citations <- integer()
+  for (source in sources) {
+    citations[source$params] <- length(references) + match(source$citation$doi, studies)
+  }
+  sources_html <- vapply(studies, function(doi) {
+    format(as_bibentry(sources[[match(doi, dois)]]$citation), style = "html")
+  }, character(1))
+
+  list(references = c(references, unname(sources_html)), citations = citations)
+}
+
+#' An \pkg{epiparameterDB} citation as a bibliographic entry
+#'
+#' @description
+#' Converts the `citation` of an \pkg{epiparameterDB} entry into a
+#' [utils::bibentry()], so it is formatted in the same style as the report's
+#' other references. An organisation author (e.g. "WHO Ebola Response Team")
+#' has no family name in \pkg{epiparameterDB}, and is kept whole.
+#'
+#' @param citation The `citation` of an \pkg{epiparameterDB} entry: a `list`
+#' with `author` (a `list` of authors, each with `given` and `family`),
+#' `title`, `journal`, `year` and `doi`.
+#'
+#' @return A [utils::bibentry()] of type `"Article"`.
+#' @keywords internal
+as_bibentry <- function(citation) {
+  authors <- lapply(citation$author, function(a) {
+    if (is.null(a$family)) {
+      utils::person(a$given)
+    } else {
+      utils::person(given = a$given, family = a$family)
+    }
+  })
+  utils::bibentry(
+    bibtype = "Article",
+    author = do.call(base::c, authors),
+    title = citation$title,
+    journal = citation$journal,
+    year = citation$year,
+    doi = citation$doi
   )
 }
 
@@ -610,16 +704,24 @@ export_distribution_charts <- function(inputs, params) {
 #' that cannot affect the scenario (`NA`, see [canonical]) are reported as
 #' "Not applicable".
 #'
+#' A value taken from a published source (see [export_references()])
+#' is followed by its reference's number as a citation marker, e.g.
+#' `"1.63 [3]"`, which the report shows as a superscript.
+#'
 #' @param params A canonical parameter list. See [canonical].
 #' @param pathogen A `list` describing the pathogen preset the simulation
 #' started from, from [export_pathogen()], shown as the table's first row.
 #' @inheritParams export_methods
+#' @param citations A named `integer` vector: for each parameter whose value
+#' comes from a published source, named by its canonical parameter, the
+#' number of its reference, as returned by [export_references()].
+#' Defaults to `NULL` (no citations).
 #'
 #' @return A `data.frame` with `character` columns `Parameter` and `Value`, one
 #' row per parameter. A swept parameter's value describes its levels, e.g.
 #' "Varied from 0% to 100% in steps of 20%" (see [sweep_levels()]).
 #' @keywords internal
-export_params_table <- function(params, pathogen, sweep = NULL) {
+export_params_table <- function(params, pathogen, sweep = NULL, citations = NULL) {
   value <- vapply(names(params), function(nm) {
     x <- params[[nm]]
     if (!is.null(sweep[[nm]])) {
@@ -631,6 +733,9 @@ export_params_table <- function(params, pathogen, sweep = NULL) {
       }
     } else if (length(x) != 1L || is.na(x)) {
       "Not applicable"
+    } else if (nm %in% names(citations)) {
+      # a value from a published source, with its citation marker
+      sprintf("%s [%d]", format_param(nm, x), citations[[nm]])
     } else {
       format_param(nm, x)
     }

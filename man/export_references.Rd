@@ -4,18 +4,48 @@
 \alias{export_references}
 \title{References for an exported report}
 \usage{
-export_references()
+export_references(inputs, page = character())
+}
+\arguments{
+\item{inputs}{A named \code{list} of the raw input values the simulation ran
+with, as recorded by \code{\link[shiny:reactiveValuesToList]{shiny::reactiveValuesToList()}} (\code{run$inputs}),
+including the selected pathogen preset (\code{pathogen_defaults}).}
+
+\item{page}{A \code{character} vector of HTML: the page's own references, which
+follow propose and ringbp. Defaults to none.}
 }
 \value{
-A \code{character} vector of HTML, one element per reference, in
-numbered order.
+A \code{list} with elements \code{references}, a \code{character} vector of HTML,
+one element per reference, in numbered order (formatted with the title in
+italics and the URL or DOI as a link), and \code{citations}, a named \code{integer}
+vector of each cited parameter's reference number, named by its canonical
+parameter (for \code{\link[=export_params_table]{export_params_table()}}).
 }
 \description{
-The numbered references listed at the end of a report: 1, the propose app
-(\code{\link[=propose_citation]{propose_citation()}}), and 2, the ringbp R package
-(\code{\link[utils:citation]{utils::citation()}}), as cited on the \emph{\strong{Citation}} page. Each is
-formatted as HTML (with the title in italics and the URL as a link). The
-report's citation markers (e.g. \code{"[2]"}, see \code{\link[=export_methods]{export_methods()}}) refer to
-these numbers.
+Every numbered reference listed at the end of a report, and the numbers
+that cite the parameters taken from published sources:
+\itemize{
+\item 1, the propose app (\code{\link[=propose_citation]{propose_citation()}}), and 2, the ringbp R package
+(\code{\link[utils:citation]{utils::citation()}}), as cited on the \emph{\strong{Citation}} page;
+\item then any references the page adds (\code{page}), e.g. the analysis the page
+reproduces;
+\item then the published sources of the parameters the simulation ran with.
+}
+
+The report's citation markers (e.g. \code{"[2]"}, see \code{\link[=export_methods]{export_methods()}}) refer
+to these numbers.
+}
+\details{
+A parameter is cited if its value comes from a published source: the
+pathogen preset in \link{PROPOSE_DEFAULTS} has an \pkg{epiparameterDB} entry for
+it (\code{offspring_source}, \code{incubation_source}) and the user left it
+unchanged, decided by the same functions the modelling pages use to cite a
+source in the sidebar (\code{\link[=offspring_matches_preset]{offspring_matches_preset()}},
+\code{\link[=incubation_matches_preset]{incubation_matches_preset()}}). The cited
+parameters are the numeric ones: the community R0 and dispersion, and the
+incubation period's parameters. Each source is numbered once, in the order
+its parameters appear in the report's parameters table
+(\code{\link[=export_params_table]{export_params_table()}}); a source giving several parameters, or the same
+study giving two of them, shares one number.
 }
 \keyword{internal}
