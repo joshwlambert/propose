@@ -11,15 +11,12 @@ out <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(!is.na(out))
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 
-suppressPackageStartupMessages({
-  library(shiny)
-  library(bslib)
-  library(bsicons)
-})
-for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
+# load propose's code as a package, with its imports (NAMESPACE), as app.R
+# does; propose_ui() is internal, hence :::
+pkgload::load_all(".", export_all = FALSE, quiet = TRUE)
 
 htmltools::save_html(
-  propose_ui(static_home = TRUE),
+  propose:::propose_ui(static_home = TRUE),
   file = file.path(out, "index.html"),
   libdir = "lib"
 )
