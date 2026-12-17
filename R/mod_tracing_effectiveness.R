@@ -577,13 +577,23 @@ tracing_effectiveness_server <- function(id) {
       # current inputs)
       params <- canonical_params(run$inputs)
       distributions <- export_distribution_charts(run$inputs, params)
-      # the parameters table, with the contacts traced described by the
-      # levels the sweep ran (e.g. "Varied from 0% to 100% in steps of 20%"),
-      # and the simulation settings table, as on Explore
       pathogen <- export_pathogen(run$inputs$pathogen_defaults)
+      # the references: propose [1], ringbp [2], Hellewell et al. [3], then
+      # the published sources of the parameters the simulation took from the
+      # preset, cited in the parameters table
+      bib <- bibtex::read.bib(file.path("www", "references.bib"))
+      references <- export_references(
+        run$inputs,
+        page = format(bib["Hellewell2020"], style = "html")
+      )
+      # the parameters table, with the contacts traced described by the
+      # levels the sweep ran (e.g. "Varied from 0% to 100% in steps of 20%")
+      # and the cited parameters marked, and the simulation settings table,
+      # as on Explore
       params_table <- export_params_table(
         params, pathogen,
-        sweep = list(symptomatic_traced = run$tracing_pct)
+        sweep = list(symptomatic_traced = run$tracing_pct),
+        citations = references$citations
       )
       settings <- export_settings_table(run$shared, run$seed, run$seed_chosen)
       # the Methods text: first, the analysis this page reproduces (Hellewell
@@ -604,12 +614,6 @@ tracing_effectiveness_server <- function(id) {
           sweep = list(symptomatic_traced = run$tracing_pct)
         )
       )
-      # the references: propose [1], ringbp [2], Hellewell et al. [3]
-      bib <- bibtex::read.bib(file.path("www", "references.bib"))
-      references <- c(
-        export_references(),
-        format(bib["Hellewell2020"], style = "html")
-      )
 
       # the report's content, in the order it appears in the report; there is
       # no results table, as the page has no value box
@@ -629,7 +633,7 @@ tracing_effectiveness_server <- function(id) {
         settings = settings,
         metadata = export_metadata(),
         packages = export_packages_table(),
-        references = I(references)
+        references = I(references$references)
       ))
     })
 

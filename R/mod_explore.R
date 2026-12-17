@@ -448,6 +448,10 @@ explore_server <- function(id) {
       req(run)
       ctrl <- control()
       pathogen <- export_pathogen(run$inputs$pathogen_defaults)
+      # the references: propose [1] and ringbp [2], then the published
+      # sources of the parameters the simulation took from the preset, cited
+      # in the parameters table
+      references <- export_references(run$inputs)
       session$sendCustomMessage("exportReport", list(
         # the browser adds the local date, time and ".html" to the file name
         filename_prefix = "propose-explore",
@@ -491,11 +495,13 @@ explore_server <- function(id) {
         # the parameter distribution charts, drawn from the inputs the
         # simulation ran with (the page's charts follow the current inputs)
         distributions = export_distribution_charts(run$inputs, run$params),
-        params = export_params_table(run$params, pathogen),
+        params = export_params_table(
+          run$params, pathogen, citations = references$citations
+        ),
         settings = export_settings_table(run$shared, run$seed, run$seed_chosen),
         metadata = export_metadata(),
         packages = export_packages_table(),
-        references = I(export_references())
+        references = I(references$references)
       ))
     })
 
