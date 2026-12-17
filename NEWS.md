@@ -31,6 +31,21 @@
 * The Basic and Advanced modes of the incubation period, onset-to-isolation delay and offspring distribution are each resolved in one place, `delay_fields()` and new `offspring_settings()`, which the plots and the Tracing Effectiveness, Tracing Strategies and Outbreak Size & Length pages now use instead of their own copies. New helpers: `delay_inputs()`, `delay_input_sampler()`, `delay_density()`, `offspring_inputs()`, `offspring_setting_sampler()`, `incubation_matches_preset()`, `offspring_matches_preset()`, `format_citation()`, and `source_ui()` and `caption_source_ui()` (used by `incubation_source_ui()`, `offspring_source_ui()` and their caption versions). The Compare page restores a scenario that used a Basic **Default** variability in the Advanced mode (#39).
 * `{epiparameter}` is removed from `Imports`: its `convert_params_to_summary_stats()`, the only function propose used, is replaced by new `convert_params_lnorm()`, `convert_params_gamma()` and `convert_params_weibull()` (#39).
 * The app's UI is built by `propose_ui()` in `R/propose_ui.R`. The site is built by `deploy/build-site.sh`, which exports the app with Shinylive into `_site/app/` and renders the Home page into `_site/index.html`; the deploy workflow runs the same script.
+* ***propose*** is converted to an R package. This included:
+  - Changing the `DESCRIPTION` `Type` from `Shiny` to `Package`
+  - Removing `library()` calls from `app.R`
+  - Loading ***propose***'s code with `pkgload::load_all(export_all = FALSE)`, which applies the imports in `NAMESPACE`
+  - Adding `{pkgload}` to `Imports`
+  - Launching the app with the new exported `propose_app()`
+  - Moving the server function from `app.R` into the new `propose_server()`
+  - Adding `R/_disable_autoload.R`, which stops Shiny from also sourcing the files in `R/` itself
+  - Copying `NAMESPACE` into the browser version in `deploy/build-site.sh`
+  - Loading ***propose*** in `deploy/render-home.R` the same way as in `app.R`
+  - Passing `R CMD check`
+* Functions from dependencies are imported with `@importFrom` in the roxygen block of each function that uses them (instead of namespacing with `pkg::`). `{tools}` is added to `Imports`.
+* [`{roxyglobals}`](https://github.com/anthonynorth/roxyglobals) is added to `Suggests`, and generates `R/globals.R` from `@autoglobal` tags.
+* The code is formatted to remove all `{lintr}` warnings (`lintr::lint_package()`). A `.lintr` config file is added.
+* Non-ASCII characters in the app's text are replaced with ASCII.
 * D3 (v7.9.2) and Observable Plot (v0.6.19) are bundled with ***propose*** in `www/lib/`, with their ISC licences. Their copyright holders are added to `Authors@R` in the `DESCRIPTION` (role `cph`), and the README has a new **Third-party code** section (#73).
 * `{tinyplot}` is removed from `Imports`, which also removes it from the browser version's download.
 * The parameter distribution plot functions are each split into a function that calculates the plot's data (`offspring_dist_data()`, `incubation_dist_data()`, `presymptomatic_dist_data()`, and the existing `onset_to_isolation_density()`) and one that sends it to the browser (`offspring_dist_plot()`, `incubation_dist_plot()`, `onset_to_isolation_dist_plot()`, `onset_to_isolation_dist_plot_combined()` and `presymptomatic_dist_plot()`). The latter now take the module's `session` and the id of the chart's `div`, and return an observer rather than a `renderPlot()`.
