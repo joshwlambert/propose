@@ -464,6 +464,22 @@ propose_name <- function(suffix = "") {
   HTML(paste0("<strong><em>propose</em></strong>", suffix))
 }
 
+#' The address of a page of the app
+#'
+#' @description
+#' The `#` part of the address the browser version gives each page, e.g.
+#' `#outbreak-size-length`. It must give the same result as `slug()` in
+#' `www/home.js`, which opens the app on the page an address names.
+#'
+#' @param page A `character` string with the page's name (its `value` in the
+#' navbar).
+#'
+#' @return A `character` string.
+#' @keywords internal
+page_address <- function(page) {
+  paste0("#", gsub("^-|-$", "", gsub("[^a-z0-9]+", "-", tolower(page))))
+}
+
 #' The styled dependency name, `{ringbp}`, for use in UI text
 #'
 #' @description
