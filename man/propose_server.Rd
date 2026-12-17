@@ -19,7 +19,7 @@ modules' servers.
 \description{
 The app's server function, the counterpart of \code{\link[=propose_ui]{propose_ui()}}. It moves
 between the navbar's pages when a link or button asks for one (the static
-Home page, the navbar logo, and the Home page's buttons and banners), and
-starts the server of each page's module.
+Home page, the navbar logo, the footer, and the Home page's buttons and
+banners), and starts the server of each page's module.
 }
 \keyword{internal}
