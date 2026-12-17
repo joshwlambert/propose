@@ -1,0 +1,6 @@
+linters: linters_with_defaults()
+exclusions: list(
+    # the app's constants, named in SNAKE_CASE, all live in this file; everywhere
+    # else object names are checked against the default snake_case style
+    "R/constants.R" = list(object_name_linter = Inf)
+  )

@@ -3,3 +3,4 @@
 ^_stage$
 ^_site$
 ^deploy$
+^\.lintr$
