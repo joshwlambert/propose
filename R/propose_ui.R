@@ -430,7 +430,7 @@ app_footer <- function() {
 #' @description
 #' The app's own scripts: scrolling to the top on page changes, colouring a
 #' value box from the server (the ***Explore*** page's probability of
-#' control value box), and
+#' control value box), opening the page a footer link asks for, and
 #' `www/embed.js`, which lets the app run inside the static Home page (it
 #' reports when the app is ready, opens the page the static Home page asks
 #' for, and returns to the static Home page from the app's Home link).
@@ -453,6 +453,21 @@ app_header <- function() {
          el.classList.remove('default');
          el.style.backgroundColor = x.colour;
          el.style.color = '#fff';
+       });
+       // footer links: ask the server to open the page
+       document.addEventListener('click', function(e) {
+         var link = e.target.closest('.open-page');
+         if (!link) return;
+         e.preventDefault();
+         Shiny.setInputValue('requested_tab', link.getAttribute('data-value'),
+           { priority: 'event' });
+       });
+       // Bootstrap opens a navbar menu when a page in it is opened by a link
+       // elsewhere, leaving the menu over the page, so close it
+       $(document).on('shown.bs.tab', function() {
+         $('#navbarid .dropdown-menu, #navbarid .dropdown-toggle')
+           .removeClass('show');
+         $('#navbarid [aria-expanded]').attr('aria-expanded', 'false');
        });"
     )),
     tags$script(src = "embed.js"),
