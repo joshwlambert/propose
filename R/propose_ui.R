@@ -15,8 +15,8 @@
 #' @keywords internal
 #' @importFrom shiny actionButton actionLink br div h1 hr HTML img p tagList
 #' @importFrom shiny tags
-#' @importFrom bslib bs_theme card card_header layout_column_wrap nav_item
-#' @importFrom bslib nav_menu nav_panel page_navbar
+#' @importFrom bslib bs_theme card card_header layout_column_wrap nav_menu
+#' @importFrom bslib nav_panel page_navbar
 #' @importFrom bsicons bs_icon
 #' @importFrom brand.yml read_brand_yml
 propose_ui <- function(static_home = FALSE) {
@@ -254,21 +254,15 @@ propose_ui <- function(static_home = FALSE) {
     nav_menu(
       title = "Docs",
       icon = bs_icon("book"),
-      nav_item(
-        tags$h6(
-          tags$b(tags$em("propose"), " documentation"),
-          class = "dropdown-header"
-        )
-      ),
-      nav_item(tags$hr(class = "dropdown-divider")),
       nav_panel(
         title = tagList(propose_name(), " manual"),
         value = "manual",
         if (!static_home) manual_ui("manual")
       ),
-      nav_item(tags$hr(class = "dropdown-divider")),
-      nav_item(tags$h6(tags$b("Case studies"), class = "dropdown-header")),
-      nav_item(tags$hr(class = "dropdown-divider")),
+      nav_panel(
+        title = "FAQs",
+        if (!static_home) faq_ui("faq")
+      ),
       nav_panel(
         title = "COVID-19 Singapore",
         if (!static_home) case_study_ui(
@@ -280,44 +274,34 @@ propose_ui <- function(static_home = FALSE) {
         title = "COVID-19 England",
         if (!static_home) case_study_ui("case_england", "covid_england.html")
       ),
-      nav_item(tags$hr(class = "dropdown-divider")),
-      nav_item(
-        tags$h6(
-          tags$b(ringbp_name(), " documentation"),
-          class = "dropdown-header"
-        )
-      ),
-      nav_item(tags$hr(class = "dropdown-divider")),
       nav_panel(
         title = tagList(ringbp_name(), " vignettes"),
         value = "ringbp vignettes",
         if (!static_home) docs_ui("docs")
       )
     ),
-    nav_panel(
+    nav_menu(
       title = "About",
+      # differs from the value of the About page below, which links open by name
+      value = "about_menu",
       icon = bs_icon("info-square"),
-      if (!static_home) about_ui("about")
-    ),
-    nav_panel(
-      title = "FAQs",
-      icon = bs_icon("question-square"),
-      if (!static_home) faq_ui("faq")
-    ),
-    nav_panel(
-      title = "Citation",
-      icon = bs_icon("feather"),
-      if (!static_home) citation_ui("citation")
-    ),
-    nav_panel(
-      title = "Funding",
-      icon = bs_icon("globe2"),
-      if (!static_home) funding_ui("funding")
-    ),
-    nav_panel(
-      title = "Contact Us",
-      icon = bs_icon("envelope"),
-      if (!static_home) contact_ui("contact")
+      nav_panel(
+        title = tagList("About ", propose_name()),
+        value = "About",
+        if (!static_home) about_ui("about")
+      ),
+      nav_panel(
+        title = "Citation",
+        if (!static_home) citation_ui("citation")
+      ),
+      nav_panel(
+        title = "Funding",
+        if (!static_home) funding_ui("funding")
+      ),
+      nav_panel(
+        title = "Contact Us",
+        if (!static_home) contact_ui("contact")
+      )
     ),
     footer = app_footer()
   )
@@ -355,6 +339,7 @@ app_footer <- function() {
     list(
       Docs = list(
         manual = tagList(propose_name(), " manual"),
+        FAQs = "FAQs",
         "COVID-19 Singapore" = "COVID-19 Singapore",
         "COVID-19 England" = "COVID-19 England",
         "ringbp vignettes" = tagList(ringbp_name(), " vignettes")
@@ -362,8 +347,7 @@ app_footer <- function() {
     ),
     list(
       About = list(
-        About = "About",
-        FAQs = "FAQs",
+        About = tagList("About ", propose_name()),
         Citation = "Citation",
         Funding = "Funding",
         "Contact Us" = "Contact Us"
