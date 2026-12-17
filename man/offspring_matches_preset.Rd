@@ -27,6 +27,8 @@ simulate, in either mode (see \code{\link[=offspring_settings]{offspring_setting
 Negative Binomial, its dispersion. Only while they are equal does the page
 cite the preset's source (or say it is a placeholder); once the user changes
 them, the page says they are user-defined. The isolated offspring
-distribution is not compared: it is always a placeholder.
+distribution is not compared: it is always a placeholder. The exported
+report makes the same comparison on the inputs a simulation ran with, to
+cite the source (see \code{\link[=export_references]{export_references()}}).
 }
 \keyword{internal}

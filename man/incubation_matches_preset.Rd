@@ -21,6 +21,7 @@ Compares the incubation period the calling module would simulate, in either
 mode (see \code{\link[=delay_fields]{delay_fields()}}), with the one in \link{PROPOSE_DEFAULTS} for
 \code{pathogen}. Only while they are equal does the page cite the preset's source
 (or say it is a placeholder); once the user changes it, the page says it is
-user-defined.
+user-defined. The exported report makes the same comparison on the inputs a
+simulation ran with, to cite the source (see \code{\link[=export_references]{export_references()}}).
 }
 \keyword{internal}

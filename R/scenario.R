@@ -239,7 +239,9 @@ offspring_setting_sampler <- function(input, setting) {
 #' Negative Binomial, its dispersion. Only while they are equal does the page
 #' cite the preset's source (or say it is a placeholder); once the user changes
 #' them, the page says they are user-defined. The isolated offspring
-#' distribution is not compared: it is always a placeholder.
+#' distribution is not compared: it is always a placeholder. The exported
+#' report makes the same comparison on the inputs a simulation ran with, to
+#' cite the source (see [export_references()]).
 #'
 #' @inheritParams offspring_inputs
 #' @param pathogen A `character` string naming a pathogen preset, such as
@@ -500,7 +502,8 @@ delay_input_sampler <- function(input, delay_type, id_prefix = "") {
 #' mode (see [delay_fields()]), with the one in [PROPOSE_DEFAULTS] for
 #' `pathogen`. Only while they are equal does the page cite the preset's source
 #' (or say it is a placeholder); once the user changes it, the page says it is
-#' user-defined.
+#' user-defined. The exported report makes the same comparison on the inputs a
+#' simulation ran with, to cite the source (see [export_references()]).
 #'
 #' @inheritParams delay_inputs
 #' @param pathogen A `character` string naming a pathogen preset, such as
