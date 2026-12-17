@@ -180,6 +180,8 @@ outbreak_size_ui <- function(id) {
 #' @importFrom ringbp delay_opts event_prob_opts intervention_opts
 #' @importFrom ringbp offspring_opts scenario_sim sim_opts
 #' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
+#' @importFrom grDevices colorRampPalette
+#' @importFrom stats rgeom rnbinom rpois runif
 outbreak_size_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 
@@ -426,7 +428,7 @@ outbreak_size_server <- function(id) {
           # the categories, bottom to top, and their colours (hex codes), from
           # light (smallest) to dark (largest)
           categories = I(chart$labels),
-          colours = I(grDevices::colorRampPalette(chart$palette)(length(chart$labels))),
+          colours = I(colorRampPalette(chart$palette)(length(chart$labels))),
           legendTitle = chart$legend_title
         )
         if (simulate() == 0) {

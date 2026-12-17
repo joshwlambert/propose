@@ -278,13 +278,14 @@ reset_intervention_params <- function(session) {
 #' `scenario` is `NULL`.
 #' @keywords internal
 #' @importFrom ringbp detect_extinct
+#' @importFrom stats binom.test
 control_stats <- function(scenario) {
   if (is.null(scenario)) {
     return(NULL)
   }
   n <- max(scenario$sim)
   k <- sum(detect_extinct(scenario)$extinct)
-  ci <- stats::binom.test(k, n)$conf.int
+  ci <- binom.test(k, n)$conf.int
   list(p = k / n, lower = ci[1], upper = ci[2])
 }
 
@@ -308,8 +309,9 @@ control_stats <- function(scenario) {
 #' @return A `character` vector of hex colour codes (`"#RRGGBB"`), one per
 #' element of `p`, as returned by [grDevices::hcl()].
 #' @keywords internal
+#' @importFrom grDevices hcl
 control_prob_to_hex <- function(p) {
-  grDevices::hcl(
+  hcl(
     # red (12) to green (130)
     h = 12 + p * (130 - 12),
     # vivid at both ends; fixup trims what sRGB can't show
@@ -370,15 +372,16 @@ control_ci_caption <- function(stats, class = "text-white-50") {
 #' `NULL` if `scenario` is `NULL`.
 #' @autoglobal
 #' @keywords internal
+#' @importFrom stats median quantile
 outbreak_size_stats <- function(scenario, cap_cases) {
   if (is.null(scenario)) {
     return(NULL)
   }
   sizes <- scenario[, max(cumulative), by = sim]$V1
   list(
-    median = stats::median(sizes),
-    lower = stats::quantile(sizes, 0.025, names = FALSE),
-    upper = stats::quantile(sizes, 0.975, names = FALSE),
+    median = median(sizes),
+    lower = quantile(sizes, 0.025, names = FALSE),
+    upper = quantile(sizes, 0.975, names = FALSE),
     capped = mean(sizes >= cap_cases)
   )
 }
@@ -507,6 +510,7 @@ propose_description <- function() {
 #' @return Invisibly, a named `list`: `seed`, the `integer` seed set, and
 #' `chosen`, `TRUE` if the user entered it, `FALSE` if it was chosen at random.
 #' @keywords internal
+#' @importFrom stats runif
 set_sim_seed <- function(seed) {
   # a blank box is NA; NULL (no value at all) is treated the same
   chosen <- length(seed) == 1L && !is.na(seed)
@@ -535,13 +539,14 @@ set_sim_seed <- function(seed) {
 #'
 #' @return A [utils::bibentry()] object.
 #' @keywords internal
+#' @importFrom utils citation
 propose_citation <- function() {
   meta <- propose_description()
   # A source DESCRIPTION has none of the fields utils::citation() reads a year
   # from: `Date/Publication`, `Date` and `Packaged` are all added when a package
   # is built or published. Without one the citation year renders as "(????)".
   meta$Date <- format(Sys.Date())
-  utils::citation(auto = meta)
+  citation(auto = meta)
 }
 
 #' Generate [bslib::tooltip()] message for delay distribution parameters

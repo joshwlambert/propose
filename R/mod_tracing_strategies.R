@@ -61,7 +61,7 @@ tracing_strategies_ui <- function(id) {
           label = tagList(
             "Number of initial cases",
             tooltip(
-              bsicons::bs_icon("info-circle"),
+              bs_icon("info-circle"),
               "Number of initially infectious individuals at the start of each
               simulated outbreak. They all seed independent transmission chains
               within the same simulation run."
@@ -487,6 +487,7 @@ tracing_strategies_ui <- function(id) {
 #' @importFrom ringbp delay_opts detect_extinct event_prob_opts
 #' @importFrom ringbp intervention_opts offspring_opts scenario_sim sim_opts
 #' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
+#' @importFrom stats binom.test median quantile rgeom rnbinom rpois runif
 tracing_strategies_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 
@@ -783,7 +784,7 @@ tracing_strategies_server <- function(id) {
       }
       n <- max(scen$sim)
       k <- sum(detect_extinct(scen)$extinct)
-      ci <- stats::binom.test(k, n)$conf.int
+      ci <- binom.test(k, n)$conf.int
       list(p = k / n, lower = ci[1], upper = ci[2])
     }
     control_ci_caption <- function(s) {
@@ -863,9 +864,9 @@ tracing_strategies_server <- function(id) {
         }
         sizes <- s[, max(cumulative), by = sim]$V1
         c(
-          med = stats::median(sizes),
-          lwr = stats::quantile(sizes, 0.025, names = FALSE),
-          upr = stats::quantile(sizes, 0.975, names = FALSE)
+          med = median(sizes),
+          lwr = quantile(sizes, 0.025, names = FALSE),
+          upr = quantile(sizes, 0.975, names = FALSE)
         )
       })
       chart$empty <- FALSE

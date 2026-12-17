@@ -71,7 +71,7 @@ tracing_effectiveness_ui <- function(id) {
           label = tagList(
             "Number of initial cases",
             tooltip(
-              bsicons::bs_icon("info-circle"),
+              bs_icon("info-circle"),
               "Number of initially infectious individuals at the start of each
               simulated outbreak. They all seed independent transmission chains
               within the same simulation run."
@@ -181,6 +181,9 @@ tracing_effectiveness_ui <- function(id) {
 #' @importFrom ringbp delay_opts detect_extinct event_prob_opts
 #' @importFrom ringbp intervention_opts offspring_opts scenario_sim sim_opts
 #' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
+#' @importFrom bibtex read.bib
+#' @importFrom grDevices boxplot.stats
+#' @importFrom stats median quantile rgeom rnbinom rpois
 tracing_effectiveness_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 
@@ -398,10 +401,10 @@ tracing_effectiveness_server <- function(id) {
           lwr_control = control$lower,
           upr_control = control$upper,
           median_reff = median(eff, na.rm = TRUE),
-          lwr_reff = stats::quantile(eff, 0.025, na.rm = TRUE),
-          iqr_lwr_reff = stats::quantile(eff, 0.25, na.rm = TRUE),
-          iqr_upr_reff = stats::quantile(eff, 0.75, na.rm = TRUE),
-          upr_reff = stats::quantile(eff, 0.975, na.rm = TRUE),
+          lwr_reff = quantile(eff, 0.025, na.rm = TRUE),
+          iqr_lwr_reff = quantile(eff, 0.25, na.rm = TRUE),
+          iqr_upr_reff = quantile(eff, 0.75, na.rm = TRUE),
+          upr_reff = quantile(eff, 0.975, na.rm = TRUE),
           max_weekly_cases = max_weekly
         )
       })
@@ -529,7 +532,7 @@ tracing_effectiveness_server <- function(id) {
       # (outliers beyond the whiskers aren't drawn).
       # NA where no outbreak was controlled at that tracing level
       stats <- t(vapply(df$max_weekly_cases, function(v) {
-        if (length(v) == 0) rep(NA_real_, 5) else grDevices::boxplot.stats(v)$stats
+        if (length(v) == 0) rep(NA_real_, 5) else boxplot.stats(v)$stats
       }, numeric(5)))
       chart$empty <- FALSE
       # the tracing levels that were simulated, one box each. Taken from the
@@ -595,7 +598,7 @@ tracing_effectiveness_server <- function(id) {
       # the references: propose [1], {ringbp} [2], Hellewell et al. [3], then
       # the published sources of the parameters the simulation took from the
       # preset, cited in the parameters table
-      bib <- bibtex::read.bib(file.path("www", "references.bib"))
+      bib <- read.bib(file.path("www", "references.bib"))
       references <- export_references(
         run$inputs,
         page = format(bib["Hellewell2020"], style = "html")

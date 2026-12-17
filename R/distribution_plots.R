@@ -14,6 +14,7 @@
 #'
 #' @return A `numeric` vector of probabilities the same length as `x`.
 #' @keywords internal
+#' @importFrom stats dgeom dnbinom dpois
 offspring_pmf <- function(distribution, r0, disp, x) {
   if (distribution == "nbinom") {
     dnbinom(x, mu = r0, size = disp)
@@ -33,6 +34,7 @@ offspring_pmf <- function(distribution, r0, disp, x) {
 #'
 #' @return A single `numeric` value.
 #' @keywords internal
+#' @importFrom stats qgeom qnbinom qpois
 offspring_x_max <- function(distribution, r0, disp) {
   if (distribution == "nbinom") {
     qnbinom(0.99, mu = r0, size = disp)
@@ -226,6 +228,7 @@ incubation_dist_data <- function(input) {
 #' evenly spaced points.
 #' @keywords internal
 #' @importFrom shiny req
+#' @importFrom stats dgamma dlnorm dweibull qgamma qlnorm qweibull
 delay_density <- function(vals, delay_type) {
   delay <- delay_fields(vals, delay_type)
   req(valid_delay(delay))
@@ -448,6 +451,7 @@ onset_to_isolation_dist_plot_combined <- function(input,
 #' in days) and `y` (density), with 200 rows.
 #' @keywords internal
 #' @importFrom shiny req
+#' @importFrom ringbp event_prob_opts
 presymptomatic_dist_data <- function(input) {
   req(!is.na(input$presymptomatic_transmission))
   req(
@@ -457,7 +461,7 @@ presymptomatic_dist_data <- function(input) {
   # Match {ringbp}'s parameterisation: xi = 0, omega = 2, alpha derived from
   # the proportion of transmission that occurs before symptom onset.
   # UI collects percentages; the model expects proportions (0-1).
-  opts <- ringbp::event_prob_opts(
+  opts <- event_prob_opts(
     asymptomatic = if (!is.na(input$asymptomatic)) input$asymptomatic / 100 else 0,
     presymptomatic_transmission = input$presymptomatic_transmission / 100,
     # symptomatic_traced doesn't influence the skew-normal alpha used below;

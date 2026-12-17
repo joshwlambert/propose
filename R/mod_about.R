@@ -178,6 +178,7 @@ about_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @keywords internal
 #' @importFrom shiny moduleServer renderText
+#' @importFrom utils packageVersion
 about_server <- function(id) {
   moduleServer(id, function(input, output, session) {
     output$propose_version <- renderText(

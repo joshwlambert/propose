@@ -11,6 +11,7 @@
 #' `propose_version` and `ringbp_version` (with where it was installed from,
 #' see [package_source()]).
 #' @keywords internal
+#' @importFrom utils packageDescription
 export_metadata <- function() {
   list(
     r_version = as.character(getRversion()),
@@ -19,7 +20,7 @@ export_metadata <- function() {
     rng = paste(RNGkind(), collapse = ", "),
     propose_version = propose_description()$Version,
     ringbp_version = paste0(
-      utils::packageDescription("ringbp")$Version, " (",
+      packageDescription("ringbp")$Version, " (",
       package_source("ringbp"), ")"
     )
   )
@@ -38,8 +39,9 @@ export_metadata <- function() {
 #' @return A `character` string, e.g. `"CRAN"` or
 #' `"GitHub (epiforecasts/ringbp@1a2b3c4)"`, or `"unknown"`.
 #' @keywords internal
+#' @importFrom utils packageDescription
 package_source <- function(package) {
-  desc <- suppressWarnings(utils::packageDescription(package))
+  desc <- suppressWarnings(packageDescription(package))
   if (!is.list(desc)) {
     return("unknown")
   }
@@ -66,8 +68,9 @@ package_source <- function(package) {
 #'
 #' @return A `character` vector of package names, in alphabetical order.
 #' @keywords internal
+#' @importFrom utils installed.packages
 recursive_dependencies <- function(packages, include = FALSE) {
-  installed <- utils::installed.packages()
+  installed <- installed.packages()
   deps <- tools::package_dependencies(
     packages,
     db = installed,
@@ -94,6 +97,7 @@ recursive_dependencies <- function(packages, include = FALSE) {
 #' (2002)"`, or the package's name if it has no usable citation) and `url` (a
 #' `character` string, or `NA`).
 #' @keywords internal
+#' @importFrom utils citation packageDescription
 package_citation <- function(package) {
   # the first URL in a field that may list several
   first_url <- function(x) {
@@ -104,10 +108,10 @@ package_citation <- function(package) {
     if (length(urls)) urls[1] else NA_character_
   }
   entry <- tryCatch(
-    suppressWarnings(utils::citation(package))[[1]],
+    suppressWarnings(citation(package))[[1]],
     error = function(e) NULL
   )
-  desc <- suppressWarnings(utils::packageDescription(package))
+  desc <- suppressWarnings(packageDescription(package))
   fallback_url <- first_url(desc$URL)
   if (is.na(fallback_url) && identical(desc$Repository, "CRAN")) {
     fallback_url <- paste0("https://CRAN.R-project.org/package=", package)
@@ -162,6 +166,7 @@ package_citation <- function(package) {
 #' report shows as a link on `Citation` rather than as a column), one row per
 #' package, in alphabetical order.
 #' @keywords internal
+#' @importFrom utils packageDescription
 export_packages_table <- function() {
   # which packages: propose's Imports, without version requirements
   # ("ringbp (>= 1.0.0)" becomes "ringbp"), and their and {ringbp}'s
@@ -185,7 +190,7 @@ export_packages_table <- function() {
     # the version as written in the package's DESCRIPTION (e.g. "7.3-65"),
     # as {renv} records it; packageVersion() would give "7.3.65"
     Version = vapply(
-      packages, function(p) utils::packageDescription(p)$Version, character(1)
+      packages, function(p) packageDescription(p)$Version, character(1)
     ),
     Source = vapply(packages, package_source, character(1)),
     Citation = vapply(citations, `[[`, character(1), "text"),
@@ -459,10 +464,11 @@ export_methods <- function(params, shared, pathogen, sweep = NULL) {
 #' vector of each cited parameter's reference number, named by its canonical
 #' parameter (for [export_params_table()]).
 #' @keywords internal
+#' @importFrom utils citation
 export_references <- function(inputs, page = character()) {
   references <- c(
     format(propose_citation(), style = "html"),
-    format(utils::citation("ringbp"), style = "html"),
+    format(citation("ringbp"), style = "html"),
     page
   )
 
@@ -515,17 +521,18 @@ export_references <- function(inputs, page = character()) {
 #'
 #' @return A [utils::bibentry()] of type `"Article"`.
 #' @keywords internal
+#' @importFrom utils bibentry person
 as_bibentry <- function(citation) {
   authors <- lapply(citation$author, function(a) {
     if (is.null(a$family)) {
-      utils::person(a$given)
+      person(a$given)
     } else {
-      utils::person(given = a$given, family = a$family)
+      person(given = a$given, family = a$family)
     }
   })
-  utils::bibentry(
+  bibentry(
     bibtype = "Article",
-    author = do.call(base::c, authors),
+    author = do.call(c, authors),
     title = citation$title,
     journal = citation$journal,
     year = citation$year,

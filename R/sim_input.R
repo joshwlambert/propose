@@ -138,6 +138,7 @@ sim_feedback_server <- function(input) {
 #' @keywords internal
 #' @importFrom shiny numericInput sliderInput tagList
 #' @importFrom bslib card card_header tooltip
+#' @importFrom bsicons bs_icon
 replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
   chkDots(...)
   value <- PROPOSE_DEFAULTS$replicates[[page]]
@@ -151,7 +152,7 @@ replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
         ns("replicates"),
         label = tagList(
           "Number of simulation replicates",
-          tooltip(bsicons::bs_icon("info-circle"), tip)
+          tooltip(bs_icon("info-circle"), tip)
         ),
         value = value,
         min = 1
@@ -162,7 +163,7 @@ replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
   card(
     card_header(
       "Number of simulation replicates",
-      tooltip(bsicons::bs_icon("info-circle"), tip, id = "tooltip")
+      tooltip(bs_icon("info-circle"), tip, id = "tooltip")
     ),
     sliderInput(
       ns("replicates"),
@@ -184,12 +185,13 @@ replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
 #' @keywords internal
 #' @importFrom shiny sliderInput
 #' @importFrom bslib card card_header tooltip
+#' @importFrom bsicons bs_icon
 initial_cases_input <- function(ns, value = PROPOSE_DEFAULTS$initial_cases, ...) {
   card(
     card_header(
       "Number of initial cases",
       tooltip(
-        bsicons::bs_icon("info-circle"),
+        bs_icon("info-circle"),
         "Number of initially infectious individuals at the start of each
         simulated outbreak. They all seed independent transmission chains
         within the same simulation run.",

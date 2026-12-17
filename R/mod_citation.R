@@ -39,10 +39,12 @@ citation_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @keywords internal
 #' @importFrom shiny moduleServer renderPrint
+#' @importFrom bibtex read.bib
+#' @importFrom utils citation
 citation_server <- function(id) {
   moduleServer(id, function(input, output, session) {
     output$propose_citation <- renderPrint(propose_citation())
     output$ringbp_citation <- renderPrint(citation(package = "ringbp"))
-    output$paper_citations <- renderPrint(bibtex::read.bib(file.path("www", "references.bib"))["Hellewell2020"])
+    output$paper_citations <- renderPrint(read.bib(file.path("www", "references.bib"))["Hellewell2020"])
   })
 }

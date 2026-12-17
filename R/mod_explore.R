@@ -235,6 +235,8 @@ explore_ui <- function(id) {
 #' @importFrom ringbp detect_extinct
 #' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 #' @importFrom data.table := .SD
+#' @importFrom stats aggregate as.formula quantile
+#' @importFrom utils head
 explore_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 
@@ -404,7 +406,7 @@ explore_server <- function(id) {
       outbreak <- scenario_capped()
       # mean and 95% interval of the column each week, across replicates
       summ <- aggregate(
-        stats::as.formula(paste(chart$column, "~ week")),
+        as.formula(paste(chart$column, "~ week")),
         data = outbreak,
         FUN = function(x) {
           c(avg = mean(x), lwr = quantile(x, 0.025), upr = quantile(x, 0.975))

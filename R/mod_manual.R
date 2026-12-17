@@ -7,6 +7,7 @@
 #' @importFrom shiny actionLink div h2 h3 h4 h5 HTML img NS p tagList tags
 #' @importFrom bslib nav_panel navset_pill_list
 #' @importFrom bsicons bs_icon
+#' @importFrom bibtex read.bib
 manual_ui <- function(id) {
   ns <- NS(id)
 
@@ -732,7 +733,7 @@ manual_ui <- function(id) {
                 h3("References", style = "margin-top: 2.5rem;"),
                 HTML(
                   format(
-                    bibtex::read.bib(
+                    read.bib(
                       file.path("www", "references.bib")
                     )["Hellewell2020"],
                     style = "html"
@@ -993,7 +994,7 @@ manual_ui <- function(id) {
                 HTML(
                   paste(
                     format(
-                      bibtex::read.bib(
+                      read.bib(
                         file.path("www", "references.bib")
                       )[c("DeSerres2000", "Ward2025")],
                       style = "html"

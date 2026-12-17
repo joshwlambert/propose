@@ -656,6 +656,7 @@ validate_params <- function(params) {
 #' @return A `function` of a single argument `n`, as expected by
 #' [ringbp::offspring_opts()].
 #' @keywords internal
+#' @importFrom stats rgeom rnbinom rpois
 offspring_sampler <- function(distribution, r0, disp) {
   # snapshot into the returned closure now rather than capturing promises that
   # resolve lazily on first call, following npi_activation()
@@ -679,6 +680,7 @@ offspring_sampler <- function(distribution, r0, disp) {
 #' @return A `function` of a single argument `n`, as expected by
 #' [ringbp::delay_opts()].
 #' @keywords internal
+#' @importFrom stats rgamma rlnorm rweibull
 delay_sampler <- function(distribution, par1, par2) {
   force(par1)
   force(par2)
@@ -1318,6 +1320,7 @@ scenario_terms <- function(params,
 #' @return A `list` with two `character` vectors, `short` and `full`, one
 #' element per scenario.
 #' @keywords internal
+#' @importFrom utils head
 scenario_names <- function(scenarios, pathogens) {
   if (length(scenarios) == 0L) {
     return(list(short = character(), full = character()))
@@ -1350,7 +1353,7 @@ scenario_names <- function(scenarios, pathogens) {
     base <- if (n == 0L || available[i] == 0L) {
       shown[i]
     } else {
-      paste0(shown[i], ", ", paste(utils::head(terms[[i]], n), collapse = ", "))
+      paste0(shown[i], ", ", paste(head(terms[[i]], n), collapse = ", "))
     }
     # an ellipsis signals that the scenario list and the tooltip say more
     if (n < available[i]) paste0(base, ", …") else base

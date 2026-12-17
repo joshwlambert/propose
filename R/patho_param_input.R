@@ -8,6 +8,8 @@
 #' @keywords internal
 #' @importFrom shiny selectInput
 #' @importFrom bslib card card_header tooltip
+#' @importFrom bsicons bs_icon
+#' @importFrom stats setNames
 patho_param_input <- function(ns, ...) {
   chkDots(...)
   card(
@@ -15,7 +17,7 @@ patho_param_input <- function(ns, ...) {
     card_header(
       "Select Pathogen Parameters",
       tooltip(
-        bsicons::bs_icon("info-circle"),
+        bs_icon("info-circle"),
         "Named pathogens (e.g. COVID-19, SARS, Ebola) use parameters based on
         estimates published in the literature. The default, 'Disease X', is
         not based on a specific pathogen: its parameters are sensible generic
@@ -30,7 +32,7 @@ patho_param_input <- function(ns, ...) {
       # names are what the user sees, values are the PROPOSE_DEFAULTS keys.
       # Taken from PATHOGEN_LABELS so the selector and the scenario names on the
       # Compare page cannot drift apart.
-      choices = stats::setNames(names(PATHOGEN_LABELS), PATHOGEN_LABELS)
+      choices = setNames(names(PATHOGEN_LABELS), PATHOGEN_LABELS)
     )
   )
 }

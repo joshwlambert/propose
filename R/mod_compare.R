@@ -361,6 +361,8 @@ compare_ui <- function(id) {
 #' @importFrom bsicons bs_icon
 #' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 #' @importFrom data.table := .SD
+#' @importFrom stats quantile runif
+#' @importFrom utils head
 compare_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 
@@ -1013,8 +1015,8 @@ compare_server <- function(id) {
         ,
         list(
           mean = mean(.SD[[1L]]),
-          lwr = stats::quantile(.SD[[1L]], 0.025, names = FALSE),
-          upr = stats::quantile(.SD[[1L]], 0.975, names = FALSE)
+          lwr = quantile(.SD[[1L]], 0.025, names = FALSE),
+          upr = quantile(.SD[[1L]], 0.975, names = FALSE)
         ),
         by = list(scenario, week),
         .SDcols = column
