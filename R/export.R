@@ -69,9 +69,10 @@ package_source <- function(package) {
 #' @return A `character` vector of package names, in alphabetical order.
 #' @keywords internal
 #' @importFrom utils installed.packages
+#' @importFrom tools package_dependencies
 recursive_dependencies <- function(packages, include = FALSE) {
   installed <- installed.packages()
-  deps <- tools::package_dependencies(
+  deps <- package_dependencies(
     packages,
     db = installed,
     which = c("Depends", "Imports", "LinkingTo"),

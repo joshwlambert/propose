@@ -369,7 +369,7 @@ compare_ui <- function(id) {
 #' @importFrom bslib nav_show value_box
 #' @importFrom bsicons bs_icon
 #' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
-#' @importFrom data.table := .SD
+#' @importFrom data.table := .SD rbindlist setorder
 #' @importFrom stats quantile runif
 #' @importFrom utils head
 compare_server <- function(id) {
@@ -964,7 +964,7 @@ compare_server <- function(id) {
     # to the order scenarios were added so each keeps its colour
     combined <- reactive({
       res <- results()
-      dt <- data.table::rbindlist(lapply(
+      dt <- rbindlist(lapply(
         seq_along(res$simulations),
         function(i) {
           capped <- cap_scenario(res$simulations[[i]], res$settings$cap_cases)
@@ -1041,13 +1041,13 @@ compare_server <- function(id) {
         by = list(scenario, week),
         .SDcols = column
       ]
-      data.table::setorder(summ, scenario, week)
+      setorder(summ, scenario, week)
       # each outbreak up to the week it first reaches its final size
       trajectories <- dt[
         , head(.SD, which.max(cumulative)),
         by = list(scenario, sim)
       ]
-      data.table::setorder(trajectories, scenario, sim, week)
+      setorder(trajectories, scenario, sim, week)
       session$sendCustomMessage("plotOutbreakChart", list(
         id = session$ns(chart$box),
         # which view to draw: "indiv" (Trajectories) or "summary" (Mean & CI)

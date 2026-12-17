@@ -433,11 +433,11 @@ format_cases <- function(x) {
 #' `weekly_cases` recomputed to match.
 #' @autoglobal
 #' @keywords internal
-#' @importFrom data.table :=
+#' @importFrom data.table := copy shift
 cap_scenario <- function(scenario, cap_cases) {
-  dt <- data.table::copy(scenario)
+  dt <- copy(scenario)
   dt[, cumulative := pmin(cumulative, cap_cases), by = sim]
-  dt[, weekly_cases := cumulative - data.table::shift(
+  dt[, weekly_cases := cumulative - shift(
     cumulative,
     fill = 0
   ), by = sim]

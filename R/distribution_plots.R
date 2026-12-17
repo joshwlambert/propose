@@ -457,6 +457,7 @@ onset_to_isolation_dist_plot_combined <- function(input,
 #' @keywords internal
 #' @importFrom shiny req
 #' @importFrom ringbp event_prob_opts
+#' @importFrom sn dsn qsn
 presymptomatic_dist_data <- function(input) {
   req(!is.na(input$presymptomatic_transmission))
   req(
@@ -475,10 +476,10 @@ presymptomatic_dist_data <- function(input) {
     symptomatic_traced = 0
   )
   alpha <- opts$alpha
-  x_min <- sn::qsn(0.001, xi = 0, omega = 2, alpha = alpha)
-  x_max <- sn::qsn(0.999, xi = 0, omega = 2, alpha = alpha)
+  x_min <- qsn(0.001, xi = 0, omega = 2, alpha = alpha)
+  x_max <- qsn(0.999, xi = 0, omega = 2, alpha = alpha)
   x <- seq(x_min, x_max, length.out = 200)
-  data.frame(x = x, y = sn::dsn(x, xi = 0, omega = 2, alpha = alpha))
+  data.frame(x = x, y = dsn(x, xi = 0, omega = 2, alpha = alpha))
 }
 
 #' Send the presymptomatic transmission density to the browser for a chart

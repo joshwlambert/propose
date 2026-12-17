@@ -490,7 +490,8 @@ BASIC_DELAY_SHAPE <- c(
 #' the Negative Binomial dispersion parameter that governs superspreading.
 #' Neither is to be confused with [shape_tip()] and [scale_tip()], which are
 #' functions that build tooltip text for a named distribution and delay.
-OFFSPRING_TIP <- shiny::HTML(
+#' @importFrom shiny HTML
+OFFSPRING_TIP <- HTML(
   "The probability distribution governing the number of
               secondary cases produced by each infected individual. Negative
               Binomial allows for heterogeneity in transmission (superspreading)
@@ -501,7 +502,7 @@ OFFSPRING_TIP <- shiny::HTML(
 )
 
 #' @rdname input_constants
-DISP_TIP <- shiny::HTML(
+DISP_TIP <- HTML(
   "The dispersion parameter (<em>k</em>) of the Negative Binomial offspring
     distribution. Lower values indicate greater heterogeneity in
     transmission (i.e. more superspreading), while <em>k</em> = 1 is
