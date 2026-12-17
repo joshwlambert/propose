@@ -206,25 +206,37 @@ offspring_dist_message <- function(input) {
 #' evenly spaced points.
 #' @keywords internal
 incubation_dist_data <- function(input) {
-  # the incubation period in either mode, Basic or Advanced (see delay_fields())
-  incubation <- delay_fields(incubation_inputs(input), "incubation")
-  req(
-    incubation$distribution %in% c("lnorm", "gamma", "weibull"),
-    is.finite(incubation$par1), is.finite(incubation$par2),
-    incubation$par2 > 0,
-    incubation$distribution == "lnorm" || incubation$par1 > 0
-  )
-  par1 <- incubation$par1
-  par2 <- incubation$par2
+  delay_density(delay_inputs(input, "incubation"), "incubation")
+}
+
+#' Probability density of a delay distribution, in either mode
+#'
+#' @description
+#' Resolves one delay's inputs with [delay_fields()], in either mode, Basic or
+#' Advanced, and computes its probability density from 0 to its 99th
+#' percentile, for the delay plots. Uses [shiny::req()] to stop silently while
+#' inputs are missing or invalid.
+#'
+#' @param vals A named `list` of raw input values, from [delay_inputs()].
+#' @inheritParams delay_fields
+#'
+#' @return A `data.frame` with columns `x` (days) and `y` (density), at 200
+#' evenly spaced points.
+#' @keywords internal
+delay_density <- function(vals, delay_type) {
+  delay <- delay_fields(vals, delay_type)
+  req(valid_delay(delay))
+  par1 <- delay$par1
+  par2 <- delay$par2
   q_max <- switch(
-    incubation$distribution,
+    delay$distribution,
     lnorm = qlnorm(0.99, meanlog = par1, sdlog = par2),
     gamma = qgamma(0.99, shape = par1, scale = par2),
     weibull = qweibull(0.99, shape = par1, scale = par2)
   )
   x <- seq(0, q_max, length.out = 200)
   y <- switch(
-    incubation$distribution,
+    delay$distribution,
     lnorm = dlnorm(x, meanlog = par1, sdlog = par2),
     gamma = dgamma(x, shape = par1, scale = par2),
     weibull = dweibull(x, shape = par1, scale = par2)
@@ -329,10 +341,9 @@ onset_to_isolation_dist_message <- function(input,
 
 #' Evaluate the onset-to-isolation delay probability density
 #'
-#' Compute the onset-to-isolation delay probability density under the
-#' user-selected parametric distribution (`"lnorm"`, `"gamma"` or `"weibull"`)
-#' for a single contact tracing strategy, reading the strategy's prefixed
-#' inputs. Reactive guards ([shiny::req()]) stop silently until the relevant
+#' Compute the onset-to-isolation delay probability density the inputs
+#' describe, in either mode, Basic or Advanced (see [delay_density()]), for a
+#' single contact tracing strategy, reading the strategy's prefixed inputs. Reactive guards ([shiny::req()]) stop silently until the relevant
 #' inputs are valid, so this is intended to be called from within a reactive
 #' context, such as the [shiny::observe()] in [onset_to_isolation_dist_plot()].
 #'
@@ -342,48 +353,10 @@ onset_to_isolation_dist_message <- function(input,
 #' (density).
 #' @keywords internal
 onset_to_isolation_density <- function(input, id_prefix = "") {
-  # Read the prefixed onset-to-isolation inputs for this strategy
-  iid <- function(suffix) input[[paste0(id_prefix, suffix)]]
-  # basic UI: Gamma with the mean fixed and shape from the variability choice
-  if (isTRUE(iid("onset_to_isolation_ui") == "basic")) {
-    variability <- iid("basic_onset_to_isolation_variability")
-    mean <- iid("basic_onset_to_isolation_mean")
-    req(variability)
-    req(!is.na(mean), mean > 0)
-    shape <- BASIC_DELAY_SHAPE[[variability]]
-    scale <- mean / shape
-    q_max <- qgamma(0.99, shape = shape, scale = scale)
-    x <- seq(0, q_max, length.out = 200)
-    return(data.frame(x = x, y = dgamma(x, shape = shape, scale = scale)))
-  }
-  distribution <- iid("onset_to_isolation_distribution")
-  req(distribution)
-  if (distribution == "lnorm") {
-    meanlog <- iid("onset_to_isolation_meanlog")
-    sdlog <- iid("onset_to_isolation_sdlog")
-    req(!is.na(meanlog), !is.na(sdlog))
-    req(sdlog > 0)
-    q_max <- qlnorm(0.99, meanlog = meanlog, sdlog = sdlog)
-    x <- seq(0, q_max, length.out = 200)
-    y <- dlnorm(x, meanlog = meanlog, sdlog = sdlog)
-  } else if (distribution == "gamma") {
-    shape <- iid("onset_to_isolation_shape")
-    scale <- iid("onset_to_isolation_scale")
-    req(!is.na(shape), !is.na(scale))
-    req(shape > 0, scale > 0)
-    q_max <- qgamma(0.99, shape = shape, scale = scale)
-    x <- seq(0, q_max, length.out = 200)
-    y <- dgamma(x, shape = shape, scale = scale)
-  } else if (distribution == "weibull") {
-    shape <- iid("onset_to_isolation_shape")
-    scale <- iid("onset_to_isolation_scale")
-    req(!is.na(shape), !is.na(scale))
-    req(shape > 0, scale > 0)
-    q_max <- qweibull(0.99, shape = shape, scale = scale)
-    x <- seq(0, q_max, length.out = 200)
-    y <- dweibull(x, shape = shape, scale = scale)
-  }
-  data.frame(x = x, y = y)
+  delay_density(
+    delay_inputs(input, "onset_to_isolation", id_prefix),
+    "onset_to_isolation"
+  )
 }
 
 #' Send onset-to-isolation delay densities for several strategies together
