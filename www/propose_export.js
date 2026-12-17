@@ -60,17 +60,20 @@ function citationsHtml(text) {
  *   array per column. The column names are used as the table's headings.
  * @param {Object<string, string>} [links] - Which columns are links, and the
  *   column holding each one's URLs. Defaults to none.
+ * @param {boolean} [citations] - Whether the cells may hold citation markers,
+ *   e.g. `1.63 [3]`, to show as superscripts (see {@link citationsHtml}), as
+ *   in the parameters table. Defaults to false.
  *
  * @returns {string} The table's HTML.
  */
-function tableHtml(columns, links = {}) {
+function tableHtml(columns, links = {}, citations = false) {
   // the columns to show: all except the URL columns
   const urlColumns = Object.values(links);
   const names = Object.keys(columns).filter(name => !urlColumns.includes(name));
   const rows = columnsToRows(columns);
   // one cell: its text, as a link if its column has URLs and this row has one
   const cell = (row, name) => {
-    const text = escapeHtml(row[name]);
+    const text = citations ? citationsHtml(row[name]) : escapeHtml(row[name]);
     const url = links[name] ? row[links[name]] : null;
     return url ? '<a href="' + escapeHtml(url) + '">' + text + '</a>' : text;
   };
@@ -342,7 +345,7 @@ ${methods}
 <h3>Parameter distributions</h3>
 ${distributions}
 <h3>Parameters</h3>
-${tableHtml(x.params)}
+${tableHtml(x.params, {}, true)}
 <h3>Simulation settings</h3>
 ${tableHtml(x.settings)}
 ${moreInfo}
