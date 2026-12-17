@@ -4,12 +4,18 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
-#' @importFrom shiny markdown NS tagList
+#' @importFrom shiny markdown NS tagList tags
 #' @importFrom bslib card card_body card_header layout_column_wrap
 #' @importFrom bsicons bs_icon
 contact_ui <- function(id) {
   tagList(
     page_title("Contact Us"),
+
+    # outline the card a link in the directions points to, which shows where it
+    # is when all the cards are already on screen
+    tags$style(
+      ".contact-card:target { outline: 3px solid var(--bs-primary); }"
+    ),
 
     card(
       card_header(
@@ -19,12 +25,12 @@ contact_ui <- function(id) {
       ),
       card_body(
         markdown(
-          "* If you have general question about ***propose*** please email
-            (<font color='orange'>left</font>).
-            * If you have a problem to report about ***propose*** please raise
-            an issue on GitHub (<font color='green'>centre</font>).
-            * If you would like to contribute to the project see instructions
-            (<font color='blue'>right</font>)"
+          "* If you have a general question about ***propose***, please
+            [email us](#contact-email).
+            * If you have a problem to report about ***propose***, please
+            [raise an issue on GitHub](#contact-issue).
+            * If you would like to contribute to the project, see our
+            [contributing instructions](#contact-contribute)."
         )
       )
     ),
@@ -32,6 +38,8 @@ contact_ui <- function(id) {
     layout_column_wrap(
       width = "200px", height = 300,
       card(
+        id = "contact-email",
+        class = "contact-card",
         card_header(
           class = "bg-warning",
           bs_icon("envelope"),
@@ -45,6 +53,8 @@ contact_ui <- function(id) {
         )
       ),
       card(
+        id = "contact-issue",
+        class = "contact-card",
         card_header(
           class = "bg-success",
           bs_icon("github"),
@@ -64,6 +74,8 @@ contact_ui <- function(id) {
         )
       ),
       card(
+        id = "contact-contribute",
+        class = "contact-card",
         card_header(
           class = "bg-primary",
           bs_icon("file-plus"),
