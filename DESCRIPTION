@@ -39,6 +39,7 @@ Imports:
     ringbp (>= 1.0.0),
     sn,
     stats,
+    tools,
     utils,
     waiter
 Suggests:
