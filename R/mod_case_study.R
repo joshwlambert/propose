@@ -13,8 +13,6 @@
 #' @keywords internal
 #' @importFrom shiny includeHTML tagList tags
 case_study_ui <- function(id, file_name) {
-  ns <- NS(id)
-
   tagList(
     tags$div(
       class = "case-study",

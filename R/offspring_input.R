@@ -379,7 +379,7 @@ r0_seq_feedback_server <- function(input) {
         text = "Error: 'To' R0 cannot be negative."
       )
     } else if (!is.na(input$community_r0_from) &&
-               input$community_r0_to < input$community_r0_from) {
+                 input$community_r0_to < input$community_r0_from) {
       showFeedbackDanger(
         "community_r0_to",
         text = "Error: 'To' must be greater than or equal to 'From'."
@@ -517,7 +517,8 @@ offspring_source_ui <- function(input, r0 = TRUE) {
   req(input$community_offspring_distribution)
   if (r0) req(input$transmissibility_ui)
   source_ui(
-    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$offspring_source$citation,
+    citation =
+      PROPOSE_DEFAULTS[[input$pathogen_defaults]]$offspring_source$citation,
     matches = offspring_matches_preset(input, input$pathogen_defaults, r0 = r0),
     what = if (r0) "community R0 and k" else "k"
   )
@@ -529,7 +530,8 @@ offspring_caption_source_ui <- function(input) {
   req(input$transmissibility_ui, input$community_offspring_distribution)
   caption_source_ui(
     pathogen = PATHOGEN_LABELS[[input$pathogen_defaults]],
-    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$offspring_source$citation,
+    citation =
+      PROPOSE_DEFAULTS[[input$pathogen_defaults]]$offspring_source$citation,
     matches = offspring_matches_preset(input, input$pathogen_defaults),
     what = "community R0 and k"
   )

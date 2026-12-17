@@ -16,8 +16,8 @@ An \code{\link[htmltools:HTML]{htmltools::HTML()}} fragment.
 \description{
 Returns the \pkg{ringbp} package name in monospace (a \verb{<code>} element, the
 HTML equivalent of markdown backticks), keeping \code{{ringbp}} styled
-consistently across the app's HTML and markdown UI text. Like \code{\link[=propose_name]{propose_name()}}
-it returns \code{\link[htmltools:HTML]{htmltools::HTML()}} so trailing punctuation can be attached with no
-rogue whitespace.
+consistently across the app's HTML and markdown UI text. Like
+\code{\link[=propose_name]{propose_name()}} it returns \code{\link[htmltools:HTML]{htmltools::HTML()}} so trailing punctuation can
+be attached with no rogue whitespace.
 }
 \keyword{internal}

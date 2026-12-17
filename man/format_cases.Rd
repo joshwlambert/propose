@@ -10,7 +10,8 @@ format_cases(x)
 \item{x}{A \code{numeric} scalar.}
 }
 \value{
-A \code{character} string, rounded to a whole case and thousands-separated.
+A \code{character} string, rounded to a whole case and
+thousands-separated.
 }
 \description{
 Format a case count for display

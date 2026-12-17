@@ -16,8 +16,8 @@ scenario_terms(
 \item{pathogen}{A \code{character} string naming the pathogen preset the scenario
 was built from.}
 
-\item{fields}{A \code{character} vector of \code{\link[=scenario_summary]{scenario_summary()}} fields to consider.
-Defaults to every field except the \link{SUMMARY_TIEBREAKERS}.}
+\item{fields}{A \code{character} vector of \code{\link[=scenario_summary]{scenario_summary()}} fields to
+consider. Defaults to every field except the \link{SUMMARY_TIEBREAKERS}.}
 }
 \value{
 A \code{character} vector of phrases, in the order they should appear in a

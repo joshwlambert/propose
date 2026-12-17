@@ -90,7 +90,10 @@ outbreak_size_ui <- function(id) {
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("incubation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   # the selected pathogen and the source of its incubation
@@ -102,13 +105,19 @@ outbreak_size_ui <- function(id) {
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("onset_to_isolation_dist_plot"), style = "min-height: 400px;")
+                div(
+                  id = ns("onset_to_isolation_dist_plot"),
+                  style = "min-height: 400px;"
+                )
               ),
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("presymptomatic_dist_plot"), style = "min-height: 400px;")
+                div(
+                  id = ns("presymptomatic_dist_plot"),
+                  style = "min-height: 400px;"
+                )
               )
             )
           )
@@ -121,14 +130,14 @@ outbreak_size_ui <- function(id) {
           div(id = ns("size_dist"), style = "min-height: 400px;"),
           tags$p(
             class = "small text-muted mt-2",
-            "Outbreak size is the total number of cases across all generations of
-            transmission. For each community R0 the simulated outbreaks are
-            binned into size categories and shown as the proportion of outbreaks
-            in each category (stacked to 1). Outbreaks that reach the case or
-            time caps are truncated at the cap. The effective reproduction number
-            realised in each outbreak may be lower than the basic community R0
-            shown on the x-axis when interventions (e.g. contact tracing,
-            isolation or quarantine) are active."
+            "Outbreak size is the total number of cases across all generations
+              of transmission. For each community R0 the simulated outbreaks are
+              binned into size categories and shown as the proportion of
+              outbreaks in each category (stacked to 1). Outbreaks that reach
+              the case or time caps are truncated at the cap. The effective
+              reproduction number realised in each outbreak may be lower than
+              the basic community R0 shown on the x-axis when interventions
+              (e.g. contact tracing, isolation or quarantine) are active."
           )
         ),
 
@@ -151,13 +160,13 @@ outbreak_size_ui <- function(id) {
           tags$p(
             class = "small text-muted mt-2",
             "For each community R0 the simulated outbreaks are binned by length
-            and shown as the proportion of outbreaks in each category (stacked to
-            1). Use the tabs to switch between the number of branching-process
-            generations until the outbreak ends and the outbreak duration in
-            weeks. The effective reproduction number realised in each outbreak
-            may be lower than the basic community R0 shown on the x-axis when
-            interventions (e.g. contact tracing, isolation or quarantine) are
-            active."
+              and shown as the proportion of outbreaks in each category (stacked
+              to 1). Use the tabs to switch between the number of
+              branching-process generations until the outbreak ends and the
+              outbreak duration in weeks. The effective reproduction number
+              realised in each outbreak may be lower than the basic community R0
+              shown on the x-axis when interventions (e.g. contact tracing,
+              isolation or quarantine) are active."
           )
         )
       )
@@ -195,7 +204,8 @@ outbreak_size_server <- function(id) {
     # the source of the incubation period (or that it is a placeholder or
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
-    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    output$incubation_caption_source <-
+      renderUI(incubation_caption_source_ui(input))
     # the source of the dispersion (R0 is swept, so it is not the pathogen's)
     output$offspring_source <- renderUI(offspring_source_ui(input, r0 = FALSE))
 
@@ -239,7 +249,11 @@ outbreak_size_server <- function(id) {
 
     # build ringbp::offspring_opts() for a single community R0, holding the
     # offspring distribution, dispersions and isolated R0 fixed across the sweep
-    offspring <- function(r0, distribution, community_k, isolated_r0, isolated_k) {
+    offspring <- function(r0,
+                          distribution,
+                          community_k,
+                          isolated_r0,
+                          isolated_k) {
       community <- switch(
         distribution,
         nbinom = \(n) rnbinom(n = n, mu = r0, size = community_k),
@@ -299,7 +313,8 @@ outbreak_size_server <- function(id) {
           delays = delays(),
           event_probs = event_prob_opts(
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
             symptomatic_traced = npi_activation(
               input$symptomatic_traced / 100, input$npi_activation_day
             )
@@ -310,7 +325,10 @@ outbreak_size_server <- function(id) {
               input$test_sensitivity, input$npi_activation_day
             )
           ),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
       })
       if (seconds > RUNTIME_WARN_SECONDS) {
@@ -349,7 +367,10 @@ outbreak_size_server <- function(id) {
       req(input$replicates >= 1)
       req(input$initial_cases >= 1)
       req(input$asymptomatic >= 0 && input$asymptomatic <= 100)
-      req(input$presymptomatic_transmission >= 0 && input$presymptomatic_transmission <= 100)
+      req(
+        input$presymptomatic_transmission >= 0 &&
+          input$presymptomatic_transmission <= 100
+      )
       req(input$symptomatic_traced >= 0 && input$symptomatic_traced <= 100)
       req(input$test_sensitivity >= 0 && input$test_sensitivity <= 1)
       req(!is.na(input$npi_activation_day), input$npi_activation_day >= 0)
@@ -385,13 +406,22 @@ outbreak_size_server <- function(id) {
           input$test_sensitivity, input$npi_activation_day
         )
       )
-      sim <- sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+      sim <- sim_opts(
+        cap_max_days = input$cap_max_days,
+        cap_cases = input$cap_cases
+      )
 
       per_r0 <- lapply(r0s, function(r0) {
         out <- scenario_sim(
           n = input$replicates,
           initial_cases = input$initial_cases,
-          offspring = offspring(r0, distribution, community_k, isolated_r0, isolated_k),
+          offspring = offspring(
+            r0,
+            distribution,
+            community_k,
+            isolated_r0,
+            isolated_k
+          ),
           delays = delays_opt,
           event_probs = event_probs,
           interventions = interventions,
@@ -428,7 +458,8 @@ outbreak_size_server <- function(id) {
           # the categories, bottom to top, and their colours (hex codes), from
           # light (smallest) to dark (largest)
           categories = I(chart$labels),
-          colours = I(colorRampPalette(chart$palette)(length(chart$labels))),
+          colours =
+            I(colorRampPalette(chart$palette)(length(chart$labels))),
           legendTitle = chart$legend_title
         )
         if (simulate() == 0) {
@@ -449,7 +480,11 @@ outbreak_size_server <- function(id) {
         # the number of outbreaks in each category at each R0, and the
         # proportion of that R0's outbreaks, one row per R0 and category
         counts <- table(category = category, r0 = r0)
-        data <- as.data.frame(counts, responseName = "n", stringsAsFactors = FALSE)
+        data <- as.data.frame(
+          counts,
+          responseName = "n",
+          stringsAsFactors = FALSE
+        )
         data$prop <- as.vector(prop.table(counts, margin = 2L))
         data$x <- as.numeric(data$r0)
         msg$empty <- FALSE
@@ -545,13 +580,41 @@ outbreak_size_server <- function(id) {
         "symptomatic_traced",
         value = PROPOSE_DEFAULTS$symptomatic_traced
       )
-      update_switch("isolation_on", value = PROPOSE_DEFAULTS$isolation_on, session = session)
-      updateCheckboxInput(session, "quarantine", value = PROPOSE_DEFAULTS$quarantine)
-      updateNumericInput(session, "test_sensitivity", value = PROPOSE_DEFAULTS$test_sensitivity)
-      updateNumericInput(session, "npi_activation_day", value = PROPOSE_DEFAULTS$npi_activation_day)
-      updateNumericInput(session, "cap_max_days", value = PROPOSE_DEFAULTS$cap_max_days)
-      updateNumericInput(session, "cap_cases", value = PROPOSE_DEFAULTS$cap_cases)
-      updateNumericInput(session, "replicates", value = PROPOSE_DEFAULTS$replicates$outbreak_size)
+      update_switch(
+        "isolation_on",
+        value = PROPOSE_DEFAULTS$isolation_on,
+        session = session
+      )
+      updateCheckboxInput(
+        session,
+        "quarantine",
+        value = PROPOSE_DEFAULTS$quarantine
+      )
+      updateNumericInput(
+        session,
+        "test_sensitivity",
+        value = PROPOSE_DEFAULTS$test_sensitivity
+      )
+      updateNumericInput(
+        session,
+        "npi_activation_day",
+        value = PROPOSE_DEFAULTS$npi_activation_day
+      )
+      updateNumericInput(
+        session,
+        "cap_max_days",
+        value = PROPOSE_DEFAULTS$cap_max_days
+      )
+      updateNumericInput(
+        session,
+        "cap_cases",
+        value = PROPOSE_DEFAULTS$cap_cases
+      )
+      updateNumericInput(
+        session,
+        "replicates",
+        value = PROPOSE_DEFAULTS$replicates$outbreak_size
+      )
       updateSliderInput(session, "initial_cases", value = 1)
     })
   })

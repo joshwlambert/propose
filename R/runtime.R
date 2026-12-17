@@ -23,6 +23,8 @@ measure_seconds_per_sim <- function(probe) {
   }
   on.exit({
     if (had_seed) {
+      # .Random.seed is R's own name for the seed
+      # nolint next: object_name_linter.
       assign(".Random.seed", old_seed, envir = global)
     } else if (exists(".Random.seed", envir = global, inherits = FALSE)) {
       rm(".Random.seed", envir = global)
@@ -47,8 +49,8 @@ measure_seconds_per_sim <- function(probe) {
 #' runtime of one, either measured from a probe or assumed from
 #' `RUNTIME_SECONDS_PER_SIM`.
 #'
-#' @param n_sims A `numeric` scalar: the total number of outbreak simulations the
-#' analysis will run.
+#' @param n_sims A `numeric` scalar: the total number of outbreak simulations
+#' the analysis will run.
 #' @param probe An optional `function` of one argument `n`, as taken by
 #' [measure_seconds_per_sim()]. When `NULL` the fixed constant is used.
 #'
@@ -64,14 +66,15 @@ estimate_runtime <- function(n_sims, probe = NULL) {
 #' Build the confirmation shown before a long-running analysis
 #'
 #' @description
-#' The single modal used by every analysis page, so that a confirmation reads the
-#' same way wherever it appears. It reports both the size of the job and how long
-#' it is expected to take, because the number of simulations alone does not tell a
-#' non-coder anything about the wait.
+#' The single modal used by every analysis page, so that a confirmation reads
+#' the same way wherever it appears. It reports both the size of the job and how
+#' long it is expected to take, because the number of simulations alone does not
+#' tell a non-coder anything about the wait.
 #'
-#' It also states that the app is unresponsive while an analysis runs. That is the
-#' behaviour the ***Proposing Solutions*** workshop reported as the app appearing
-#' broken, and saying so in advance is most of what stops it reading that way.
+#' It also states that the app is unresponsive while an analysis runs. That is
+#' the behaviour the ***Proposing Solutions*** workshop reported as the app
+#' appearing broken, and saying so in advance is most of what stops it reading
+#' that way.
 #'
 #' @param ns A namespace created with [shiny::NS()]. The modal's buttons are
 #' `cancel` and `ok` within that namespace, which each page already observes.

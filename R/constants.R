@@ -17,8 +17,8 @@
 #' A very large finite onset-to-isolation delay, in days, used when the
 #' intervention (isolation) is switched off. \pkg{ringbp} rejects an infinite
 #' delay (see `ringbp:::check_dist_func()`), so isolation is
-#' instead pushed far beyond any simulation horizon (`cap_max_days`), which makes
-#' cases effectively never isolated while keeping `isolated_time` finite.
+#' instead pushed far beyond any simulation horizon (`cap_max_days`), which
+#' makes cases effectively never isolated while keeping `isolated_time` finite.
 #'
 #' @keywords internal
 NO_ISOLATION_DELAY <- 1e10
@@ -32,11 +32,12 @@ NO_ISOLATION_DELAY <- 1e10
 #' them.
 #'
 #' @details
-#' **`PROPOSE_DEFAULTS`** is a list of lists and values. Each inner list contains
-#' default pathogen parameters for the outbreak simulation for a specific
-#' pathogen. The non-list values in `PROPOSE_DEFAULTS` are the non-pathogen
-#' parameters for the outbreak simulation. `replicates` is itself a list, with
-#' one entry per page keyed by the page name [replicates_input()] is called with.
+#' **`PROPOSE_DEFAULTS`** is a list of lists and values. Each inner list
+#' contains default pathogen parameters for the outbreak simulation for a
+#' specific pathogen. The non-list values in `PROPOSE_DEFAULTS` are the
+#' non-pathogen parameters for the outbreak simulation. `replicates` is itself
+#' a list, with one entry per page keyed by the page name [replicates_input()]
+#' is called with.
 #'
 #' Pathogen parameters that are taken from a database are built in a
 #' [local()] block that reads their entry from `epiparameterDB::epiparameterDB`
@@ -631,14 +632,20 @@ SUMMARY_TERMS <- list(
   npi_day = function(v) sprintf("NPIs from day %s", signif(v, 3)),
   isolated_r0 = function(v) sprintf("isolated R0 %s", signif(v, 3)),
   asymptomatic_r0 = function(v) {
-    if (is.na(v)) "asymptomatic as community" else sprintf("asymptomatic R0 %s", signif(v, 3))
+    if (is.na(v)) {
+      "asymptomatic as community"
+    } else {
+      sprintf("asymptomatic R0 %s", signif(v, 3))
+    }
   },
   incubation_sd = function(v) sprintf("incubation spread %sd", v),
   delay_sd = function(v) sprintf("isolation delay spread %sd", v),
   isolated_transmission = function(v) sprintf("isolated %s", v),
   asymptomatic_transmission = function(v) sprintf("asymptomatic %s", v),
-  incubation_shape = function(v) sprintf("incubation %s", DISTRIBUTION_LABELS[[v]]),
-  delay_shape = function(v) sprintf("isolation delay %s", DISTRIBUTION_LABELS[[v]])
+  incubation_shape =
+    function(v) sprintf("incubation %s", DISTRIBUTION_LABELS[[v]]),
+  delay_shape =
+    function(v) sprintf("isolation delay %s", DISTRIBUTION_LABELS[[v]])
 )
 
 #' @rdname naming_constants

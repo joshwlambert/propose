@@ -139,8 +139,7 @@ reset_pathogen_params <- function(session, defaults) {
   )
   # basic incubation UI: mean derived from the advanced default distribution
   incubation_mean <- round(
-    switch(
-      defaults$incubation_distribution,
+    switch(defaults$incubation_distribution,
       lnorm = convert_params_lnorm(
         meanlog = defaults$incubation_meanlog,
         sdlog = defaults$incubation_sdlog
@@ -187,7 +186,7 @@ reset_pathogen_params <- function(session, defaults) {
 #' @keywords internal
 pathogen_label <- function(key) {
   if (is.null(key) || length(key) != 1L || is.na(key) ||
-      !key %in% names(PATHOGEN_LABELS)) {
+        !key %in% names(PATHOGEN_LABELS)) {
     return("Scenario")
   }
   unname(PATHOGEN_LABELS[[key]])
@@ -252,10 +251,26 @@ reset_intervention_params <- function(session) {
     "symptomatic_traced",
     value = PROPOSE_DEFAULTS$symptomatic_traced
   )
-  update_switch("isolation_on", value = PROPOSE_DEFAULTS$isolation_on, session = session)
-  updateCheckboxInput(session, "quarantine", value = PROPOSE_DEFAULTS$quarantine)
-  updateNumericInput(session, "test_sensitivity", value = PROPOSE_DEFAULTS$test_sensitivity)
-  updateNumericInput(session, "npi_activation_day", value = PROPOSE_DEFAULTS$npi_activation_day)
+  update_switch(
+    "isolation_on",
+    value = PROPOSE_DEFAULTS$isolation_on,
+    session = session
+  )
+  updateCheckboxInput(
+    session,
+    "quarantine",
+    value = PROPOSE_DEFAULTS$quarantine
+  )
+  updateNumericInput(
+    session,
+    "test_sensitivity",
+    value = PROPOSE_DEFAULTS$test_sensitivity
+  )
+  updateNumericInput(
+    session,
+    "npi_activation_day",
+    value = PROPOSE_DEFAULTS$npi_activation_day
+  )
   invisible(NULL)
 }
 
@@ -390,7 +405,8 @@ outbreak_size_stats <- function(scenario, cap_cases) {
 #'
 #' @param x A `numeric` scalar.
 #'
-#' @return A `character` string, rounded to a whole case and thousands-separated.
+#' @return A `character` string, rounded to a whole case and
+#'   thousands-separated.
 #' @keywords internal
 format_cases <- function(x) {
   format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -421,7 +437,10 @@ format_cases <- function(x) {
 cap_scenario <- function(scenario, cap_cases) {
   dt <- data.table::copy(scenario)
   dt[, cumulative := pmin(cumulative, cap_cases), by = sim]
-  dt[, weekly_cases := cumulative - data.table::shift(cumulative, fill = 0), by = sim]
+  dt[, weekly_cases := cumulative - data.table::shift(
+    cumulative,
+    fill = 0
+  ), by = sim]
   dt[]
 }
 
@@ -450,9 +469,9 @@ propose_name <- function(suffix = "") {
 #' @description
 #' Returns the \pkg{ringbp} package name in monospace (a `<code>` element, the
 #' HTML equivalent of markdown backticks), keeping `{ringbp}` styled
-#' consistently across the app's HTML and markdown UI text. Like [propose_name()]
-#' it returns [htmltools::HTML()] so trailing punctuation can be attached with no
-#' rogue whitespace.
+#' consistently across the app's HTML and markdown UI text. Like
+#' [propose_name()] it returns [htmltools::HTML()] so trailing punctuation can
+#' be attached with no rogue whitespace.
 #'
 #' @param suffix A `character` string appended directly after the name with no
 #' separating space, for punctuation such as `"."` or `","`. Defaults to `""`.
@@ -660,7 +679,12 @@ source_ui <- function(citation, matches, what = NULL) {
   }
   div(
     class = "form-text text-body mt-0 mb-3",
-    sprintf("%s: %s %s. DOI:", source, format_citation(citation), citation$journal),
+    sprintf(
+      "%s: %s %s. DOI:",
+      source,
+      format_citation(citation),
+      citation$journal
+    ),
     a(
       citation$doi,
       href = paste0("https://doi.org/", citation$doi),

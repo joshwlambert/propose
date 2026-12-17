@@ -6,13 +6,12 @@
 #' @keywords internal
 #' @importFrom shiny markdown NS tagList tags
 funding_ui <- function(id) {
-  ns <- NS(id)
-
   tagList(
     page_title("Funding"),
 
     tags$div(
       style = "padding-top: 30px; padding-bottom: 30px;",
+      # nolint start: line_length_linter.
       markdown(
         "***propose*** is developed at the
         <a href='https://www.lshtm.ac.uk/research/centres/centre-mathematical-modelling-infectious-diseases' target='_blank' rel='noopener noreferrer'>Centre
@@ -22,10 +21,12 @@ funding_ui <- function(id) {
         <a href='https://www.escapepandemics.com/' target='_blank' rel='noopener noreferrer'>ESCAPE</a> and
         <a href='https://www.lshtm.ac.uk/research/centres-projects-groups/hpru-ham' target='_blank' rel='noopener noreferrer'>HPRU-HAM</a>."
       )
+      # nolint end
     ),
 
     tags$div(
-      style = "display: flex; justify-content: center; align-items: center; gap: 20px; padding-top: 30px; padding-bottom: 30px;",
+      style = "display: flex; justify-content: center; align-items: center; gap:
+        20px; padding-top: 30px; padding-bottom: 30px;",
       tags$img(
         src = "ESCAPE_logo.avif",
         style = "width: 250px;"
@@ -57,7 +58,8 @@ funding_ui <- function(id) {
     ),
 
     tags$div(
-      style = "display: flex; justify-content: center; align-items: center; gap: 20px; padding-top: 30px; padding-bottom: 30px;",
+      style = "display: flex; justify-content: center; align-items: center; gap:
+        20px; padding-top: 30px; padding-bottom: 30px;",
       tags$img(
         src = "NIHR_logo.png",
         style = "width: 250px;"

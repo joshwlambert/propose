@@ -9,8 +9,8 @@
 #' in [ringbp::intervention_opts()]), the test sensitivity input and the NPI
 #' activation day input are always included. The NPI activation day gates the
 #' time-varying `symptomatic_traced` and `test_sensitivity` model arguments via
-#' [npi_activation()] in the consuming module. The other controls are composed via
-#' flags so each page can show only the intervention inputs it needs:
+#' [npi_activation()] in the consuming module. The other controls are composed
+#' via flags so each page can show only the intervention inputs it needs:
 #'
 #' * `contact_tracing = TRUE` adds the single contact tracing percentage input
 #'   (the `symptomatic_traced` argument in [ringbp::event_prob_opts()]). Pages
@@ -19,8 +19,8 @@
 #' * `isolation_switch = TRUE` prepends a master [bslib::input_switch()]
 #'   (`isolation_on`) and reveals the controls above (plus `quarantine`) only
 #'   when it is on. When the switch is off, the consuming module overrides
-#'   `onset_to_isolation` to a very large finite delay so no isolation (and hence
-#'   no contact tracing) occurs.
+#'   `onset_to_isolation` to a very large finite delay so no isolation (and
+#'   hence no contact tracing) occurs.
 #'
 #' @param ns A namespace created with [shiny::NS()].
 #' @param isolation_switch A `logical` scalar. When `TRUE` the master
@@ -55,7 +55,8 @@ intervention_input <- function(ns,
       numericInput(
         ns("symptomatic_traced"),
         label = tagList(
-          "The percentage of contacts that are successfully traced (on average)",
+          "The percentage of contacts that are successfully traced (on
+          average)",
           tooltip(
             bs_icon("info-circle"),
             "The percentage of contacts of a symptomatic infectious individual
@@ -178,6 +179,7 @@ intervention_input <- function(ns,
 #' @keywords internal
 #' @importFrom shiny observeEvent req
 #' @importFrom shinyFeedback hideFeedback showFeedbackDanger
+# nolint next: object_length_linter.
 test_sensitivity_feedback_server <- function(input) {
   observeEvent(input$test_sensitivity, {
     req(!is.na(input$test_sensitivity))
@@ -202,6 +204,7 @@ test_sensitivity_feedback_server <- function(input) {
 #' @keywords internal
 #' @importFrom shiny observeEvent req
 #' @importFrom shinyFeedback hideFeedback showFeedbackDanger
+# nolint next: object_length_linter.
 npi_activation_day_feedback_server <- function(input) {
   observeEvent(input$npi_activation_day, {
     req(!is.na(input$npi_activation_day))

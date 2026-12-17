@@ -17,7 +17,8 @@ symptom_event_prob_input <- function(ns, ...) {
       numericInput(
         ns("asymptomatic"),
         label = tagList(
-          "The percentage of infected individuals who are asymptomatic (on average)",
+          "The percentage of infected individuals who are asymptomatic
+          (on average)",
           tooltip(
             bs_icon("info-circle"),
             "The percentage of infected individuals who show no symptoms
@@ -63,13 +64,15 @@ symptom_event_prob_input <- function(ns, ...) {
 #' @keywords internal
 #' @importFrom shiny observeEvent req
 #' @importFrom shinyFeedback hideFeedback showFeedbackDanger
+# nolint next: object_length_linter.
 symptom_event_prob_feedback_server <- function(input) {
   observeEvent(input$asymptomatic, {
     req(!is.na(input$asymptomatic))
     if (input$asymptomatic < 0 || input$asymptomatic > 100) {
       showFeedbackDanger(
         "asymptomatic",
-        text = "Error: Percentage of asymptomatic cases must be between 0 and 100."
+        text = "Error: Percentage of asymptomatic cases must be between 0 and
+          100."
       )
     } else {
       hideFeedback("asymptomatic")
@@ -77,10 +80,12 @@ symptom_event_prob_feedback_server <- function(input) {
   })
   observeEvent(input$presymptomatic_transmission, {
     req(!is.na(input$presymptomatic_transmission))
-    if (input$presymptomatic_transmission < 0 || input$presymptomatic_transmission > 100) {
+    if (input$presymptomatic_transmission < 0 ||
+          input$presymptomatic_transmission > 100) {
       showFeedbackDanger(
         "presymptomatic_transmission",
-        text = "Error: Percentage of presymptomatic transmission must be between 0 and 100."
+        text = "Error: Percentage of presymptomatic transmission must be between
+          0 and 100."
       )
     } else {
       hideFeedback("presymptomatic_transmission")

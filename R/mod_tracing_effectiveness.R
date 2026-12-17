@@ -17,7 +17,6 @@ tracing_effectiveness_ui <- function(id) {
   tagList(
     useShinyFeedback(),
     use_waiter(),
-
     tags$head(
       tags$style(HTML("
       .accordion-item {
@@ -33,9 +32,7 @@ tracing_effectiveness_ui <- function(id) {
         }
     "))
     ),
-
     page_title("Contact tracing effectiveness for outbreak control"),
-
     sidebarLayout(
       sidebarPanel(
         div(
@@ -65,7 +62,11 @@ tracing_effectiveness_ui <- function(id) {
         ),
         tags$b("Contact Tracing Sweep"),
         contact_tracing_seq_input(ns = ns, from = 0, to = 100, by = 20),
-        replicates_input(ns = ns, page = "tracing_effectiveness", numeric = TRUE),
+        replicates_input(
+          ns = ns,
+          page = "tracing_effectiveness",
+          numeric = TRUE
+        ),
         numericInput(
           ns("initial_cases"),
           label = tagList(
@@ -101,7 +102,10 @@ tracing_effectiveness_ui <- function(id) {
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("offspring_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   # the selected pathogen and the source of its community R0
@@ -113,7 +117,10 @@ tracing_effectiveness_ui <- function(id) {
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("incubation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   # the selected pathogen and the source of its incubation
@@ -125,22 +132,30 @@ tracing_effectiveness_ui <- function(id) {
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("onset_to_isolation_dist_plot"), style = "min-height: 400px;")
+                div(
+                  id = ns("onset_to_isolation_dist_plot"),
+                  style = "min-height: 400px;"
+                )
               ),
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("presymptomatic_dist_plot"), style = "min-height: 400px;")
+                div(
+                  id = ns("presymptomatic_dist_plot"),
+                  style = "min-height: 400px;"
+                )
               )
             )
           )
         ),
-
         tags$h4("Outbreak control"),
         # interactive chart (Observable Plot), drawn in the browser into this
         # div by www/propose_plots.js; its height is reserved
-        div(id = ns("outbreak_control_vs_tracing"), style = "min-height: 400px;"),
+        div(
+          id = ns("outbreak_control_vs_tracing"),
+          style = "min-height: 400px;"
+        ),
         tags$p(
           class = "small text-muted mt-2",
           CHART_CAPTIONS$tracing_effectiveness_control
@@ -186,7 +201,6 @@ tracing_effectiveness_ui <- function(id) {
 #' @importFrom stats median quantile rgeom rnbinom rpois
 tracing_effectiveness_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-
     ns <- session$ns
 
     # apply the selected pathogen preset to the sidebar inputs
@@ -198,11 +212,13 @@ tracing_effectiveness_server <- function(id) {
     # the source of the incubation period (or that it is a placeholder or
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
-    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    output$incubation_caption_source <-
+      renderUI(incubation_caption_source_ui(input))
     # the source of the community R0 and dispersion, likewise, in the sidebar
     # and in the offspring distribution plot's caption
     output$offspring_source <- renderUI(offspring_source_ui(input))
-    output$offspring_caption_source <- renderUI(offspring_caption_source_ui(input))
+    output$offspring_caption_source <-
+      renderUI(offspring_caption_source_ui(input))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
@@ -223,7 +239,8 @@ tracing_effectiveness_server <- function(id) {
 
     # the onset-to-isolation delay in either mode, Basic or Advanced (see
     # delay_fields())
-    onset_to_isolation <- reactive(delay_input_sampler(input, "onset_to_isolation"))
+    onset_to_isolation <-
+      reactive(delay_input_sampler(input, "onset_to_isolation"))
 
     # asymptomatic offspring, only used when the advanced UI toggle is enabled
     # (named to avoid confusion with input$asymptomatic, the % asymptomatic)
@@ -232,7 +249,11 @@ tracing_effectiveness_server <- function(id) {
       req(!is.na(input$asymptomatic_r0), input$asymptomatic_r0 >= 0)
       if (input$asymptomatic_offspring_distribution == "nbinom") {
         req(!is.na(input$asymptomatic_disp), input$asymptomatic_disp > 0)
-        \(n) rnbinom(n = n, mu = input$asymptomatic_r0, size = input$asymptomatic_disp)
+        \(n) {
+          rnbinom(
+            n = n, mu = input$asymptomatic_r0, size = input$asymptomatic_disp
+          )
+        }
       } else if (input$asymptomatic_offspring_distribution == "pois") {
         \(n) rpois(n = n, lambda = input$asymptomatic_r0)
       } else if (input$asymptomatic_offspring_distribution == "geom") {
@@ -242,7 +263,7 @@ tracing_effectiveness_server <- function(id) {
 
     offspring <- reactive({
       if (isTRUE(input$transmissibility_ui == "advanced") &&
-          isTRUE(input$asymptomatic_transmissibility_different)) {
+            isTRUE(input$asymptomatic_transmissibility_different)) {
         offspring_opts(
           community = community(),
           isolated = isolated(),
@@ -262,15 +283,25 @@ tracing_effectiveness_server <- function(id) {
 
     loading <- tagList(
       spin_hexdots(),
-      h3("Running contact tracing sweep.", style = "color: #000080; margin-top: 40px;")
+      h3(
+        "Running contact tracing sweep.",
+        style = "color: #000080; margin-top: 40px;"
+      )
     )
 
     # UI collects percentages; convert the swept values to proportions (0-1)
     # for the model. Held as a reactive because the confirmation modal needs the
     # number of tracing levels to size the job before the sweep is run.
     tracing_seq <- reactive({
-      req(!is.na(input$symptomatic_traced_from), !is.na(input$symptomatic_traced_to), !is.na(input$symptomatic_traced_by))
-      req(input$symptomatic_traced_from >= 0, input$symptomatic_traced_to <= 100)
+      req(
+        !is.na(input$symptomatic_traced_from),
+        !is.na(input$symptomatic_traced_to),
+        !is.na(input$symptomatic_traced_by)
+      )
+      req(
+        input$symptomatic_traced_from >= 0,
+        input$symptomatic_traced_to <= 100
+      )
       req(input$symptomatic_traced_from <= input$symptomatic_traced_to)
       req(input$symptomatic_traced_by > 0)
       seq(
@@ -298,7 +329,8 @@ tracing_effectiveness_server <- function(id) {
           delays = delays(),
           event_probs = event_prob_opts(
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
             # the sweep's total cost is the sum over its levels, so price it at
             # their mean rather than at either end
             symptomatic_traced = npi_activation(
@@ -311,7 +343,10 @@ tracing_effectiveness_server <- function(id) {
               input$test_sensitivity, input$npi_activation_day
             )
           ),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
       })
       if (seconds > RUNTIME_WARN_SECONDS) {
@@ -334,7 +369,10 @@ tracing_effectiveness_server <- function(id) {
       req(input$replicates >= 1, input$initial_cases >= 1)
       req(input$cap_max_days >= 1, input$cap_cases >= 1)
       req(input$asymptomatic >= 0, input$asymptomatic <= 100)
-      req(input$presymptomatic_transmission >= 0, input$presymptomatic_transmission <= 100)
+      req(
+        input$presymptomatic_transmission >= 0,
+        input$presymptomatic_transmission <= 100
+      )
       req(input$test_sensitivity >= 0, input$test_sensitivity <= 1)
       req(!is.na(input$npi_activation_day), input$npi_activation_day >= 0)
 
@@ -372,8 +410,10 @@ tracing_effectiveness_server <- function(id) {
           event_probs = event_prob_opts(
             # UI collects percentages; the model expects proportions (0-1)
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
-            # gate the swept value so NPIs only activate from `npi_activation_day`
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
+            # gate the swept value so NPIs only activate from
+            # `npi_activation_day`
             symptomatic_traced = npi_activation(p, input$npi_activation_day)
           ),
           interventions = intervention_opts(
@@ -382,7 +422,10 @@ tracing_effectiveness_server <- function(id) {
               input$test_sensitivity, input$npi_activation_day
             )
           ),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
         # `effective_r0` is constant across weeks within each replicate;
         # take it once per `sim` then compute quantile summaries.
@@ -413,8 +456,18 @@ tracing_effectiveness_server <- function(id) {
         # plot tracing_pct and control_pct as %
         tracing_pct = tracing_seq() * 100,
         control_pct = vapply(per_scenario, `[[`, numeric(1), "pcontrol") * 100,
-        lwr_control_pct = vapply(per_scenario, `[[`, numeric(1), "lwr_control") * 100,
-        upr_control_pct = vapply(per_scenario, `[[`, numeric(1), "upr_control") * 100,
+        lwr_control_pct = vapply(
+          per_scenario,
+          `[[`,
+          numeric(1),
+          "lwr_control"
+        ) * 100,
+        upr_control_pct = vapply(
+          per_scenario,
+          `[[`,
+          numeric(1),
+          "upr_control"
+        ) * 100,
         median_reff = vapply(per_scenario, `[[`, numeric(1), "median_reff"),
         lwr_reff = vapply(per_scenario, `[[`, numeric(1), "lwr_reff"),
         iqr_lwr_reff = vapply(per_scenario, `[[`, numeric(1), "iqr_lwr_reff"),
@@ -499,7 +552,12 @@ tracing_effectiveness_server <- function(id) {
       # on top of the lighter 95% interval
       chart$bands <- list(
         list(lower = "lwr", upper = "upr", label = "95%", opacity = 0.15),
-        list(lower = "iqr_lwr", upper = "iqr_upr", label = "IQR", opacity = 0.35)
+        list(
+          lower = "iqr_lwr",
+          upper = "iqr_upr",
+          label = "IQR",
+          opacity = 0.35
+        )
       )
       chart$hline <- 1
       session$sendCustomMessage("plotLineBands", chart)
@@ -532,7 +590,11 @@ tracing_effectiveness_server <- function(id) {
       # (outliers beyond the whiskers aren't drawn).
       # NA where no outbreak was controlled at that tracing level
       stats <- t(vapply(df$max_weekly_cases, function(v) {
-        if (length(v) == 0) rep(NA_real_, 5) else boxplot.stats(v)$stats
+        if (length(v) == 0) {
+          rep(NA_real_, 5)
+        } else {
+          boxplot.stats(v)$stats
+        }
       }, numeric(5)))
       chart$empty <- FALSE
       # the tracing levels that were simulated, one box each. Taken from the

@@ -33,8 +33,7 @@ delays_input <- function(ns,
 
   # Delay-type-specific display text (IDs are always delay_type-based, never
   # derived from these strings).
-  delay <- switch(
-    delay_type,
+  delay <- switch(delay_type,
     incubation = list(
       name = "incubation period",
       Name = "Incubation period",
@@ -55,8 +54,7 @@ delays_input <- function(ns,
 
   # Advanced Lognormal defaults: incubation defaults are per-pathogen (under
   # disease_x), onset-to-isolation defaults are top-level in PROPOSE_DEFAULTS.
-  defaults <- switch(
-    delay_type,
+  defaults <- switch(delay_type,
     incubation = list(
       meanlog = PROPOSE_DEFAULTS$disease_x$incubation_meanlog,
       sdlog = PROPOSE_DEFAULTS$disease_x$incubation_sdlog
@@ -90,186 +88,186 @@ delays_input <- function(ns,
 
   controls <- tagList(
 
-      # where the pathogen's incubation period comes from, above the mode
-      # toggle as it applies to both modes; filled by the page's server
-      # (onset-to-isolation is an intervention setting, so has no literature
-      # source)
-      if (delay_type == "incubation") {
-        uiOutput(iid("incubation_source"))
-      },
+    # where the pathogen's incubation period comes from, above the mode
+    # toggle as it applies to both modes; filled by the page's server
+    # (onset-to-isolation is an intervention setting, so has no literature
+    # source)
+    if (delay_type == "incubation") {
+      uiOutput(iid("incubation_source"))
+    },
 
-      # basic or advanced UI options
-      radioButtons(
-        inputId = iid(paste0(delay_type, "_ui")),
-        label = "User mode",
-        choices = list(
-          "Basic" = "basic",
-          "Advanced" = "advanced"
-        )
-      ),
+    # basic or advanced UI options
+    radioButtons(
+      inputId = iid(paste0(delay_type, "_ui")),
+      label = "User mode",
+      choices = list(
+        "Basic" = "basic",
+        "Advanced" = "advanced"
+      )
+    ),
 
-      # basic delay UI
-      conditionalPanel(
-        condition = ui_is("basic"),
-        numericInput(
-          iid(paste0("basic_", delay_type, "_mean")),
-          label = tagList(
-            paste0("Average ", delay$name, " (days)"),
-            tooltip(bs_icon("info-circle"), delay$mean_tip)
-          ),
-          value = basic_mean_default,
-          min = 0
+    # basic delay UI
+    conditionalPanel(
+      condition = ui_is("basic"),
+      numericInput(
+        iid(paste0("basic_", delay_type, "_mean")),
+        label = tagList(
+          paste0("Average ", delay$name, " (days)"),
+          tooltip(bs_icon("info-circle"), delay$mean_tip)
         ),
-        radioButtons(
-          inputId = iid(paste0("basic_", delay_type, "_variability")),
-          label = tagList(
-            paste(delay$Name, "variability"),
-            tooltip(
-              bs_icon("info-circle"),
-              paste(
-                sprintf(
-                  "How much the %s varies between individuals. Higher
+        value = basic_mean_default,
+        min = 0
+      ),
+      radioButtons(
+        inputId = iid(paste0("basic_", delay_type, "_variability")),
+        label = tagList(
+          paste(delay$Name, "variability"),
+          tooltip(
+            bs_icon("info-circle"),
+            paste(
+              sprintf(
+                "How much the %s varies between individuals. Higher
                   variability gives a longer tail, where some cases take much
                   longer than the average. Low, moderate and high set the shape
                   of a Gamma distribution with the average above: low
                   (near-symmetric), moderate, and high (long-tailed).",
-                  delay$name
-                ),
-                  "Default uses the selected pathogen's default distribution
+                delay$name
+              ),
+              "Default uses the selected pathogen's default distribution
                   (its published estimate where one is available), with the
                   average above."
-              )
             )
-          ),
-          choices = list(
-            # the delay's default distribution (for the incubation period, the
-            # selected pathogen's own, so a pathogen's published estimate can be
-            # used in the Basic mode), so the Basic and Advanced modes start on
-            # the same distribution
-            "Default" = "default",
-            "Low variability" = "low",
-            "Moderate variability" = "moderate",
-            "High variability" = "high"
-          ),
-          selected = "default"
-        ),
-        ns = ns
-      ),
-
-      # advanced delay UI
-      conditionalPanel(
-        condition = ui_is("advanced"),
-        selectInput(
-          inputId = iid(paste0(delay_type, "_distribution")),
-          label = tagList(
-            paste(delay$Name, "distribution"),
-            tooltip(
-              bs_icon("info-circle"),
-              paste(
-                delay$tip,
-                "Select the parametric distribution used to model this delay.
-                Lognormal, Gamma, and Weibull are all right-skewed distributions
-                commonly used to model this delay."
-              )
-            )
-          ),
-          choices = list(
-            "Lognormal" = "lnorm",
-            "Gamma" = "gamma",
-            "Weibull" = "weibull"
           )
         ),
-        conditionalPanel(
-          condition = dist_is("lnorm"),
-          numericInput(
-            iid(paste0(delay_type, "_meanlog")),
-            label = tagList(
-              paste(delay$Name, "meanlog"),
-              tooltip(
-                bs_icon("info-circle"),
-                sprintf(
-                  "The mean of the %s on the natural-log scale (a parameter of
+        choices = list(
+          # the delay's default distribution (for the incubation period, the
+          # selected pathogen's own, so a pathogen's published estimate can be
+          # used in the Basic mode), so the Basic and Advanced modes start on
+          # the same distribution
+          "Default" = "default",
+          "Low variability" = "low",
+          "Moderate variability" = "moderate",
+          "High variability" = "high"
+        ),
+        selected = "default"
+      ),
+      ns = ns
+    ),
+
+    # advanced delay UI
+    conditionalPanel(
+      condition = ui_is("advanced"),
+      selectInput(
+        inputId = iid(paste0(delay_type, "_distribution")),
+        label = tagList(
+          paste(delay$Name, "distribution"),
+          tooltip(
+            bs_icon("info-circle"),
+            paste(
+              delay$tip,
+              "Select the parametric distribution used to model this delay.
+                Lognormal, Gamma, and Weibull are all right-skewed distributions
+                commonly used to model this delay."
+            )
+          )
+        ),
+        choices = list(
+          "Lognormal" = "lnorm",
+          "Gamma" = "gamma",
+          "Weibull" = "weibull"
+        )
+      ),
+      conditionalPanel(
+        condition = dist_is("lnorm"),
+        numericInput(
+          iid(paste0(delay_type, "_meanlog")),
+          label = tagList(
+            paste(delay$Name, "meanlog"),
+            tooltip(
+              bs_icon("info-circle"),
+              sprintf(
+                "The mean of the %s on the natural-log scale (a parameter of
                   the Lognormal distribution). Note that the mean of the %s
                   itself is exp(meanlog + sdlog^2 / 2), not exp(meanlog).",
-                  delay$name, delay$name
-                )
+                delay$name, delay$name
               )
-            ),
-            value = defaults$meanlog
+            )
           ),
-          numericInput(
-            iid(paste0(delay_type, "_sdlog")),
-            label = tagList(
-              paste(delay$Name, "sdlog"),
-              tooltip(
-                bs_icon("info-circle"),
-                sprintf(
-                  "The standard deviation of the %s on the natural-log scale
+          value = defaults$meanlog
+        ),
+        numericInput(
+          iid(paste0(delay_type, "_sdlog")),
+          label = tagList(
+            paste(delay$Name, "sdlog"),
+            tooltip(
+              bs_icon("info-circle"),
+              sprintf(
+                "The standard deviation of the %s on the natural-log scale
                   (a parameter of the Lognormal distribution). Larger values
                   produce a more dispersed distribution with a heavier right
                   tail.",
-                  delay$name
-                )
+                delay$name
               )
-            ),
-            value = defaults$sdlog
+            )
           ),
-          ns = ns
-        ),
-        conditionalPanel(
-          condition = dist_is("gamma"),
-          numericInput(
-            iid(paste0(delay_type, "_shape")),
-            label = tagList(
-              paste(delay$Name, "shape"),
-              tooltip(
-                bs_icon("info-circle"),
-                shape_tip("Gamma", delay$name)
-              )
-            ),
-            value = 2
-          ),
-          numericInput(
-            iid(paste0(delay_type, "_scale")),
-            label = tagList(
-              paste(delay$Name, "scale"),
-              tooltip(
-                bs_icon("info-circle"),
-                scale_tip("Gamma", delay$name)
-              )
-            ),
-            value = 1
-          ),
-          ns = ns
-        ),
-        conditionalPanel(
-          condition = dist_is("weibull"),
-          numericInput(
-            iid(paste0(delay_type, "_shape")),
-            label = tagList(
-              paste(delay$Name, "shape"),
-              tooltip(
-                bs_icon("info-circle"),
-                shape_tip("Weibull", delay$name)
-              )
-            ),
-            value = 2
-          ),
-          numericInput(
-            iid(paste0(delay_type, "_scale")),
-            label = tagList(
-              paste(delay$Name, "scale"),
-              tooltip(
-                bs_icon("info-circle"),
-                scale_tip("Weibull", delay$name)
-              )
-            ),
-            value = 1
-          ),
-          ns = ns
+          value = defaults$sdlog
         ),
         ns = ns
-      )
+      ),
+      conditionalPanel(
+        condition = dist_is("gamma"),
+        numericInput(
+          iid(paste0(delay_type, "_shape")),
+          label = tagList(
+            paste(delay$Name, "shape"),
+            tooltip(
+              bs_icon("info-circle"),
+              shape_tip("Gamma", delay$name)
+            )
+          ),
+          value = 2
+        ),
+        numericInput(
+          iid(paste0(delay_type, "_scale")),
+          label = tagList(
+            paste(delay$Name, "scale"),
+            tooltip(
+              bs_icon("info-circle"),
+              scale_tip("Gamma", delay$name)
+            )
+          ),
+          value = 1
+        ),
+        ns = ns
+      ),
+      conditionalPanel(
+        condition = dist_is("weibull"),
+        numericInput(
+          iid(paste0(delay_type, "_shape")),
+          label = tagList(
+            paste(delay$Name, "shape"),
+            tooltip(
+              bs_icon("info-circle"),
+              shape_tip("Weibull", delay$name)
+            )
+          ),
+          value = 2
+        ),
+        numericInput(
+          iid(paste0(delay_type, "_scale")),
+          label = tagList(
+            paste(delay$Name, "scale"),
+            tooltip(
+              bs_icon("info-circle"),
+              scale_tip("Weibull", delay$name)
+            )
+          ),
+          value = 1
+        ),
+        ns = ns
+      ),
+      ns = ns
+    )
   )
 
   if (!accordion) {
@@ -324,7 +322,8 @@ NULL
 incubation_source_ui <- function(input) {
   req(input$incubation_ui, input$incubation_distribution)
   source_ui(
-    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation,
+    citation =
+      PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation,
     matches = incubation_matches_preset(input, input$pathogen_defaults)
   )
 }
@@ -335,7 +334,8 @@ incubation_caption_source_ui <- function(input) {
   req(input$incubation_ui, input$incubation_distribution)
   caption_source_ui(
     pathogen = PATHOGEN_LABELS[[input$pathogen_defaults]],
-    citation = PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation,
+    citation =
+      PROPOSE_DEFAULTS[[input$pathogen_defaults]]$incubation_source$citation,
     matches = incubation_matches_preset(input, input$pathogen_defaults)
   )
 }

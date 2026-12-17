@@ -67,13 +67,15 @@ contact_tracing_seq_input <- function(ns, from, to, by, ...) {
 #' @keywords internal
 #' @importFrom shiny observeEvent req
 #' @importFrom shinyFeedback hideFeedback showFeedbackDanger
+# nolint next: object_length_linter.
 contact_tracing_feedback_server <- function(input) {
   observeEvent(input$symptomatic_traced, {
     req(!is.na(input$symptomatic_traced))
     if (input$symptomatic_traced < 0 || input$symptomatic_traced > 100) {
       showFeedbackDanger(
         "symptomatic_traced",
-        text = "Error: Percentage of symptomatic contacts traced must be between 0 and 100."
+        text = "Error: Percentage of symptomatic contacts traced must be between
+          0 and 100."
       )
     } else {
       hideFeedback("symptomatic_traced")
@@ -93,10 +95,12 @@ contact_tracing_feedback_server <- function(input) {
 #' @keywords internal
 #' @importFrom shiny observeEvent req
 #' @importFrom shinyFeedback hideFeedback showFeedbackDanger
+# nolint next: object_length_linter.
 contact_tracing_seq_feedback_server <- function(input) {
   observeEvent(input$symptomatic_traced_from, {
     req(!is.na(input$symptomatic_traced_from))
-    if (input$symptomatic_traced_from < 0 || input$symptomatic_traced_from > 100) {
+    if (input$symptomatic_traced_from < 0 ||
+          input$symptomatic_traced_from > 100) {
       showFeedbackDanger(
         "symptomatic_traced_from",
         text = "Error: 'From' must be between 0 and 100."
@@ -113,7 +117,7 @@ contact_tracing_seq_feedback_server <- function(input) {
         text = "Error: 'To' must be between 0 and 100."
       )
     } else if (!is.na(input$symptomatic_traced_from) &&
-               input$symptomatic_traced_to < input$symptomatic_traced_from) {
+                 input$symptomatic_traced_to < input$symptomatic_traced_from) {
       showFeedbackDanger(
         "symptomatic_traced_to",
         text = "Error: 'To' must be greater than or equal to 'From'."

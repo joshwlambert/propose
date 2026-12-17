@@ -7,8 +7,8 @@
 estimate_runtime(n_sims, probe = NULL)
 }
 \arguments{
-\item{n_sims}{A \code{numeric} scalar: the total number of outbreak simulations the
-analysis will run.}
+\item{n_sims}{A \code{numeric} scalar: the total number of outbreak simulations
+the analysis will run.}
 
 \item{probe}{An optional \code{function} of one argument \code{n}, as taken by
 \code{\link[=measure_seconds_per_sim]{measure_seconds_per_sim()}}. When \code{NULL} the fixed constant is used.}

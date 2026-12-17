@@ -263,8 +263,10 @@ sweep_levels <- function(x, suffix = "%") {
   } else {
     paste(
       "over",
-      paste(paste(values[-length(values)], collapse = ", "), "and",
-            values[length(values)])
+      paste(
+        paste(values[-length(values)], collapse = ", "), "and",
+        values[length(values)]
+      )
     )
   }
 }
@@ -478,14 +480,14 @@ export_references <- function(inputs, page = character()) {
   defaults <- PROPOSE_DEFAULTS[[pathogen]]
   sources <- list()
   if (!is.null(defaults$offspring_source) &&
-      offspring_matches_preset(inputs, pathogen)) {
+        offspring_matches_preset(inputs, pathogen)) {
     sources <- c(sources, list(list(
       params = c("community_r0", "community_disp"),
       citation = defaults$offspring_source$citation
     )))
   }
   if (!is.null(defaults$incubation_source) &&
-      incubation_matches_preset(inputs, pathogen)) {
+        incubation_matches_preset(inputs, pathogen)) {
     sources <- c(sources, list(list(
       params = c("incubation_par1", "incubation_par2"),
       citation = defaults$incubation_source$citation
@@ -498,7 +500,8 @@ export_references <- function(inputs, page = character()) {
   studies <- unique(dois)
   citations <- integer()
   for (source in sources) {
-    citations[source$params] <- length(references) + match(source$citation$doi, studies)
+    citations[source$params] <-
+      length(references) + match(source$citation$doi, studies)
   }
   sources_html <- vapply(studies, function(doi) {
     format(as_bibentry(sources[[match(doi, dois)]]$citation), style = "html")
@@ -728,7 +731,10 @@ export_distribution_charts <- function(inputs, params) {
 #' row per parameter. A swept parameter's value describes its levels, e.g.
 #' "Varied from 0% to 100% in steps of 20%" (see [sweep_levels()]).
 #' @keywords internal
-export_params_table <- function(params, pathogen, sweep = NULL, citations = NULL) {
+export_params_table <- function(params,
+                                pathogen,
+                                sweep = NULL,
+                                citations = NULL) {
   value <- vapply(names(params), function(nm) {
     x <- params[[nm]]
     if (!is.null(sweep[[nm]])) {

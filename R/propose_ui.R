@@ -1,12 +1,12 @@
 #' The ***propose*** user interface
 #'
 #' @description
-#' Builds the app's navbar UI. With `static_home = TRUE` it builds the same navbar
-#' and Home tab with every other page left empty: that version is rendered to
-#' static HTML at build time and served as the site's static Home page
-#' (`index.html`), which shows instantly and starts the full app in the
-#' background (see `www/home.js`). Building both from this one function
-#' keeps the static Home page identical to the app's Home tab.
+#' Builds the app's navbar UI. With `static_home = TRUE` it builds the same
+#' navbar and Home tab with every other page left empty: that version is
+#' rendered to static HTML at build time and served as the site's static Home
+#' page (`index.html`), which shows instantly and starts the full app in the
+#' background (see `www/home.js`). Building both from this one function keeps
+#' the static Home page identical to the app's Home tab.
 #'
 #' @param static_home A `logical` scalar: `FALSE` (default) for the app, `TRUE`
 #' for the static Home page.
@@ -43,33 +43,27 @@ propose_ui <- function(static_home = FALSE) {
         class = "bg-light p-5 rounded-lg m-3 text-center",
         img(
           src = "hex_logo.png",
-          style = "height: 180px; margin-bottom: 2rem; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));"
+          style = "height: 180px; margin-bottom: 2rem; filter: drop-shadow(0 5px
+            15px rgba(0,0,0,0.1));"
         ),
         h1("Control Pandemics Early", class = "display-4"),
         p(
           propose_name(),
-          " is a web interface for modelling targeted individual-level interventions for infectious disease outbreak control.",
+          " is a web interface for modelling targeted individual-level
+            interventions for infectious disease outbreak control.",
           class = "lead"
         ),
         hr(class = "my-4"),
         br(),
         # two entry points to Explore and Compage pages
-        tags$head(tags$style(HTML("
-          .home-cta {
-            background-color: transparent;
-            color: #000080;
-            border: 2px solid #000080;
-            padding: 8px 28px;
-            transition: background-color .15s ease-in-out, color .15s ease-in-out;
-          }
-          .home-cta:hover,
-          .home-cta:focus {
-            background-color: #000080;
-            color: #fff;
-          }
-        "))),
+        tags$head(tags$style(HTML(" .home-cta { background-color: transparent;
+          color: #000080; border: 2px solid #000080; padding: 8px 28px;
+          transition: background-color .15s ease-in-out, color .15s ease-in-out;
+          } .home-cta:hover, .home-cta:focus { background-color: #000080; color:
+          #fff; } "))),
         div(
-          class = "d-flex justify-content-center align-items-center flex-wrap gap-3",
+          class = "d-flex justify-content-center align-items-center flex-wrap
+            gap-3",
           actionButton(
             "go_explore",
             "Start Exploring",
@@ -84,16 +78,19 @@ propose_ui <- function(static_home = FALSE) {
       ),
       # Feature Cards
       layout_column_wrap(
-        width = 1/2,
+        width = 1 / 2,
         card(
           card_header(bs_icon("shield-check"), "Built by epidemiologists"),
-          tags$p("Built by epidemiologists with experience working on: COVID-19, Ebola, Mpox and more."),
-          tags$p("The simulation model has been peer-reviewed and was used to inform the COVID-19 response.")
+          tags$p("Built by epidemiologists with experience working on: COVID-19,
+            Ebola, Mpox and more."),
+          tags$p("The simulation model has been peer-reviewed and was used to
+            inform the COVID-19 response.")
         ),
         card(
           card_header(bs_icon("graph-up"), "Gain Insights"),
           tags$p(
-            "Out of the box structured analyses and visualisations provided in ",
+            "Out of the box structured analyses and visualisations provided
+            in ",
             propose_name(),
             " enable quick scientific and policy-relevant insights"
           )
@@ -101,16 +98,10 @@ propose_ui <- function(static_home = FALSE) {
       ),
       # Docs banner
       tags$div(
-        style = "background: linear-gradient(90deg, #000080 0%, #3949ab 50%, #5c6bc0 100%);
-                 color: white;
-                 padding: 3rem 2rem;
-                 margin-top: 3rem;
-                 display: flex;
-                 align-items: center;
-                 justify-content: center;
-                 gap: 1.5rem;
-                 flex-wrap: wrap;
-                 text-align: center;",
+        style = "background: linear-gradient(90deg, #000080 0%, #3949ab 50%,
+                 #5c6bc0 100%); color: white; padding: 3rem 2rem; margin-top:
+                 3rem; display: flex; align-items: center; justify-content:
+                 center; gap: 1.5rem; flex-wrap: wrap; text-align: center;",
         bs_icon("book", size = "3rem"),
         tags$div(
           style = "text-align: left;",
@@ -122,7 +113,8 @@ propose_ui <- function(static_home = FALSE) {
           actionLink(
             "go_manual",
             tagList("Read the manual ", bs_icon("arrow-right")),
-            style = "color: white; font-weight: 600; font-size: 1.1rem; text-decoration: underline;"
+            style = "color: white; font-weight: 600; font-size: 1.1rem;
+              text-decoration: underline;"
           )
         )
       ),
@@ -148,7 +140,10 @@ propose_ui <- function(static_home = FALSE) {
           tagList(
             bs_icon("people", size = "3rem"),
             tags$span(
-              tagList("Effectiveness of contact tracing ", bs_icon("arrow-right")),
+              tagList(
+                "Effectiveness of contact tracing ",
+                bs_icon("arrow-right")
+              ),
               style = "font-weight: 600; font-size: 1.6rem;"
             )
           ),
@@ -210,19 +205,22 @@ propose_ui <- function(static_home = FALSE) {
                  text-align: center;",
         bs_icon("globe-americas", size = "3rem"),
         tags$p(
-          "Real-world targeted intervention strategies for infectious disease outbreaks",
+          "Real-world targeted intervention strategies for infectious disease
+            outbreaks",
           class = "mb-2",
           style = "font-size: 1.25rem; font-weight: 300; max-width: 700px;"
         ),
         actionLink(
           "go_case_singapore",
           tagList("Singapore COVID-19 ", bs_icon("arrow-right")),
-          style = "color: white; font-weight: 600; font-size: 1.1rem; text-decoration: underline;"
+          style = "color: white; font-weight: 600; font-size: 1.1rem;
+            text-decoration: underline;"
         ),
         actionLink(
           "go_case_england",
           tagList("England COVID-19 ", bs_icon("arrow-right")),
-          style = "color: white; font-weight: 600; font-size: 1.1rem; text-decoration: underline;"
+          style = "color: white; font-weight: 600; font-size: 1.1rem;
+            text-decoration: underline;"
         )
       )
     ),
@@ -255,7 +253,12 @@ propose_ui <- function(static_home = FALSE) {
     nav_menu(
       title = "Docs",
       icon = bs_icon("book"),
-      nav_item(tags$h6(tags$b(tags$em("propose"), " documentation"), class = "dropdown-header")),
+      nav_item(
+        tags$h6(
+          tags$b(tags$em("propose"), " documentation"),
+          class = "dropdown-header"
+        )
+      ),
       nav_item(tags$hr(class = "dropdown-divider")),
       nav_panel(
         title = tagList(propose_name(), " manual"),
@@ -267,14 +270,22 @@ propose_ui <- function(static_home = FALSE) {
       nav_item(tags$hr(class = "dropdown-divider")),
       nav_panel(
         title = "COVID-19 Singapore",
-        if (!static_home) case_study_ui("case_singapore", "covid_singapore.html")
+        if (!static_home) case_study_ui(
+          "case_singapore",
+          "covid_singapore.html"
+        )
       ),
       nav_panel(
         title = "COVID-19 England",
         if (!static_home) case_study_ui("case_england", "covid_england.html")
       ),
       nav_item(tags$hr(class = "dropdown-divider")),
-      nav_item(tags$h6(tags$b(ringbp_name(), " documentation"), class = "dropdown-header")),
+      nav_item(
+        tags$h6(
+          tags$b(ringbp_name(), " documentation"),
+          class = "dropdown-header"
+        )
+      ),
       nav_item(tags$hr(class = "dropdown-divider")),
       nav_panel(
         title = tagList(ringbp_name(), " vignettes"),
@@ -308,7 +319,8 @@ propose_ui <- function(static_home = FALSE) {
       if (!static_home) contact_ui("contact")
     ),
     footer = tags$div(
-      style = "padding: 20px; border-top: 1px solid #eee; margin-top: 50px; text-align: center; color: #888;",
+      style = "padding: 20px; border-top: 1px solid #eee; margin-top: 50px;
+        text-align: center; color: #888;",
       tags$p("© 2026 ", propose_name(), " project."),
       tags$p("Powered by ", ringbp_name()),
       tags$a(

@@ -45,8 +45,6 @@ docs_link_card <- function(title, description, href) {
 #' @importFrom bslib layout_columns
 #' @importFrom bsicons bs_icon
 docs_ui <- function(id) {
-  ns <- NS(id)
-
   tagList(
     page_title("Documentation"),
 

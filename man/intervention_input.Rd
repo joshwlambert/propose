@@ -30,8 +30,8 @@ Renders the "Interventions" accordion. The onset-to-isolation delay
 in \code{\link[ringbp:intervention_opts]{ringbp::intervention_opts()}}), the test sensitivity input and the NPI
 activation day input are always included. The NPI activation day gates the
 time-varying \code{symptomatic_traced} and \code{test_sensitivity} model arguments via
-\code{\link[=npi_activation]{npi_activation()}} in the consuming module. The other controls are composed via
-flags so each page can show only the intervention inputs it needs:
+\code{\link[=npi_activation]{npi_activation()}} in the consuming module. The other controls are composed
+via flags so each page can show only the intervention inputs it needs:
 \itemize{
 \item \code{contact_tracing = TRUE} adds the single contact tracing percentage input
 (the \code{symptomatic_traced} argument in \code{\link[ringbp:event_prob_opts]{ringbp::event_prob_opts()}}). Pages
@@ -40,8 +40,8 @@ that sweep contact tracing (e.g. the Tracing Effectiveness page) leave this
 \item \code{isolation_switch = TRUE} prepends a master \code{\link[bslib:input_switch]{bslib::input_switch()}}
 (\code{isolation_on}) and reveals the controls above (plus \code{quarantine}) only
 when it is on. When the switch is off, the consuming module overrides
-\code{onset_to_isolation} to a very large finite delay so no isolation (and hence
-no contact tracing) occurs.
+\code{onset_to_isolation} to a very large finite delay so no isolation (and
+hence no contact tracing) occurs.
 }
 }
 \keyword{internal}

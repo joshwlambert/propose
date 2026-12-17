@@ -100,7 +100,9 @@ offspring_dist_data <- function(input) {
     offspring_x_max(community_distribution, community_r0, community_disp),
     offspring_x_max(isolated_distribution, isolated_r0, isolated_disp),
     if (show_asymptomatic) {
-      offspring_x_max(asymptomatic_distribution, asymptomatic_r0, asymptomatic_disp)
+      offspring_x_max(
+        asymptomatic_distribution, asymptomatic_r0, asymptomatic_disp
+      )
     } else {
       0
     },
@@ -200,9 +202,9 @@ offspring_dist_message <- function(input) {
 #'
 #' Computes the incubation period probability density under the
 #' incubation period the inputs describe in either mode, Basic or Advanced
-#' (see [delay_fields()]), from 0 to its 99th percentile, for the incubation period
-#' plots. Uses [shiny::req()] to stop silently while inputs are missing or
-#' invalid.
+#' (see [delay_fields()]), from 0 to its 99th percentile, for the incubation
+#' period plots. Uses [shiny::req()] to stop silently while inputs are missing
+#' or invalid.
 #'
 #' @inheritParams offspring_dist_data
 #'
@@ -336,6 +338,7 @@ onset_to_isolation_dist_plot <- function(input,
 #'
 #' @return A `list` with elements `data`, `xlab`, `ylab` and `colour`.
 #' @keywords internal
+# nolint next: object_length_linter.
 onset_to_isolation_dist_message <- function(input,
                                             id_prefix = "",
                                             col = "#4682B4") {
@@ -351,9 +354,10 @@ onset_to_isolation_dist_message <- function(input,
 #'
 #' Compute the onset-to-isolation delay probability density the inputs
 #' describe, in either mode, Basic or Advanced (see [delay_density()]), for a
-#' single contact tracing strategy, reading the strategy's prefixed inputs. Reactive guards ([shiny::req()]) stop silently until the relevant
-#' inputs are valid, so this is intended to be called from within a reactive
-#' context, such as the [shiny::observe()] in [onset_to_isolation_dist_plot()].
+#' single contact tracing strategy, reading the strategy's prefixed inputs.
+#' Reactive guards ([shiny::req()]) stop silently until the relevant inputs are
+#' valid, so this is intended to be called from within a reactive context, such
+#' as the [shiny::observe()] in [onset_to_isolation_dist_plot()].
 #'
 #' @inheritParams onset_to_isolation_dist_plot
 #'
@@ -390,6 +394,7 @@ onset_to_isolation_density <- function(input, id_prefix = "") {
 #' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
 #' @importFrom shiny observe
+# nolint next: object_length_linter.
 onset_to_isolation_dist_plot_combined <- function(input,
                                                   session,
                                                   box,
@@ -462,7 +467,8 @@ presymptomatic_dist_data <- function(input) {
   # the proportion of transmission that occurs before symptom onset.
   # UI collects percentages; the model expects proportions (0-1).
   opts <- event_prob_opts(
-    asymptomatic = if (!is.na(input$asymptomatic)) input$asymptomatic / 100 else 0,
+    asymptomatic =
+      if (!is.na(input$asymptomatic)) input$asymptomatic / 100 else 0,
     presymptomatic_transmission = input$presymptomatic_transmission / 100,
     # symptomatic_traced doesn't influence the skew-normal alpha used below;
     # supply any value in [0, 1] to satisfy event_prob_opts()'s checks.

@@ -97,7 +97,8 @@ canonical_params <- function(vals) {
     onset_to_isolation_par1 = onset_to_isolation$par1,
     onset_to_isolation_par2 = onset_to_isolation$par2,
     asymptomatic_pct = as_num_scalar(vals$asymptomatic),
-    presymptomatic_transmission = as_num_scalar(vals$presymptomatic_transmission),
+    presymptomatic_transmission =
+      as_num_scalar(vals$presymptomatic_transmission),
     symptomatic_traced = interventions$symptomatic_traced,
     quarantine = interventions$quarantine,
     test_sensitivity = interventions$test_sensitivity,
@@ -133,7 +134,8 @@ offspring_settings <- function(vals) {
     isolated_r0 <- as_num_scalar(vals$basic_isolated_r0)
     if (identical(vals$basic_transmission_variability, "default")) {
       pathogen <- as_chr_scalar(vals$pathogen_defaults)
-      defaults <- if (pathogen %in% names(PATHOGEN_LABELS)) PROPOSE_DEFAULTS[[pathogen]]
+      defaults <-
+        if (pathogen %in% names(PATHOGEN_LABELS)) PROPOSE_DEFAULTS[[pathogen]]
       return(list(
         community = offspring_fields(
           defaults$community_offspring_distribution, community_r0,
@@ -156,7 +158,9 @@ offspring_settings <- function(vals) {
 
   list(
     community = offspring_fields(
-      vals$community_offspring_distribution, vals$community_r0, vals$community_disp
+      vals$community_offspring_distribution,
+      vals$community_r0,
+      vals$community_disp
     ),
     isolated = offspring_fields(
       vals$isolated_offspring_distribution, vals$isolated_r0, vals$isolated_disp
@@ -199,7 +203,8 @@ offspring_inputs <- function(input) {
     isolated_disp = input$isolated_disp,
     asymptomatic_transmissibility_different =
       input$asymptomatic_transmissibility_different,
-    asymptomatic_offspring_distribution = input$asymptomatic_offspring_distribution,
+    asymptomatic_offspring_distribution =
+      input$asymptomatic_offspring_distribution,
     asymptomatic_r0 = input$asymptomatic_r0,
     asymptomatic_disp = input$asymptomatic_disp
   )
@@ -280,7 +285,10 @@ offspring_fields <- function(distribution, r0, disp) {
   list(
     distribution = as_chr_scalar(distribution),
     r0 = as_num_scalar(r0),
-    disp = if (identical(distribution, "nbinom")) as_num_scalar(disp) else NA_real_
+    disp = if (identical(
+      distribution,
+      "nbinom"
+    )) as_num_scalar(disp) else NA_real_
   )
 }
 
@@ -419,9 +427,12 @@ preset_delay_fields <- function(pathogen, mean, delay_type = "incubation") {
   if (isTRUE(all.equal(mean, delay_summary(distribution, par1, par2)$mean))) {
     return(list(distribution = distribution, par1 = par1, par2 = par2))
   }
-  switch(
-    distribution,
-    lnorm = list(distribution = "lnorm", par1 = log(mean) - par2^2 / 2, par2 = par2),
+  switch(distribution,
+    lnorm = list(
+      distribution = "lnorm",
+      par1 = log(mean) - par2^2 / 2,
+      par2 = par2
+    ),
     gamma = list(distribution = "gamma", par1 = par1, par2 = mean / par1),
     weibull = list(
       distribution = "weibull", par1 = par1, par2 = mean / gamma(1 + 1 / par1)
@@ -450,7 +461,10 @@ preset_delay_fields <- function(pathogen, mean, delay_type = "incubation") {
 #' @keywords internal
 delay_inputs <- function(input, delay_type, id_prefix = "") {
   ids <- c(
-    paste0(delay_type, c("_ui", "_distribution", "_meanlog", "_sdlog", "_shape", "_scale")),
+    paste0(
+      delay_type,
+      c("_ui", "_distribution", "_meanlog", "_sdlog", "_shape", "_scale")
+    ),
     paste0("basic_", delay_type, c("_mean", "_variability"))
   )
   vals <- lapply(ids, function(id) input[[paste0(id_prefix, id)]])
@@ -577,7 +591,9 @@ validate_params <- function(params) {
   }
   # NA is meaningful (the parameter is inert), but NULL or NaN means an input
   # was blank or never registered
-  present <- function(x) !is.null(x) && length(x) == 1L && (is.na(x) || !is.nan(x))
+  present <- function(x) {
+    !is.null(x) && length(x) == 1L && (is.na(x) || !is.nan(x))
+  }
   # a finite, non-NA number; inert (NA) parameters are skipped by their caller
   number <- function(x) present(x) && !is.na(x) && is.finite(x)
   # dispersion is the one parameter for which an infinite value is meaningful,
@@ -587,12 +603,12 @@ validate_params <- function(params) {
   # finite.
   dispersion <- function(x) present(x) && !is.na(x) && x > 0
   # dispersion is required exactly when the offspring distribution is Negative
-  # Binomial. Keying off the distribution rather than off `!is.na(disp)` matters:
-  # canonical parameters use NA both for "inert" (the Poisson and Geometric
-  # distributions have no dispersion) and for "the user left the box blank", and
-  # only the first of those should be skipped. Skipping both let a blank
-  # dispersion reach rnbinom(size = NA), which returns NaN and fails inside
-  # {ringbp} with an opaque message about `community`.
+  # Binomial. Keying off the distribution rather than off `!is.na(disp)`
+  # matters: canonical parameters use NA both for "inert" (the Poisson and
+  # Geometric distributions have no dispersion) and for "the user left the box
+  # blank", and only the first of those should be skipped. Skipping both let a
+  # blank dispersion reach rnbinom(size = NA), which returns NaN and fails
+  # inside {ringbp} with an opaque message about `community`.
   check_dispersion <- function(distribution, value, setting) {
     if (!identical(distribution, "nbinom")) {
       return(invisible(NULL))
@@ -603,48 +619,77 @@ validate_params <- function(params) {
     )
   }
 
-  check(number(params$community_r0) && params$community_r0 >= 0,
-        "Community R0 must be a number and cannot be negative.")
-  check(number(params$isolated_r0) && params$isolated_r0 >= 0,
-        "Isolated R0 must be a number and cannot be negative.")
-  check_dispersion(params$community_distribution, params$community_disp, "Community")
-  check_dispersion(params$isolated_distribution, params$isolated_disp, "Isolated")
+  check(
+    number(params$community_r0) && params$community_r0 >= 0,
+    "Community R0 must be a number and cannot be negative."
+  )
+  check(
+    number(params$isolated_r0) && params$isolated_r0 >= 0,
+    "Isolated R0 must be a number and cannot be negative."
+  )
+  check_dispersion(
+    params$community_distribution,
+    params$community_disp,
+    "Community"
+  )
+  check_dispersion(
+    params$isolated_distribution,
+    params$isolated_disp,
+    "Isolated"
+  )
   if (!is.na(params$asymptomatic_distribution)) {
-    check(number(params$asymptomatic_r0) && params$asymptomatic_r0 >= 0,
-          "Asymptomatic R0 must be a number and cannot be negative.")
+    check(
+      number(params$asymptomatic_r0) && params$asymptomatic_r0 >= 0,
+      "Asymptomatic R0 must be a number and cannot be negative."
+    )
     check_dispersion(
       params$asymptomatic_distribution, params$asymptomatic_disp, "Asymptomatic"
     )
   }
   # a Lognormal's meanlog (par1) can be any number: 0 or below just means a
   # median of 1 day or less. Every other delay parameter must be positive.
-  check(number(params$incubation_par1) &&
-          (identical(params$incubation_distribution, "lnorm") ||
-             params$incubation_par1 > 0) &&
-          number(params$incubation_par2) && params$incubation_par2 > 0,
-        "The incubation period parameters must be greater than 0, except a Lognormal meanlog, which can be any number.")
+  check(
+    number(params$incubation_par1) &&
+      (identical(params$incubation_distribution, "lnorm") ||
+         params$incubation_par1 > 0) &&
+      number(params$incubation_par2) && params$incubation_par2 > 0,
+    "The incubation period parameters must be greater than 0, except a Lognormal
+      meanlog, which can be any number."
+  )
   if (isTRUE(params$isolation_on)) {
-    check(number(params$onset_to_isolation_par1) &&
-            params$onset_to_isolation_par1 > 0 &&
-            number(params$onset_to_isolation_par2) &&
-            params$onset_to_isolation_par2 > 0,
-          "The onset-to-isolation delay parameters must be greater than 0.")
-    check(number(params$symptomatic_traced) && params$symptomatic_traced >= 0 &&
-            params$symptomatic_traced <= 100,
-          "The percentage of contacts traced must be between 0 and 100.")
-    check(number(params$test_sensitivity) && params$test_sensitivity >= 0 &&
-            params$test_sensitivity <= 1,
-          "Test sensitivity must be between 0 and 1.")
-    check(number(params$npi_activation_day) && params$npi_activation_day >= 0,
-          "The NPI activation day cannot be negative.")
+    check(
+      number(params$onset_to_isolation_par1) &&
+        params$onset_to_isolation_par1 > 0 &&
+        number(params$onset_to_isolation_par2) &&
+        params$onset_to_isolation_par2 > 0,
+      "The onset-to-isolation delay parameters must be greater than 0."
+    )
+    check(
+      number(params$symptomatic_traced) && params$symptomatic_traced >= 0 &&
+        params$symptomatic_traced <= 100,
+      "The percentage of contacts traced must be between 0 and 100."
+    )
+    check(
+      number(params$test_sensitivity) && params$test_sensitivity >= 0 &&
+        params$test_sensitivity <= 1,
+      "Test sensitivity must be between 0 and 1."
+    )
+    check(
+      number(params$npi_activation_day) && params$npi_activation_day >= 0,
+      "The NPI activation day cannot be negative."
+    )
   }
-  check(number(params$asymptomatic_pct) && params$asymptomatic_pct >= 0 &&
-          params$asymptomatic_pct <= 100,
-        "The percentage of asymptomatic cases must be between 0 and 100.")
-  check(number(params$presymptomatic_transmission) &&
-          params$presymptomatic_transmission >= 0 &&
-          params$presymptomatic_transmission <= 100,
-        "The percentage of presymptomatic transmission must be between 0 and 100.")
+  check(
+    number(params$asymptomatic_pct) && params$asymptomatic_pct >= 0 &&
+      params$asymptomatic_pct <= 100,
+    "The percentage of asymptomatic cases must be between 0 and 100."
+  )
+  check(
+    number(params$presymptomatic_transmission) &&
+      params$presymptomatic_transmission >= 0 &&
+      params$presymptomatic_transmission <= 100,
+    "The percentage of presymptomatic transmission must be between 0 and 100."
+  )
 
   problems
 }
@@ -662,8 +707,7 @@ offspring_sampler <- function(distribution, r0, disp) {
   # resolve lazily on first call, following npi_activation()
   force(r0)
   force(disp)
-  switch(
-    distribution,
+  switch(distribution,
     nbinom = \(n) rnbinom(n = n, mu = r0, size = disp),
     pois = \(n) rpois(n = n, lambda = r0),
     geom = \(n) rgeom(n = n, prob = 1 / (1 + r0))
@@ -684,8 +728,7 @@ offspring_sampler <- function(distribution, r0, disp) {
 delay_sampler <- function(distribution, par1, par2) {
   force(par1)
   force(par2)
-  switch(
-    distribution,
+  switch(distribution,
     lnorm = \(n) rlnorm(n = n, meanlog = par1, sdlog = par2),
     gamma = \(n) rgamma(n = n, shape = par1, scale = par2),
     weibull = \(n) rweibull(n = n, shape = par1, scale = par2)
@@ -698,9 +741,9 @@ delay_sampler <- function(distribution, par1, par2) {
 #' Rebuilds the sampling closures from the snapshotted scalars and assembles
 #' the four option objects [ringbp::scenario_sim()] takes. Two conversions
 #' happen here, both matching the rest of the app: the UI collects percentages
-#' where the model expects proportions, and the time-varying `symptomatic_traced`
-#' and `test_sensitivity` arguments are wrapped by [npi_activation()] so they
-#' only apply from the NPI activation day onwards.
+#' where the model expects proportions, and the time-varying
+#' `symptomatic_traced` and `test_sensitivity` arguments are wrapped by
+#' [npi_activation()] so they only apply from the NPI activation day onwards.
 #'
 #' Parameters reported as `NA` (see [canonical]) are substituted with the value
 #' that makes them inert: no isolation within the simulation horizon
@@ -746,9 +789,12 @@ scenario_opts <- function(params) {
   }
 
   # inert when isolation is off: nothing is ever isolated, so nothing is traced
-  activation_day <- if (is.na(params$npi_activation_day)) 0 else params$npi_activation_day
-  traced <- if (is.na(params$symptomatic_traced)) 0 else params$symptomatic_traced / 100
-  sensitivity <- if (is.na(params$test_sensitivity)) 0 else params$test_sensitivity
+  activation_day <-
+    if (is.na(params$npi_activation_day)) 0 else params$npi_activation_day
+  traced <-
+    if (is.na(params$symptomatic_traced)) 0 else params$symptomatic_traced / 100
+  sensitivity <-
+    if (is.na(params$test_sensitivity)) 0 else params$test_sensitivity
 
   list(
     offspring = offspring,
@@ -832,7 +878,9 @@ format_param <- function(name, value) {
   if (is.character(value)) {
     return(unname(DISTRIBUTION_LABELS[value] %|NA|% value))
   }
-  pct <- c("asymptomatic_pct", "presymptomatic_transmission", "symptomatic_traced")
+  pct <- c(
+    "asymptomatic_pct", "presymptomatic_transmission", "symptomatic_traced"
+  )
   if (name %in% pct) {
     return(paste0(signif(value, digits = 3), "%"))
   }
@@ -853,7 +901,7 @@ format_param <- function(name, value) {
 #' @return `x`, with any `NA` elements replaced by the corresponding element of
 #' `y`.
 #' @keywords internal
-`%|NA|%` <- function(x, y) {
+`%|NA|%` <- function(x, y) { # nolint: object_name_linter
   ifelse(is.na(x), y, x)
 }
 
@@ -935,7 +983,7 @@ apply_params <- function(session, vals) {
   # but the pathogen selector is not restored (see RESTORE_SELECT_IDS), so
   # restore the distribution it resolved to in the Advanced mode instead
   if (identical(vals$incubation_ui, "basic") &&
-      identical(vals$basic_incubation_variability, "default")) {
+        identical(vals$basic_incubation_variability, "default")) {
     incubation <- delay_fields(vals, "incubation")
     vals$incubation_ui <- "advanced"
     vals$incubation_distribution <- incubation$distribution
@@ -950,7 +998,7 @@ apply_params <- function(session, vals) {
   # likewise a Basic "default" offspring distribution is the saved pathogen's,
   # so restore the distributions it resolved to in the Advanced mode
   if (identical(vals$transmissibility_ui, "basic") &&
-      identical(vals$basic_transmission_variability, "default")) {
+        identical(vals$basic_transmission_variability, "default")) {
     offspring <- offspring_settings(vals)
     vals$transmissibility_ui <- "advanced"
     vals$community_offspring_distribution <- offspring$community$distribution
@@ -958,8 +1006,12 @@ apply_params <- function(session, vals) {
     vals$isolated_offspring_distribution <- offspring$isolated$distribution
     vals$isolated_r0 <- offspring$isolated$r0
     vals$asymptomatic_transmissibility_different <- FALSE
-    if (!is.na(offspring$community$disp)) vals$community_disp <- offspring$community$disp
-    if (!is.na(offspring$isolated$disp)) vals$isolated_disp <- offspring$isolated$disp
+    if (!is.na(offspring$community$disp)) {
+      vals$community_disp <- offspring$community$disp
+    }
+    if (!is.na(offspring$isolated$disp)) {
+      vals$isolated_disp <- offspring$isolated$disp
+    }
   }
   set <- function(ids, update) {
     for (id in ids) {
@@ -1000,7 +1052,11 @@ apply_params <- function(session, vals) {
 #' @keywords internal
 param_label <- function(name, scenarios) {
   generic <- unname(PARAM_LABELS[[name]])
-  par_index <- switch(sub(".*_par", "", name), "1" = 1L, "2" = 2L, NULL)
+  par_index <- switch(sub(".*_par", "", name),
+    "1" = 1L,
+    "2" = 2L,
+    NULL
+  )
   if (is.null(par_index) || !grepl("_par[12]$", name)) {
     return(generic)
   }
@@ -1008,7 +1064,8 @@ param_label <- function(name, scenarios) {
     scenarios, `[[`, sub("_par[12]$", "_distribution", name)
   )))
   distributions <- distributions[!is.na(distributions)]
-  if (length(distributions) != 1L || !distributions %in% names(DELAY_PAR_NAMES)) {
+  if (length(distributions) != 1L ||
+        !distributions %in% names(DELAY_PAR_NAMES)) {
     return(generic)
   }
   sprintf(
@@ -1034,12 +1091,11 @@ param_label <- function(name, scenarios) {
 #' delay does not apply (see [canonical]).
 #' @keywords internal
 delay_summary <- function(distribution, par1, par2) {
-  if (is.null(distribution) || length(distribution) != 1L || is.na(distribution) ||
-      is.na(par1) || is.na(par2)) {
+  if (is.null(distribution) || length(distribution) != 1L ||
+        is.na(distribution) || is.na(par1) || is.na(par2)) {
     return(list(mean = NA_real_, sd = NA_real_))
   }
-  stats <- switch(
-    distribution,
+  stats <- switch(distribution,
     lnorm = convert_params_lnorm(meanlog = par1, sdlog = par2),
     gamma = convert_params_gamma(shape = par1, scale = par2),
     weibull = convert_params_weibull(shape = par1, scale = par2)
@@ -1133,7 +1189,8 @@ preset_params <- function(pathogen) {
 #' not apply.
 #' @keywords internal
 transmission_summary <- function(distribution, disp) {
-  if (is.null(distribution) || length(distribution) != 1L || is.na(distribution)) {
+  if (is.null(distribution) || length(distribution) != 1L ||
+        is.na(distribution)) {
     return(NA_character_)
   }
   if (!identical(distribution, "nbinom")) {
@@ -1208,7 +1265,9 @@ intervention_summary <- function(isolation_on, tracing) {
 #' @keywords internal
 scenario_summary <- function(params) {
   incubation <- delay_summary(
-    params$incubation_distribution, params$incubation_par1, params$incubation_par2
+    params$incubation_distribution,
+    params$incubation_par1,
+    params$incubation_par2
   )
   isolation_delay <- delay_summary(
     params$onset_to_isolation_distribution,
@@ -1250,15 +1309,15 @@ scenario_summary <- function(params) {
 #' @param params A canonical parameter list. See [canonical].
 #' @param pathogen A `character` string naming the pathogen preset the scenario
 #' was built from.
-#' @param fields A `character` vector of [scenario_summary()] fields to consider.
-#' Defaults to every field except the [SUMMARY_TIEBREAKERS].
+#' @param fields A `character` vector of [scenario_summary()] fields to
+#' consider. Defaults to every field except the [SUMMARY_TIEBREAKERS].
 #'
 #' @return A `character` vector of phrases, in the order they should appear in a
 #' name. Empty when the scenario is the preset untouched.
 #' @keywords internal
 scenario_terms <- function(params,
                            pathogen,
-                           fields = setdiff(names(SUMMARY_TERMS), SUMMARY_TIEBREAKERS)) {
+                           fields = setdiff(names(SUMMARY_TERMS), SUMMARY_TIEBREAKERS)) { # nolint: line_length_linter
   summary <- scenario_summary(params)
   reference <- scenario_summary(preset_params(pathogen))
 
@@ -1372,7 +1431,10 @@ scenario_names <- function(scenarios, pathogens) {
   }, integer(1))
 
   repeat {
-    short <- vapply(seq_along(scenarios), function(i) assemble(i, kept[i]), character(1))
+    short <- vapply(
+      seq_along(scenarios),
+      function(i) assemble(i, kept[i]), character(1)
+    )
     clashing <- short %in% short[duplicated(short)]
     extendable <- clashing & kept < available &
       vapply(
@@ -1391,7 +1453,9 @@ scenario_names <- function(scenarios, pathogens) {
   duplicates <- short %in% short[duplicated(short)]
   if (any(duplicates)) {
     ordinal <- cumsum(duplicates)
-    short[duplicates] <- sprintf("%s (%d)", short[duplicates], ordinal[duplicates])
+    short[duplicates] <- sprintf(
+      "%s (%d)", short[duplicates], ordinal[duplicates]
+    )
   }
   list(short = short, full = full)
 }

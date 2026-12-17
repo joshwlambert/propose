@@ -10,7 +10,7 @@ NO_ISOLATION_DELAY
 A very large finite onset-to-isolation delay, in days, used when the
 intervention (isolation) is switched off. \pkg{ringbp} rejects an infinite
 delay (see \code{ringbp:::check_dist_func()}), so isolation is
-instead pushed far beyond any simulation horizon (\code{cap_max_days}), which makes
-cases effectively never isolated while keeping \code{isolated_time} finite.
+instead pushed far beyond any simulation horizon (\code{cap_max_days}), which
+makes cases effectively never isolated while keeping \code{isolated_time} finite.
 }
 \keyword{internal}

@@ -8,8 +8,6 @@
 #' @importFrom bslib card card_body card_header layout_column_wrap
 #' @importFrom bsicons bs_icon
 contact_ui <- function(id) {
-  ns <- NS(id)
-
   tagList(
     page_title("Contact Us"),
 
@@ -21,11 +19,12 @@ contact_ui <- function(id) {
       ),
       card_body(
         markdown(
-          "* If you have general question about ***propose*** please email (<font color='orange'>left</font>).
-          * If you have a problem to report about ***propose*** please raise an
-          issue on GitHub (<font color='green'>centre</font>).
-          * If you would like to contribute to the project see instructions
-          (<font color='blue'>right</font>)"
+          "* If you have general question about ***propose*** please email
+            (<font color='orange'>left</font>).
+            * If you have a problem to report about ***propose*** please raise
+            an issue on GitHub (<font color='green'>centre</font>).
+            * If you would like to contribute to the project see instructions
+            (<font color='blue'>right</font>)"
         )
       )
     ),
@@ -40,8 +39,8 @@ contact_ui <- function(id) {
         ),
         card_body(
           markdown(
-            "To contact the lead developer of the ***propose*** app please email:
-        joshua.lambert@lshtm.ac.uk"
+            "To contact the lead developer of the ***propose*** app please
+              email: joshua.lambert@lshtm.ac.uk"
           )
         )
       ),
@@ -52,6 +51,7 @@ contact_ui <- function(id) {
           "Raise an issue on GitHub"
         ),
         card_body(
+          # nolint start: line_length_linter.
           markdown(
             "If you have an issue with ***propose*** please file an issue on the
         GitHub repository at the link below:
@@ -60,6 +60,7 @@ contact_ui <- function(id) {
 
         You will need a GitHub account to do this."
           )
+          # nolint end
         )
       ),
       card(
@@ -69,17 +70,19 @@ contact_ui <- function(id) {
           "Contribute to the project"
         ),
         card_body(
+          # nolint start: line_length_linter.
           markdown(
             "If you have any questions about how to contribute to the project
         please see our <a href='https://github.com/joshwlambert/propose/blob/main/.github/CONTRIBUTING.md' target='_blank' rel='noopener noreferrer'>Contributing guidelines</a>.
 
-        ***propose*** is an open-source project, and contributions to the project
-        will be fairly recognised.
+        ***propose*** is an open-source project, and contributions to the
+        project will be fairly recognised.
 
         ***propose*** has an MIT license, therefore, you may copy and modify the
         app for your own purposes, however, we encourage you to contribute your
         changes to this project as they may benefit other users."
           )
+          # nolint end
         )
       )
     )
@@ -92,4 +95,3 @@ contact_ui <- function(id) {
 #     # Insert contact server logic here
 #   })
 # }
-

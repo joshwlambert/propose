@@ -74,9 +74,7 @@ compare_ui <- function(id) {
       }
     "))
     ),
-
     page_title("Compare Outbreak Scenarios"),
-
     sidebarLayout(
       sidebarPanel(
         card(
@@ -164,7 +162,10 @@ compare_ui <- function(id) {
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("offspring_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability distribution of the number of secondary cases
@@ -181,7 +182,10 @@ compare_ui <- function(id) {
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("incubation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of the incubation period — the delay
@@ -197,7 +201,10 @@ compare_ui <- function(id) {
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("onset_to_isolation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("onset_to_isolation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of the delay from symptom onset to
@@ -209,7 +216,10 @@ compare_ui <- function(id) {
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("presymptomatic_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("presymptomatic_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of when transmission occurs relative
@@ -224,7 +234,6 @@ compare_ui <- function(id) {
 
         # full-width banner to notify the simulation controls have changed
         uiOutput(ns("stale_banner")),
-
         card(
           card_header(
             class = "d-flex justify-content-between align-items-center",
@@ -233,7 +242,6 @@ compare_ui <- function(id) {
           ),
           uiOutput(ns("scenario_list"))
         ),
-
         card(
           card_header(
             class = "d-flex justify-content-between align-items-center",
@@ -242,7 +250,6 @@ compare_ui <- function(id) {
           ),
           uiOutput(ns("diff_table"))
         ),
-
         card(
           card_header(
             class = "d-flex justify-content-between align-items-center",
@@ -262,7 +269,6 @@ compare_ui <- function(id) {
             settings narrows them."
           )
         ),
-
         card(
           card_header(
             class = "d-flex justify-content-between align-items-center",
@@ -270,13 +276,17 @@ compare_ui <- function(id) {
             div(
               class = "d-flex align-items-center gap-3",
               uiOutput(ns("projections_badge"), inline = TRUE),
-              div(class = "custom-pill-toggle",
-                  radioButtons(
-                    inputId = ns("plot_style"),
-                    label = NULL,
-                    choices = c("Mean & CI" = "summary", "Trajectories" = "indiv"),
-                    inline = TRUE
-                  )
+              div(
+                class = "custom-pill-toggle",
+                radioButtons(
+                  inputId = ns("plot_style"),
+                  label = NULL,
+                  choices = c(
+                    "Mean & CI" = "summary",
+                    "Trajectories" = "indiv"
+                  ),
+                  inline = TRUE
+                )
               )
             )
           ),
@@ -311,16 +321,15 @@ compare_ui <- function(id) {
                 role = "alert",
                 bs_icon("exclamation-triangle-fill"),
                 "A decline in weekly cases toward the end of an outbreak may
-                reflect genuine control, but can also be an artefact of the
-                maximum case cap: once an outbreak reaches the cap the simulation
-                stops generating new infections, yet cases infected shortly
-                beforehand are still counted as their symptoms appear over
-                subsequent weeks (delayed by the incubation period)."
+                  reflect genuine control, but can also be an artefact of the
+                  maximum case cap: once an outbreak reaches the cap the
+                  simulation stops generating new infections, yet cases infected
+                  shortly beforehand are still counted as their symptoms appear
+                  over subsequent weeks (delayed by the incubation period)."
               )
             )
           )
         ),
-
         card(
           card_header(
             class = "d-flex justify-content-between align-items-center",
@@ -365,7 +374,6 @@ compare_ui <- function(id) {
 #' @importFrom utils head
 compare_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-
     ns <- session$ns
 
     observeEvent(input$pathogen_defaults, {
@@ -376,11 +384,13 @@ compare_server <- function(id) {
     # the source of the incubation period (or that it is a placeholder or
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
-    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    output$incubation_caption_source <-
+      renderUI(incubation_caption_source_ui(input))
     # the source of the community R0 and dispersion, likewise, in the sidebar
     # and in the offspring distribution plot's caption
     output$offspring_source <- renderUI(offspring_source_ui(input))
-    output$offspring_caption_source <- renderUI(offspring_caption_source_ui(input))
+    output$offspring_caption_source <-
+      renderUI(offspring_caption_source_ui(input))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
@@ -414,13 +424,14 @@ compare_server <- function(id) {
     # canonical parameters; it is read back off the raw snapshot to name the
     # scenario
     scenario_pathogens <- reactive(vapply(
-      scenarios(), function(s) as_chr_scalar(s$raw$pathogen_defaults), character(1)
+      scenarios(),
+      function(s) as_chr_scalar(s$raw$pathogen_defaults),
+      character(1)
     ))
     # short names go where space is scarce (plot legends, the parameter table
     # header, value box titles); full names go in the scenario list, and on the
     # value boxes as a tooltip
     names_ <- reactive(scenario_names(scenario_params(), scenario_pathogens()))
-    labels <- reactive(names_()$short)
     colours <- reactive(COMPARE_PALETTE[seq_along(scenarios())])
 
     observeEvent(input$add_scenario, {
@@ -524,7 +535,8 @@ compare_server <- function(id) {
       tagList(
         lapply(seq_along(current), function(i) {
           div(
-            class = "d-flex justify-content-between align-items-center border-bottom py-2",
+            class = "d-flex justify-content-between align-items-center
+              border-bottom py-2",
             div(
               tags$span(
                 class = "scenario-swatch",
@@ -657,7 +669,11 @@ compare_server <- function(id) {
         control = lapply(simulations, control_stats),
         # taken from the raw simulations rather than the capped copies used for
         # plotting, so the reported size is the one the model produced
-        size = lapply(simulations, outbreak_size_stats, cap_cases = settings$cap_cases)
+        size = lapply(
+          simulations,
+          outbreak_size_stats,
+          cap_cases = settings$cap_cases
+        )
       )
     })
 
@@ -855,7 +871,10 @@ compare_server <- function(id) {
       if (run() == 0) {
         return("Total outbreak size")
       }
-      sprintf("Total outbreak size after %s days", results()$settings$cap_max_days)
+      sprintf(
+        "Total outbreak size after %s days",
+        results()$settings$cap_max_days
+      )
     })
 
     output$size_boxes <- renderUI({
@@ -883,7 +902,8 @@ compare_server <- function(id) {
                 class = "text-warning",
                 bs_icon("exclamation-triangle-fill"),
                 sprintf(
-                  " %s%% of outbreaks reached the %s-case cap and were still growing",
+                  " %s%% of outbreaks reached the %s-case cap and were still
+                    growing",
                   signif(100 * size$capped, digits = 2),
                   format_cases(res$settings$cap_cases)
                 )
@@ -1024,7 +1044,8 @@ compare_server <- function(id) {
       data.table::setorder(summ, scenario, week)
       # each outbreak up to the week it first reaches its final size
       trajectories <- dt[
-        , head(.SD, which.max(cumulative)), by = list(scenario, sim)
+        , head(.SD, which.max(cumulative)),
+        by = list(scenario, sim)
       ]
       data.table::setorder(trajectories, scenario, sim, week)
       session$sendCustomMessage("plotOutbreakChart", list(
@@ -1080,10 +1101,26 @@ compare_server <- function(id) {
 
       # reset non-pathogen parameters
       reset_intervention_params(session = session)
-      updateNumericInput(session, "cap_max_days", value = PROPOSE_DEFAULTS$cap_max_days)
-      updateNumericInput(session, "cap_cases", value = PROPOSE_DEFAULTS$cap_cases)
-      updateNumericInput(session, "replicates", value = PROPOSE_DEFAULTS$replicates$compare)
-      updateSliderInput(session, "initial_cases", value = PROPOSE_DEFAULTS$initial_cases)
+      updateNumericInput(
+        session,
+        "cap_max_days",
+        value = PROPOSE_DEFAULTS$cap_max_days
+      )
+      updateNumericInput(
+        session,
+        "cap_cases",
+        value = PROPOSE_DEFAULTS$cap_cases
+      )
+      updateNumericInput(
+        session,
+        "replicates",
+        value = PROPOSE_DEFAULTS$replicates$compare
+      )
+      updateSliderInput(
+        session,
+        "initial_cases",
+        value = PROPOSE_DEFAULTS$initial_cases
+      )
     })
   })
 }

@@ -34,9 +34,7 @@ explore_ui <- function(id) {
         }
     "))
     ),
-
     page_title("Explore Outbreak Scenarios"),
-
     sidebarLayout(
       sidebarPanel(
         replicates_input(ns = ns, page = "explore"),
@@ -92,7 +90,10 @@ explore_ui <- function(id) {
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("offspring_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability distribution of the number of secondary cases
@@ -109,7 +110,10 @@ explore_ui <- function(id) {
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("incubation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of the incubation period — the delay
@@ -125,7 +129,10 @@ explore_ui <- function(id) {
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("onset_to_isolation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("onset_to_isolation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of the delay from symptom onset to
@@ -137,7 +144,10 @@ explore_ui <- function(id) {
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("presymptomatic_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("presymptomatic_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   "The probability density of when transmission occurs relative
@@ -149,7 +159,6 @@ explore_ui <- function(id) {
             )
           )
         ),
-
         value_box(
           title = "Probability of outbreak control",
           value = uiOutput(ns("extinct")),
@@ -159,18 +168,18 @@ explore_ui <- function(id) {
           # probability of control (see control_prob_to_hex() and the server)
           id = ns("control_box")
         ),
-
         card(
           card_header(
             class = "d-flex justify-content-between align-items-center",
             "Outbreak Projections",
-            div(class = "custom-pill-toggle",
-                radioButtons(
-                  inputId = ns("plot_style"),
-                  label = NULL,
-                  choices = c("Trajectories" = "indiv", "Mean & CI" = "summary"),
-                  inline = TRUE
-                )
+            div(
+              class = "custom-pill-toggle",
+              radioButtons(
+                inputId = ns("plot_style"),
+                label = NULL,
+                choices = c("Trajectories" = "indiv", "Mean & CI" = "summary"),
+                inline = TRUE
+              )
             )
           ),
           navset_card_underline(
@@ -206,11 +215,11 @@ explore_ui <- function(id) {
                 role = "alert",
                 bs_icon("exclamation-triangle-fill"),
                 "A decline in weekly cases toward the end of an outbreak may
-                reflect genuine control, but can also be an artefact of the
-                maximum case cap: once an outbreak reaches the cap the simulation
-                stops generating new infections, yet cases infected shortly
-                beforehand are still counted as their symptoms appear over
-                subsequent weeks (delayed by the incubation period)."
+                  reflect genuine control, but can also be an artefact of the
+                  maximum case cap: once an outbreak reaches the cap the
+                  simulation stops generating new infections, yet cases infected
+                  shortly beforehand are still counted as their symptoms appear
+                  over subsequent weeks (delayed by the incubation period)."
               )
             )
           )
@@ -239,9 +248,6 @@ explore_ui <- function(id) {
 #' @importFrom utils head
 explore_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-
-    ns <- session$ns
-
     observeEvent(input$pathogen_defaults, {
       defaults <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]
       reset_pathogen_params(session = session, defaults = defaults)
@@ -250,11 +256,13 @@ explore_server <- function(id) {
     # the source of the incubation period (or that it is a placeholder or
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
-    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    output$incubation_caption_source <-
+      renderUI(incubation_caption_source_ui(input))
     # the source of the community R0 and dispersion, likewise, in the sidebar
     # and in the offspring distribution plot's caption
     output$offspring_source <- renderUI(offspring_source_ui(input))
-    output$offspring_caption_source <- renderUI(offspring_caption_source_ui(input))
+    output$offspring_caption_source <-
+      renderUI(offspring_caption_source_ui(input))
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
@@ -514,7 +522,8 @@ explore_server <- function(id) {
         # simulation ran with (the page's charts follow the current inputs)
         distributions = export_distribution_charts(run$inputs, run$params),
         params = export_params_table(
-          run$params, pathogen, citations = references$citations
+          run$params, pathogen,
+          citations = references$citations
         ),
         settings = export_settings_table(run$shared, run$seed, run$seed_chosen),
         metadata = export_metadata(),
@@ -538,10 +547,26 @@ explore_server <- function(id) {
 
       # reset non-pathogen parameters
       reset_intervention_params(session = session)
-      updateNumericInput(session, "cap_max_days", value = PROPOSE_DEFAULTS$cap_max_days)
-      updateNumericInput(session, "cap_cases", value = PROPOSE_DEFAULTS$cap_cases)
-      updateSliderInput(session, "replicates", value = PROPOSE_DEFAULTS$replicates$explore)
-      updateSliderInput(session, "initial_cases", value = PROPOSE_DEFAULTS$initial_cases)
+      updateNumericInput(
+        session,
+        "cap_max_days",
+        value = PROPOSE_DEFAULTS$cap_max_days
+      )
+      updateNumericInput(
+        session,
+        "cap_cases",
+        value = PROPOSE_DEFAULTS$cap_cases
+      )
+      updateSliderInput(
+        session,
+        "replicates",
+        value = PROPOSE_DEFAULTS$replicates$explore
+      )
+      updateSliderInput(
+        session,
+        "initial_cases",
+        value = PROPOSE_DEFAULTS$initial_cases
+      )
     })
   })
 }

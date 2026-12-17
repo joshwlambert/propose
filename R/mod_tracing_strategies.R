@@ -18,7 +18,6 @@ tracing_strategies_ui <- function(id) {
   tagList(
     useShinyFeedback(),
     use_waiter(),
-
     tags$head(
       tags$style(HTML("
       .accordion-item {
@@ -34,9 +33,7 @@ tracing_strategies_ui <- function(id) {
         }
     "))
     ),
-
     page_title("Contact tracing strategies for outbreak control"),
-
     sidebarLayout(
       sidebarPanel(
         div(
@@ -81,8 +78,8 @@ tracing_strategies_ui <- function(id) {
           class = "text-muted small mt-3",
           bs_icon("info-circle"),
           HTML("&nbsp;"),
-          "On this page non-pharmaceutical interventions (NPIs) are assumed to be
-          active from the start of the outbreak (no activation delay)."
+          "On this page non-pharmaceutical interventions (NPIs) are assumed to
+            be active from the start of the outbreak (no activation delay)."
         )
       ),
       mainPanel(
@@ -96,7 +93,10 @@ tracing_strategies_ui <- function(id) {
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("offspring_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("offspring_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   # the selected pathogen and the source of its community R0
@@ -108,7 +108,10 @@ tracing_strategies_ui <- function(id) {
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("incubation_dist_plot"), style = "min-height: 400px;"),
+                div(
+                  id = ns("incubation_dist_plot"),
+                  style = "min-height: 400px;"
+                ),
                 tags$p(
                   class = "small text-muted mt-2",
                   # the selected pathogen and the source of its incubation
@@ -120,7 +123,10 @@ tracing_strategies_ui <- function(id) {
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
                 # this div by www/propose_plots.js; its height is reserved
-                div(id = ns("presymptomatic_dist_plot"), style = "min-height: 400px;")
+                div(
+                  id = ns("presymptomatic_dist_plot"),
+                  style = "min-height: 400px;"
+                )
               )
             )
           )
@@ -202,7 +208,10 @@ tracing_strategies_ui <- function(id) {
               ),
               # interactive chart (Observable Plot), drawn in the browser into
               # this div by www/propose_plots.js; its height is reserved
-              div(id = ns("dct_onset_to_isolation_dist_plot"), style = "min-height: 400px;")
+              div(
+                id = ns("dct_onset_to_isolation_dist_plot"),
+                style = "min-height: 400px;"
+              )
             ),
             checkboxInput(
               ns("dct_quarantine"),
@@ -210,11 +219,11 @@ tracing_strategies_ui <- function(id) {
                 "Quarantine",
                 tooltip(
                   bs_icon("info-circle"),
-                  "When quarantine is enabled, traced contacts are isolated as soon
-            as they are identified, regardless of whether they are symptomatic
-            (presymptomatic isolation). When disabled, traced contacts are only
-            isolated once they show symptoms, allowing for transmission during
-            the presymptomatic phase."
+                  "When quarantine is enabled, traced contacts are isolated as
+                    soon as they are identified, regardless of whether they are
+                    symptomatic (presymptomatic isolation). When disabled,
+                    traced contacts are only isolated once they show symptoms,
+                    allowing for transmission during the presymptomatic phase."
                 )
               ),
               value = PROPOSE_DEFAULTS$quarantine
@@ -319,7 +328,10 @@ tracing_strategies_ui <- function(id) {
               ),
               # interactive chart (Observable Plot), drawn in the browser into
               # this div by www/propose_plots.js; its height is reserved
-              div(id = ns("mct_onset_to_isolation_dist_plot"), style = "min-height: 400px;")
+              div(
+                id = ns("mct_onset_to_isolation_dist_plot"),
+                style = "min-height: 400px;"
+              )
             ),
             checkboxInput(
               ns("mct_quarantine"),
@@ -327,11 +339,11 @@ tracing_strategies_ui <- function(id) {
                 "Quarantine",
                 tooltip(
                   bs_icon("info-circle"),
-                  "When quarantine is enabled, traced contacts are isolated as soon
-            as they are identified, regardless of whether they are symptomatic
-            (presymptomatic isolation). When disabled, traced contacts are only
-            isolated once they show symptoms, allowing for transmission during
-            the presymptomatic phase."
+                  "When quarantine is enabled, traced contacts are isolated as
+                    soon as they are identified, regardless of whether they are
+                    symptomatic (presymptomatic isolation). When disabled,
+                    traced contacts are only isolated once they show symptoms,
+                    allowing for transmission during the presymptomatic phase."
                 )
               ),
               value = PROPOSE_DEFAULTS$quarantine
@@ -408,7 +420,10 @@ tracing_strategies_ui <- function(id) {
               ),
               # interactive chart (Observable Plot), drawn in the browser into
               # this div by www/propose_plots.js; its height is reserved
-              div(id = ns("ict_onset_to_isolation_dist_plot"), style = "min-height: 400px;")
+              div(
+                id = ns("ict_onset_to_isolation_dist_plot"),
+                style = "min-height: 400px;"
+              )
             ),
             checkboxInput(
               ns("ict_quarantine"),
@@ -416,11 +431,11 @@ tracing_strategies_ui <- function(id) {
                 "Quarantine",
                 tooltip(
                   bs_icon("info-circle"),
-                  "When quarantine is enabled, traced contacts are isolated as soon
-            as they are identified, regardless of whether they are symptomatic
-            (presymptomatic isolation). When disabled, traced contacts are only
-            isolated once they show symptoms, allowing for transmission during
-            the presymptomatic phase."
+                  "When quarantine is enabled, traced contacts are isolated as
+                    soon as they are identified, regardless of whether they are
+                    symptomatic (presymptomatic isolation). When disabled,
+                    traced contacts are only isolated once they show symptoms,
+                    allowing for transmission during the presymptomatic phase."
                 )
               ),
               value = PROPOSE_DEFAULTS$quarantine
@@ -436,26 +451,32 @@ tracing_strategies_ui <- function(id) {
             tags$b("Onset-to-isolation delay by strategy"),
             # interactive chart (Observable Plot), drawn in the browser into
             # this div by www/propose_plots.js; its height is reserved
-            div(id = ns("onset_to_isolation_dist_plot_combined"), style = "min-height: 400px;"),
+            div(
+              id = ns("onset_to_isolation_dist_plot_combined"),
+              style = "min-height: 400px;"
+            ),
             tags$b("Comparison for outbreak control"),
             layout_columns(
               col_widths = c(4, 4, 4),
               value_box(
-                title = "Probability of Outbreak Control with Digital Contact Tracing",
+                title = "Probability of Outbreak Control with Digital Contact
+                  Tracing",
                 value = uiOutput(ns("dct_extinct")),
                 uiOutput(ns("dct_extinct_ci")),
                 showcase = bs_icon("virus"),
                 theme = "bg-gradient-blue-purple"
               ),
               value_box(
-                title = "Probability of Outbreak Control with Manual Contact Tracing",
+                title = "Probability of Outbreak Control with Manual Contact
+                  Tracing",
                 value = uiOutput(ns("mct_extinct")),
                 uiOutput(ns("mct_extinct_ci")),
                 showcase = bs_icon("virus"),
                 theme = "bg-gradient-green-yellow"
               ),
               value_box(
-                title = "Probability of Outbreak Control with Informal Contact Tracing",
+                title = "Probability of Outbreak Control with Informal Contact
+                  Tracing",
                 value = uiOutput(ns("ict_extinct")),
                 uiOutput(ns("ict_extinct_ci")),
                 showcase = bs_icon("virus"),
@@ -464,7 +485,9 @@ tracing_strategies_ui <- function(id) {
             ),
             # interactive chart (Observable Plot), drawn in the browser into
             # this div by www/propose_plots.js; its height is reserved
-            div(id = ns("cumulative_outbreak_size"), style = "min-height: 400px;")
+            div(
+              id = ns("cumulative_outbreak_size"), style = "min-height: 400px;"
+            )
           )
         )
       )
@@ -490,7 +513,6 @@ tracing_strategies_ui <- function(id) {
 #' @importFrom stats binom.test median quantile rgeom rnbinom rpois runif
 tracing_strategies_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-
     ns <- session$ns
 
     observeEvent(input$pathogen_defaults, {
@@ -501,11 +523,15 @@ tracing_strategies_server <- function(id) {
     # the source of the incubation period (or that it is a placeholder or
     # user-defined), in the sidebar and in the incubation period plot's caption
     output$incubation_source <- renderUI(incubation_source_ui(input))
-    output$incubation_caption_source <- renderUI(incubation_caption_source_ui(input))
+    output$incubation_caption_source <- renderUI(
+      incubation_caption_source_ui(input)
+    )
     # the source of the community R0 and dispersion, likewise, in the sidebar
     # and in the offspring distribution plot's caption
     output$offspring_source <- renderUI(offspring_source_ui(input))
-    output$offspring_caption_source <- renderUI(offspring_caption_source_ui(input))
+    output$offspring_caption_source <- renderUI(
+      offspring_caption_source_ui(input)
+    )
 
     # User-input checking with feedback ---------------------------------------
     offspring_feedback_server(input)
@@ -544,7 +570,11 @@ tracing_strategies_server <- function(id) {
       req(!is.na(input$asymptomatic_r0), input$asymptomatic_r0 >= 0)
       if (input$asymptomatic_offspring_distribution == "nbinom") {
         req(!is.na(input$asymptomatic_disp), input$asymptomatic_disp > 0)
-        \(n) rnbinom(n = n, mu = input$asymptomatic_r0, size = input$asymptomatic_disp)
+        \(n) {
+          rnbinom(
+            n = n, mu = input$asymptomatic_r0, size = input$asymptomatic_disp
+          )
+        }
       } else if (input$asymptomatic_offspring_distribution == "pois") {
         \(n) rpois(n = n, lambda = input$asymptomatic_r0)
       } else if (input$asymptomatic_offspring_distribution == "geom") {
@@ -554,7 +584,7 @@ tracing_strategies_server <- function(id) {
 
     offspring <- reactive({
       if (isTRUE(input$transmissibility_ui == "advanced") &&
-          isTRUE(input$asymptomatic_transmissibility_different)) {
+            isTRUE(input$asymptomatic_transmissibility_different)) {
         offspring_opts(
           community = community(),
           isolated = isolated(),
@@ -624,11 +654,15 @@ tracing_strategies_server <- function(id) {
           },
           event_probs = event_prob_opts(
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
             symptomatic_traced = 0.5
           ),
           interventions = intervention_opts(quarantine = FALSE),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
       })
       if (seconds > RUNTIME_WARN_SECONDS) {
@@ -659,7 +693,10 @@ tracing_strategies_server <- function(id) {
       )
       on.exit(waiter_hide())
       req(input$asymptomatic >= 0 && input$asymptomatic <= 100)
-      req(input$presymptomatic_transmission >= 0 && input$presymptomatic_transmission <= 100)
+      req(
+        input$presymptomatic_transmission >= 0 &&
+          input$presymptomatic_transmission <= 100
+      )
       req(input$cap_max_days >= 1)
       req(input$cap_cases >= 1)
 
@@ -674,7 +711,11 @@ tracing_strategies_server <- function(id) {
       if (isTRUE(input$digital_contact_tracing)) {
         # Digital tracing coverage: both the infector and contact need the app
         # (uptake squared), scaled by the app's sensitivity.
-        req(!is.na(input$app_uptake), input$app_uptake >= 0, input$app_uptake <= 100)
+        req(
+          !is.na(input$app_uptake),
+          input$app_uptake >= 0,
+          input$app_uptake <= 100
+        )
         req(
           !is.na(input$app_sensitivity),
           input$app_sensitivity >= 0,
@@ -691,11 +732,15 @@ tracing_strategies_server <- function(id) {
           event_probs = event_prob_opts(
             # UI collects percentages; the model expects proportions (0-1)
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
             symptomatic_traced = dct_symptomatic_traced
           ),
           interventions = intervention_opts(quarantine = input$dct_quarantine),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
       } else {
         dct_scenario <- NULL
@@ -729,11 +774,15 @@ tracing_strategies_server <- function(id) {
           event_probs = event_prob_opts(
             # UI collects percentages; the model expects proportions (0-1)
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
             symptomatic_traced = mct_symptomatic_traced
           ),
           interventions = intervention_opts(quarantine = input$mct_quarantine),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
       } else {
         mct_scenario <- NULL
@@ -760,11 +809,15 @@ tracing_strategies_server <- function(id) {
           event_probs = event_prob_opts(
             # UI collects percentages; the model expects proportions (0-1)
             asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission = input$presymptomatic_transmission / 100,
+            presymptomatic_transmission =
+              input$presymptomatic_transmission / 100,
             symptomatic_traced = ict_symptomatic_traced
           ),
           interventions = intervention_opts(quarantine = input$ict_quarantine),
-          sim = sim_opts(cap_max_days = input$cap_max_days, cap_cases = input$cap_cases)
+          sim = sim_opts(
+            cap_max_days = input$cap_max_days,
+            cap_cases = input$cap_cases
+          )
         )
       } else {
         ict_scenario <- NULL
@@ -973,10 +1026,23 @@ tracing_strategies_server <- function(id) {
       # Informal tracing coverage is derived from known and informed contacts
       updateNumericInput(session, "ict_contact_known", value = 50)
       updateNumericInput(session, "contact_informed", value = 50)
-      updateNumericInput(session, "cap_max_days", value = PROPOSE_DEFAULTS$cap_max_days)
-      updateNumericInput(session, "cap_cases", value = PROPOSE_DEFAULTS$cap_cases)
-      updateNumericInput(session, "replicates", value = PROPOSE_DEFAULTS$replicates$tracing_strategies)
-      updateNumericInput(session, "initial_cases", value = PROPOSE_DEFAULTS$initial_cases)
+      updateNumericInput(
+        session, "cap_max_days",
+        value = PROPOSE_DEFAULTS$cap_max_days
+      )
+      updateNumericInput(
+        session, "cap_cases",
+        value = PROPOSE_DEFAULTS$cap_cases
+      )
+      updateNumericInput(
+        session,
+        "replicates",
+        value = PROPOSE_DEFAULTS$replicates$tracing_strategies
+      )
+      updateNumericInput(
+        session, "initial_cases",
+        value = PROPOSE_DEFAULTS$initial_cases
+      )
     })
   })
 }

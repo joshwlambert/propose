@@ -15,11 +15,12 @@ The parameter values behind each pathogen preset, and the names users see for
 them.
 }
 \details{
-\strong{\code{PROPOSE_DEFAULTS}} is a list of lists and values. Each inner list contains
-default pathogen parameters for the outbreak simulation for a specific
-pathogen. The non-list values in \code{PROPOSE_DEFAULTS} are the non-pathogen
-parameters for the outbreak simulation. \code{replicates} is itself a list, with
-one entry per page keyed by the page name \code{\link[=replicates_input]{replicates_input()}} is called with.
+\strong{\code{PROPOSE_DEFAULTS}} is a list of lists and values. Each inner list
+contains default pathogen parameters for the outbreak simulation for a
+specific pathogen. The non-list values in \code{PROPOSE_DEFAULTS} are the
+non-pathogen parameters for the outbreak simulation. \code{replicates} is itself
+a list, with one entry per page keyed by the page name \code{\link[=replicates_input]{replicates_input()}}
+is called with.
 
 Pathogen parameters that are taken from a database are built in a
 \code{\link[=local]{local()}} block that reads their entry from \code{epiparameterDB::epiparameterDB}

@@ -62,8 +62,9 @@ sim_input <- function(ns, ...) {
             the same output when the same model parameters are used."
           )
         ),
-        value = NA_integer_)
-      ),
+        value = NA_integer_
+      )
+    ),
     open = FALSE
   )
 }
@@ -82,7 +83,8 @@ sim_feedback_server <- function(input) {
     if (input$cap_max_days < 1) {
       showFeedbackDanger(
         "cap_max_days",
-        text = "Error: The maximum number of days in the simulation must be at least 1."
+        text = "Error: The maximum number of days in the simulation must be at
+          least 1."
       )
     } else {
       hideFeedback("cap_max_days")
@@ -93,7 +95,8 @@ sim_feedback_server <- function(input) {
     if (input$cap_cases < 1) {
       showFeedbackDanger(
         "cap_cases",
-        text = "Error: The maximum number of cases in the simulation must be at least 1."
+        text = "Error: The maximum number of cases in the simulation must be at
+          least 1."
       )
     } else {
       hideFeedback("cap_cases")
@@ -186,7 +189,9 @@ replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
 #' @importFrom shiny sliderInput
 #' @importFrom bslib card card_header tooltip
 #' @importFrom bsicons bs_icon
-initial_cases_input <- function(ns, value = PROPOSE_DEFAULTS$initial_cases, ...) {
+initial_cases_input <- function(ns,
+                                value = PROPOSE_DEFAULTS$initial_cases,
+                                ...) {
   card(
     card_header(
       "Number of initial cases",
