@@ -239,7 +239,7 @@ outbreak_size_server <- function(id) {
 
     # the incubation period in either mode, Basic or Advanced (see
     # delay_fields())
-    incubation_period <- reactive(incubation_sampler(input))
+    incubation_period <- reactive(delay_input_sampler(input, "incubation"))
 
     onset_to_isolation <- reactive({
       # isolation switch off: disable isolation entirely, no cases are
@@ -247,38 +247,9 @@ outbreak_size_server <- function(id) {
       if (isFALSE(input$isolation_on)) {
         return(function(n) rep(NO_ISOLATION_DELAY, n))
       }
-      if (isTRUE(input$onset_to_isolation_ui == "basic")) {
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$basic_onset_to_isolation_variability)
-        req(
-          !is.na(input$basic_onset_to_isolation_mean),
-          input$basic_onset_to_isolation_mean > 0
-        )
-        shape <- BASIC_DELAY_SHAPE[[input$basic_onset_to_isolation_variability]]
-        \(n) rgamma(
-          n = n,
-          shape = shape,
-          scale = input$basic_onset_to_isolation_mean / shape
-        )
-      } else if (input$onset_to_isolation_distribution == "lnorm") {
-        \(n) rlnorm(
-          n = n,
-          meanlog = input$onset_to_isolation_meanlog,
-          sdlog = input$onset_to_isolation_sdlog
-        )
-      } else if (input$onset_to_isolation_distribution == "gamma") {
-        \(n) rgamma(
-          n = n,
-          shape = input$onset_to_isolation_shape,
-          scale = input$onset_to_isolation_scale
-        )
-      } else if (input$onset_to_isolation_distribution == "weibull") {
-        \(n) rweibull(
-          n = n,
-          shape = input$onset_to_isolation_shape,
-          scale = input$onset_to_isolation_scale
-        )
-      }
+      # otherwise the delay in either mode, Basic or Advanced (see
+      # delay_fields())
+      delay_input_sampler(input, "onset_to_isolation")
     })
 
     delays <- reactive({
@@ -549,7 +520,7 @@ outbreak_size_server <- function(id) {
       updateRadioButtons(
         session,
         "basic_onset_to_isolation_variability",
-        selected = "moderate"
+        selected = "default"
       )
       updateNumericInput(
         session,

@@ -501,114 +501,23 @@ tracing_strategies_server <- function(id) {
 
     # the incubation period in either mode, Basic or Advanced (see
     # delay_fields())
-    incubation_period <- reactive(incubation_sampler(input))
+    incubation_period <- reactive(delay_input_sampler(input, "incubation"))
 
     # Setup onset-to-isolation delay for each tracing strategy ----------------
     # digital contact tracing
-    dct_onset_to_isolation <- reactive({
-      if (isTRUE(input$dct_onset_to_isolation_ui == "basic")) {
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$dct_basic_onset_to_isolation_variability)
-        req(
-          !is.na(input$dct_basic_onset_to_isolation_mean),
-          input$dct_basic_onset_to_isolation_mean > 0
-        )
-        shape <- BASIC_DELAY_SHAPE[[input$dct_basic_onset_to_isolation_variability]]
-        \(n) rgamma(
-          n = n,
-          shape = shape,
-          scale = input$dct_basic_onset_to_isolation_mean / shape
-        )
-      } else if (input$dct_onset_to_isolation_distribution == "lnorm") {
-        \(n) rlnorm(
-          n = n,
-          meanlog = input$dct_onset_to_isolation_meanlog,
-          sdlog = input$dct_onset_to_isolation_sdlog
-        )
-      } else if (input$dct_onset_to_isolation_distribution == "gamma") {
-        \(n) rgamma(
-          n = n,
-          shape = input$dct_onset_to_isolation_shape,
-          scale = input$dct_onset_to_isolation_scale
-        )
-      } else if (input$dct_onset_to_isolation_distribution == "weibull") {
-        \(n) rweibull(
-          n = n,
-          shape = input$dct_onset_to_isolation_shape,
-          scale = input$dct_onset_to_isolation_scale
-        )
-      }
-    })
+    # each strategy's onset-to-isolation delay in either mode, Basic or
+    # Advanced (see delay_fields()), from its prefixed inputs
+    dct_onset_to_isolation <- reactive(
+      delay_input_sampler(input, "onset_to_isolation", id_prefix = "dct_")
+    )
     # manual contact tracing
-    mct_onset_to_isolation <- reactive({
-      if (isTRUE(input$mct_onset_to_isolation_ui == "basic")) {
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$mct_basic_onset_to_isolation_variability)
-        req(
-          !is.na(input$mct_basic_onset_to_isolation_mean),
-          input$mct_basic_onset_to_isolation_mean > 0
-        )
-        shape <- BASIC_DELAY_SHAPE[[input$mct_basic_onset_to_isolation_variability]]
-        \(n) rgamma(
-          n = n,
-          shape = shape,
-          scale = input$mct_basic_onset_to_isolation_mean / shape
-        )
-      } else if (input$mct_onset_to_isolation_distribution == "lnorm") {
-        \(n) rlnorm(
-          n = n,
-          meanlog = input$mct_onset_to_isolation_meanlog,
-          sdlog = input$mct_onset_to_isolation_sdlog
-        )
-      } else if (input$mct_onset_to_isolation_distribution == "gamma") {
-        \(n) rgamma(
-          n = n,
-          shape = input$mct_onset_to_isolation_shape,
-          scale = input$mct_onset_to_isolation_scale
-        )
-      } else if (input$mct_onset_to_isolation_distribution == "weibull") {
-        \(n) rweibull(
-          n = n,
-          shape = input$mct_onset_to_isolation_shape,
-          scale = input$mct_onset_to_isolation_scale
-        )
-      }
-    })
+    mct_onset_to_isolation <- reactive(
+      delay_input_sampler(input, "onset_to_isolation", id_prefix = "mct_")
+    )
     # informal contact tracing
-    ict_onset_to_isolation <- reactive({
-      if (isTRUE(input$ict_onset_to_isolation_ui == "basic")) {
-        # guard for startup where input is NULL before the radioButtons registers
-        req(input$ict_basic_onset_to_isolation_variability)
-        req(
-          !is.na(input$ict_basic_onset_to_isolation_mean),
-          input$ict_basic_onset_to_isolation_mean > 0
-        )
-        shape <- BASIC_DELAY_SHAPE[[input$ict_basic_onset_to_isolation_variability]]
-        \(n) rgamma(
-          n = n,
-          shape = shape,
-          scale = input$ict_basic_onset_to_isolation_mean / shape
-        )
-      } else if (input$ict_onset_to_isolation_distribution == "lnorm") {
-        \(n) rlnorm(
-          n = n,
-          meanlog = input$ict_onset_to_isolation_meanlog,
-          sdlog = input$ict_onset_to_isolation_sdlog
-        )
-      } else if (input$ict_onset_to_isolation_distribution == "gamma") {
-        \(n) rgamma(
-          n = n,
-          shape = input$ict_onset_to_isolation_shape,
-          scale = input$ict_onset_to_isolation_scale
-        )
-      } else if (input$ict_onset_to_isolation_distribution == "weibull") {
-        \(n) rweibull(
-          n = n,
-          shape = input$ict_onset_to_isolation_shape,
-          scale = input$ict_onset_to_isolation_scale
-        )
-      }
-    })
+    ict_onset_to_isolation <- reactive(
+      delay_input_sampler(input, "onset_to_isolation", id_prefix = "ict_")
+    )
 
     # asymptomatic offspring, only used when the advanced UI toggle is enabled
     # (named to avoid confusion with input$asymptomatic, the % asymptomatic)
@@ -1027,7 +936,7 @@ tracing_strategies_server <- function(id) {
         updateRadioButtons(
           session,
           paste0(prefix, "basic_onset_to_isolation_variability"),
-          selected = "moderate"
+          selected = "default"
         )
         updateCheckboxInput(
           session,
