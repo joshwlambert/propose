@@ -188,8 +188,8 @@ compare_ui <- function(id) {
                 ),
                 tags$p(
                   class = "small text-muted mt-2",
-                  "The probability density of the incubation period — the delay
-                  from infection to symptom onset — under the selected
+                  "The probability density of the incubation period (the delay
+                  from infection to symptom onset) under the selected
                   distribution. Each simulated case draws its symptom onset time
                   from this distribution.",
                   # the selected pathogen and the source of its incubation
@@ -704,7 +704,7 @@ compare_server <- function(id) {
       tags$span(
         class = "badge bg-warning text-dark",
         bs_icon("exclamation-triangle-fill"),
-        " Results are out of date — press Run comparison"
+        " Results are out of date - press Run comparison"
       )
     })
     output$scenarios_badge <- renderUI(stale_badge())
@@ -827,7 +827,7 @@ compare_server <- function(id) {
         tags$p(
           class = "small text-muted mt-2 mb-0",
           tags$b("n/a"),
-          " marks a parameter that cannot affect that scenario — the contact
+          " marks a parameter that cannot affect that scenario, the contact
           tracing settings of a scenario where cases are never isolated, for
           example. It does not mean the value is the same as another scenario's.
           Parameters are only listed as differing when they take two or more
@@ -891,7 +891,7 @@ compare_server <- function(id) {
             tags$small(
               class = "text-muted",
               sprintf(
-                "95%% interval: %s – %s cases",
+                "95%% interval: %s - %s cases",
                 format_cases(size$lower), format_cases(size$upper)
               )
             ),

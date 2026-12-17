@@ -870,7 +870,7 @@ run_scenario <- function(params, shared) {
 #' @keywords internal
 format_param <- function(name, value) {
   if (is.null(value) || length(value) != 1L || is.na(value)) {
-    return("—")
+    return("-")
   }
   if (is.logical(value)) {
     return(if (value) "Yes" else "No")
@@ -900,6 +900,7 @@ format_param <- function(name, value) {
 #'
 #' @return `x`, with any `NA` elements replaced by the corresponding element of
 #' `y`.
+#' @name na_fallback
 #' @keywords internal
 `%|NA|%` <- function(x, y) { # nolint: object_name_linter
   ifelse(is.na(x), y, x)
@@ -1415,7 +1416,7 @@ scenario_names <- function(scenarios, pathogens) {
       paste0(shown[i], ", ", paste(head(terms[[i]], n), collapse = ", "))
     }
     # an ellipsis signals that the scenario list and the tooltip say more
-    if (n < available[i]) paste0(base, ", …") else base
+    if (n < available[i]) paste0(base, ", ...") else base
   }
   full <- vapply(
     seq_along(scenarios), function(i) assemble(i, available[i]), character(1)

@@ -42,7 +42,7 @@ funding_ui <- function(id) {
       tags$p(
         "The ESCAPE project is an EU-funded research initiative
     focused on improving how governments and public health agencies prepare for
-    and respond to future pandemics, including emerging “Pathogen X” threats.
+    and respond to future pandemics, including emerging 'Pathogen X' threats.
     It is a consortium of 8 European institutions. Building on lessons from
     COVID-19, the project aims to develop a science-based preparedness
     blueprint that supports faster, evidence-informed decision-making during
@@ -51,8 +51,8 @@ funding_ui <- function(id) {
       tags$p(
         "Through improved data readiness, modelling tools, and decision-support
     frameworks, ESCAPE seeks to strengthen coordination between researchers,
-    policymakers, and the public. By identifying what worked — and what did
-    not — in past responses, the project aims to reduce the health, societal,
+    policymakers, and the public. By identifying what worked, and what did
+    not, in past responses, the project aims to reduce the health, societal,
     and economic impacts of future pandemics across Europe and beyond."
       )
     ),
@@ -83,12 +83,12 @@ funding_ui <- function(id) {
         real-time decision-making during public health emergencies. Its
         work spans developing statistical and mathematical methods, building
         modelling and simulation tools, and translating research into
-        practical software and training to boost UKHSA’s capacity to analyse
+        practical software and training to boost UKHSA's capacity to analyse
         complex surveillance data and forecast emerging threats."
       ),
 
       tags$p(
-        "HPRU-HAM’s research is organised around connected themes including
+        "HPRU-HAM's research is organised around connected themes including
       health equity and inclusion, health forecasting, and pandemic
       preparedness and preparedness evaluation. These themes aim to
       elucidate drivers of outbreak spread and healthcare demand, synthesise

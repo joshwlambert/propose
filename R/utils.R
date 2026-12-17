@@ -355,7 +355,7 @@ control_ci_caption <- function(stats, class = "text-white-50") {
   tags$small(
     class = class,
     sprintf(
-      "95%% CI: %s – %s",
+      "95%% CI: %s - %s",
       signif(stats$lower, digits = 2),
       signif(stats$upper, digits = 2)
     )

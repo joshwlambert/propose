@@ -93,22 +93,22 @@ manual_ui <- function(id) {
         p("There are currently three main features:"),
         tags$ul(
           tags$li(
-            tags$b("Explore"), " a single outbreak scenario in detail — setting
+            tags$b("Explore"), " a single outbreak scenario in detail: setting
                           pathogen and intervention parameters, simulating
                           outbreaks and visualising the results (the ",
             tags$em("Explore"), " page)."
           ),
-          tags$li(tags$b("Compare"), " several scenarios against each other —
+          tags$li(tags$b("Compare"), " several scenarios against each other:
                           layering scenarios that differ in the pathogen, in the
                           response, or in both, and reading off how their
                           epidemic dynamics and their chances of control differ
                           (the ", tags$em("Compare"), " page)."),
           tags$li(
             tags$b("Analyse"), " how outbreak outcomes change across
-                          a range of conditions — the effectiveness of contact
-                          tracing, different contact tracing strategies, and the
-                          distribution of outbreak size and length (the ",
-            tags$em("Analyses"), " menu)."
+                          a range of conditions: the effectiveness of
+                          contact tracing, different contact tracing
+                          strategies, and the distribution of outbreak size
+                          and length (the ", tags$em("Analyses"), " menu)."
           )
         ),
         tags$hr(style = "margin-top: 2.5rem;"),
@@ -144,38 +144,38 @@ manual_ui <- function(id) {
         p("The navigation bar at the top of the page groups the app into
                   a few areas:"),
         tags$ul(
-          tags$li(tags$b("Home"), " — the home page, with the
+          tags$li(tags$b("Home"), ": the home page, with the
                           'Start Exploring' and 'Start Comparing' buttons and
                           shortcut tiles into the rest of the app."),
-          tags$li(tags$b("Explore"), " — the main page for setting up,
+          tags$li(tags$b("Explore"), ": the main page for setting up,
             simulating and visualising a single outbreak scenario."),
           tags$li(
-            tags$b("Compare"), " — the same controls as ",
+            tags$b("Compare"), ": the same controls as ",
             HTML("<em>Explore</em>,"), " but for building up several
                           scenarios and simulating them together, so their
                           epidemic dynamics and chances of control can be read
                           side by side."
           ),
           tags$li(
-            tags$b("Analyses"), " — a drop-down menu of pre-packaged
+            tags$b("Analyses"), ": a drop-down menu of pre-packaged
                           analyses that each tackle a specific outbreak-response
                           question: ",
             HTML("<em>Tracing Effectiveness</em>, <em>Tracing
                           Strategies</em>, and <em>Outbreak Size &amp;
                           Length</em>.")
           ),
-          tags$li(tags$b("Docs"), " — a drop-down menu containing this
+          tags$li(tags$b("Docs"), ": a drop-down menu containing this
                           manual, the ", ringbp_name(), " documentation, and
                           real-world COVID-19 case studies."),
           tags$li(
             tags$b("About, FAQs, Citation, Funding"), " and ",
-            tags$b("Contact Us"), " — background on the project,
+            tags$b("Contact Us"), ": background on the project,
                           answers to common questions, how to cite the tool,
                           details of the funders, and how to get in touch."
           )
         ),
         p("If the navigation bar items are not shown (for example on a narrow
-                  screen), click the navbar toggler (☰) to reveal them."),
+                  screen), click the navbar toggler (\u2630) to reveal them."),
         h3("Shortcuts from the Home page", style = "margin-top: 2.5rem;"),
         p(
           "The ", tags$em("Home"), " page also has shortcuts into the rest of
@@ -224,15 +224,15 @@ manual_ui <- function(id) {
                   includes presets for:"
         ),
         tags$ul(
-          tags$li(tags$b("Disease X"), " — not a specific pathogen;
+          tags$li(tags$b("Disease X"), ": not a specific pathogen;
                           see below."),
-          tags$li(tags$b("COVID-19"), " — Wild-type, Alpha, Delta and
+          tags$li(tags$b("COVID-19"), ": Wild-type, Alpha, Delta and
                           Omicron variants."),
           tags$li(HTML("<b>SARS</b>.")),
           tags$li(HTML("<b>MERS</b>.")),
-          tags$li(tags$b("Ebola"), " — Zaire and Sudan species."),
+          tags$li(tags$b("Ebola"), ": Zaire and Sudan species."),
           tags$li(HTML("<b>Marburg</b>.")),
-          tags$li(tags$b("Influenza"), " — H5N1, H1N1pdm and H7N9
+          tags$li(tags$b("Influenza"), ": H5N1, H1N1pdm and H7N9
                           subtypes."),
           tags$li(HTML("<b>Meningitis B</b>.")),
           tags$li(HTML("<b>Andes (Hanta)virus</b>."))
@@ -244,8 +244,8 @@ manual_ui <- function(id) {
                   parameters are sensible generic starting values, chosen to
                   give you a reasonable scenario to start exploring and
                   modifying. They are not a consensus of expert opinion, and
-                  not a prediction of a future pandemic's characteristics —
-                  see the FAQs page for more."
+                  not a prediction of a future pandemic's characteristics.
+                  See the FAQs page for more."
         ),
         p("The pathogen and intervention parameters are grouped. By
                   clicking on, for example, 'Pathogen transmissibility'
@@ -278,8 +278,8 @@ manual_ui <- function(id) {
                   the value before clicking 'Simulate outbreak'."),
         h4("Basic and Advanced modes", style = "margin-top: 1.5rem;"),
         p(
-          "Some parameter panels — pathogen transmissibility and the delay
-            distributions (incubation period and onset-to-isolation) —
+          "Some parameter panels, pathogen transmissibility and the delay
+            distributions (incubation period and onset-to-isolation),
             offer a ",
           tags$em("User mode"), " toggle with ", tags$b("Basic"),
           " and ", tags$b("Advanced"), " options."
@@ -366,7 +366,8 @@ manual_ui <- function(id) {
           tags$li(
             tags$b("Contact tracing."),
             " The percentage of a symptomatic case's contacts that are
-                          successfully traced (0–100). Higher values represent
+                          successfully traced (0 - 100). Higher values
+                          represent
                           more effective contact tracing systems."
           ),
           tags$li(
@@ -378,10 +379,10 @@ manual_ui <- function(id) {
           tags$li(
             tags$b("Test sensitivity."),
             " The proportion of symptomatic cases that test positive
-                          and therefore isolate (0–1). At the default of 1 every
-                          symptomatic case that is tested isolates; lower values
-                          mean some cases return a false negative and are not
-                          isolated through testing."
+                          and therefore isolate (0 - 1). At the default of 1
+                          every symptomatic case that is tested isolates; lower
+                          values mean some cases return a false negative and
+                          are not isolated through testing."
           ),
           tags$li(
             tags$b("NPI activation day."),
@@ -411,9 +412,9 @@ manual_ui <- function(id) {
           tags$li(
             tags$b("Seed for simulation model."),
             " Leave blank for a different random seed each run, or
-                          set a number to make the result reproducible — running
-                          the same parameters with the same seed will produce
-                          the same outbreaks."
+                          set a number to make the result reproducible.
+                          Running the same parameters with the same seed will
+                          produce the same outbreaks."
           )
         ),
         h3("Preview parameter distributions", style = "margin-top: 2.5rem;"),
@@ -470,7 +471,7 @@ manual_ui <- function(id) {
                   sustain human-to-human transmission until the end of the
                   simulation. A 95% confidence interval is shown beneath the
                   value, reflecting the uncertainty in this estimate from the
-                  finite number of replicates — running more replicates gives a
+                  finite number of replicates. Running more replicates gives a
                   narrower interval. The box is coloured by the probability,
                   from red (none of the outbreaks controlled) to green (all
                   controlled). By default the simulation is set to run for 100
@@ -496,7 +497,7 @@ manual_ui <- function(id) {
         ),
         tags$ol(
           tags$li("Set the parameters for your first scenario and press
-                          'Add scenario'. Nothing is simulated yet — the
+                          'Add scenario'. Nothing is simulated yet, the
                           parameters are simply recorded."),
           tags$li("Change one parameter, for example the community R0 or
                           the percentage of contacts traced, and press 'Add
@@ -515,15 +516,16 @@ manual_ui <- function(id) {
                   'CT', and the percentage appears only when it is not the
                   default (80%):"),
         tags$ul(
-          tags$li(tags$b("'SARS, CT'"), " — cases are isolated and
+          tags$li(tags$b("'SARS, CT'"), ": cases are isolated and
                           contacts traced at the default percentage (80%)."),
-          tags$li(tags$b("'SARS, CT 30%'"), " — as above, but with the
+          tags$li(tags$b("'SARS, CT 30%'"), ": as above, but with the
                           percentage of contacts traced changed to 30%."),
-          tags$li(tags$b("'SARS, CT, quarantine'"), " — as the first,
+          tags$li(tags$b("'SARS, CT, quarantine'"), ": as the first,
                           with quarantine of traced contacts switched on."),
-          tags$li(tags$b("'SARS, no CT'"), " — cases are isolated, but
+          tags$li(tags$b("'SARS, no CT'"), ": cases are isolated, but
                           no contacts are traced."),
-          tags$li(tags$b("'SARS, no isolation'"), " — no case is isolated, so
+          tags$li(tags$b("'SARS, no isolation'"), ": no case is isolated,
+                          so
                           nothing is traced or quarantined either.")
         ),
         p("Anything else appears only when it departs from the pathogen
@@ -537,7 +539,7 @@ manual_ui <- function(id) {
                   scenarios."),
         p("Names describe the epidemiology rather than the model's internals. A
                   delay appears as an average in days and transmission as a word
-                  — 'homogeneous', 'variable', 'superspreading' — rather than as
+                  - 'homogeneous', 'variable', 'superspreading' - rather than as
                   distribution parameters. This is what lets the same scenario
                   be named the same way whether you entered it through the Basic
                   or the Advanced controls; it also means that using a
@@ -586,7 +588,7 @@ manual_ui <- function(id) {
                           run it again with the same settings and you get the
                           same answer. It does not cancel out simulation noise
                           between scenarios, so small differences between them
-                          may still be chance — widen your confidence in a
+                          may still be chance, widen your confidence in a
                           difference by raising the number of replicates, not by
                           fixing the seed. Leaving the seed blank gives a
                           different comparison each time you press 'Run
@@ -635,7 +637,7 @@ manual_ui <- function(id) {
                   simulated outbreak individually, coloured by its scenario."),
         p("The ", tags$b("Total outbreak size"), " card at the bottom
                   reports how many cases each scenario reached by the end of the
-                  simulation — that is, after the maximum number of days set in
+                  simulation, that is, after the maximum number of days set in
                   the shared settings. The headline figure is the middle
                   outbreak of those simulated, with a 95% interval around it:
                   half of simulated outbreaks fall below the headline and half
@@ -647,7 +649,7 @@ manual_ui <- function(id) {
         p("Some outbreaks reach the maximum number of cases before the horizon
                   and stop being counted. Where that happens the box says what
                   proportion of outbreaks it applies to, because their true size
-                  is larger than the figure shown — they were still growing when
+                  is larger than the figure shown, they were still growing when
                   counting stopped. If you see that warning and want a genuine
                   projection rather than a floor, raise the maximum number of
                   cases in the shared settings and run the comparison again."),
@@ -688,18 +690,18 @@ manual_ui <- function(id) {
           ),
           " that the ", ringbp_name(), " model was originally built to
                   implement. In their 2020 study in ",
-          tags$em("The Lancet Global Health"), " — ",
+          tags$em("The Lancet Global Health"), ": ",
           tags$em("Feasibility of controlling COVID-19 outbreaks by isolation of
-                  cases and contacts"), " — the authors used the same stochastic
+                  cases and contacts"), ", the authors used the same stochastic
                     branching process model to ask whether isolating cases and
                     tracing their contacts could control emerging COVID-19
                     outbreaks."
         ),
         p("That study swept the percentage of contacts traced from 0% to 100%
-          across a range of scenarios — varying the reproduction number, the
+          across a range of scenarios, varying the reproduction number, the
           delay from symptom onset to isolation, the amount of transmission
           occurring before symptom onset, and the proportion of subclinical
-          (asymptomatic) cases — and measured the probability that an outbreak
+          (asymptomatic) cases, and measured the probability that an outbreak
           was brought under control. An outbreak was counted as controlled if
           transmission ended within 12 weeks or before reaching a large
           cumulative case count, which corresponds to the time and case caps
@@ -724,7 +726,7 @@ manual_ui <- function(id) {
             tags$b("Contact tracing sweep."),
             HTML(" The <em>From</em>, <em>To</em> and <em>By</em> inputs define
                           the range of contact tracing coverage to test, as
-                          percentages of contacts traced (0–100). For example,
+                          percentages of contacts traced (0 - 100). For example,
                           from 0 to 100 in steps of 20 simulates outbreaks at
                           0%, 20%, 40%, 60%, 80% and 100% tracing.")
           ),
@@ -737,10 +739,11 @@ manual_ui <- function(id) {
           )
         ),
         p(
-          "All the other pathogen and intervention parameters — pathogen
+          "All the other pathogen and intervention parameters - pathogen
                   transmissibility, incubation period, symptom event
                   probabilities, onset-to-isolation delay, quarantine, test
-                  sensitivity and NPI activation day — work as they do on the ",
+                  sensitivity and NPI activation day - work as they do on
+                  the ",
           tags$em("Explore"), " page, and are held fixed across the sweep. The
                   single contact tracing input is the only one replaced by the
                   sweep. Note that, unlike the ", tags$em("Explore"), " page,
@@ -759,9 +762,9 @@ manual_ui <- function(id) {
         p("Click ", tags$b("'Simulate outbreak(s)'"), " to run the sweep. A
                   loading screen appears while it runs. Because a full set of
                   replicates is simulated at every tracing level, the sweep
-                  takes longer than a single ", tags$em("Explore"), " run —
-                    increasing the number of replicates or the number of tracing
-                    levels will increase the run time. Click ",
+                  takes longer than a single ", tags$em("Explore"), " run.
+                  Increasing the number of replicates or the number of tracing
+                  levels will increase the run time. Click ",
           tags$b("'Reset Defaults'"), " to
                       restore all parameters to their default values."),
         h3("Reading the results", style = "margin-top: 2.5rem;"),
@@ -835,7 +838,7 @@ manual_ui <- function(id) {
                   ways of doing contact tracing. Where the ",
           tags$em("Tracing Effectiveness"), " page sweeps a single tracing
             coverage, this page models three distinct real-world tracing
-            strategies — digital, manual and informal — and lets you run them
+            strategies - digital, manual and informal - and lets you run them
             side by side to compare their effect on outbreak control."
         ),
         h3("The three strategies", style = "margin-top: 2.5rem;"),
@@ -902,8 +905,8 @@ manual_ui <- function(id) {
         ),
         h3("Setting up the comparison", style = "margin-top: 2.5rem;"),
         p(
-          "The pathogen parameters in the sidebar — pathogen transmissibility,
-                  incubation period and symptom event probabilities — are shared
+          "The pathogen parameters in the sidebar - pathogen transmissibility,
+                  incubation period and symptom event probabilities - are shared
                   across all three strategies, so every strategy is tested
                   against the same outbreak. As on the ",
           tags$em("Explore"), " page, you also set the number of simulation
@@ -914,7 +917,8 @@ manual_ui <- function(id) {
           "Unlike the ", tags$em("Explore"), " and ",
           tags$em("Tracing Effectiveness"), " pages, non-pharmaceutical
                   interventions are assumed to be active from the start of the
-                  outbreak — there is no NPI activation delay on this page."
+                  outbreak. There is no NPI activation delay on this
+                  page."
         ),
         p(
           "As on the other pages, the ",
@@ -984,13 +988,13 @@ manual_ui <- function(id) {
           tags$li(HTML(
             "<b>Community R0 From, To and By.</b> The range of community R0
                     values to test. For example, from 0.1 to 1.1 in steps of 0.1
-                    simulates outbreaks at R0 = 0.1, 0.2, …, 1.1."
+                    simulates outbreaks at R0 = 0.1, 0.2, ..., 1.1."
           )),
           tags$li(
             tags$b("Offspring distribution, dispersions and isolated R0."),
             " The offspring distribution (Negative Binomial, Poisson or
                           Geometric), the community and isolated dispersions,
-                          and the isolated R0 are held fixed across the sweep —
+                          and the isolated R0 are held fixed across the sweep,
                           only the community R0 changes."
           )
         ),
@@ -1026,8 +1030,8 @@ manual_ui <- function(id) {
         p("The results are shown as stacked bar charts, one bar per community R0
                   value. Each bar is split into coloured segments, and the
                   height of a segment is the fraction of outbreaks that fell
-                  into that size (or length) band — so taller segments are the
-                  more common outcomes."),
+                  into that size (or length) band, so taller segments are
+                  the more common outcomes."),
         tags$ul(
           tags$li(
             tags$b("Outbreak size by R0."),
@@ -1050,7 +1054,7 @@ manual_ui <- function(id) {
         ),
         p("Because interventions can be active, the effective reproduction
                   number actually realised in each outbreak may be lower than
-                  the basic community R0 shown on the horizontal axis — so
+                  the basic community R0 shown on the horizontal axis, so
                   outbreaks may stay small even at a community R0 above 1."),
         h3("Related work", style = "margin-top: 2.5rem;"),
         p(
@@ -1081,13 +1085,13 @@ manual_ui <- function(id) {
             rel = "noopener noreferrer",
             "Ward et al. (2025)"
           ),
-          " — a rapid review of epidemiological parameters for H5N1
+          ": a rapid review of epidemiological parameters for H5N1
                   influenza in humans. That study used a branching process model
                   (which did not include any interventions) to simulate the size
                   and length of outbreaks across a range of reproduction numbers
                   (0 to 1.1) and dispersion values, and compared the simulated
                   distributions with empirical H5N1 outbreak data from the
-                  2024–2025 outbreak in the United States. The simulated
+                  2024 - 2025 outbreak in the United States. The simulated
                   distributions matched the observed pattern of mostly small
                   clusters with no sustained transmission, supporting a low
                   estimate of the reproduction number (around 0.05) and limited
@@ -1096,8 +1100,8 @@ manual_ui <- function(id) {
         p("The ", tags$em("Outbreak Size & Length"), " page lets you run the
                   same kind of analysis interactively. It also goes a step
                   further: unlike the study above, you can switch on
-                  interventions — such as isolating cases and tracing their
-                  contacts — and set them to values of your choosing, then see
+                  interventions, such as isolating cases and tracing their
+                  contacts, and set them to values of your choosing, then see
                   how they change the size and length of outbreaks. This makes
                   it easy to explore not only how an outbreak might spread on
                   its own, but how a public health response could help bring it
@@ -1138,17 +1142,17 @@ manual_ui <- function(id) {
         tags$ul(
           tags$li(
             tags$b("Getting Started with ", ringbp_name()),
-            " — an introduction to the ", ringbp_name(), " R package
+            ": an introduction to the ", ringbp_name(), " R package
                           and how to run outbreak simulations with it."
           ),
           tags$li(
             tags$b(ringbp_name(), " Model Description"),
-            " — a detailed description of the branching process
+            ": a detailed description of the branching process
                           model, including its assumptions and parameters."
           ),
           tags$li(
             tags$b("Parameter Sweep with ", ringbp_name()),
-            " — a worked example of running the model across a range
+            ": a worked example of running the model across a range
                           of parameter values, much like the sweeps on the ",
             tags$em("Analyses"), " pages."
           )
@@ -1166,9 +1170,9 @@ manual_ui <- function(id) {
           setting's contact tracing strategy, its notification and quarantine
           mechanism, and the key data and evidence behind it:"),
         tags$ul(
-          tags$li(tags$b("COVID-19 Singapore"), " — Singapore's contact
+          tags$li(tags$b("COVID-19 Singapore"), ": Singapore's contact
                           tracing and quarantine response."),
-          tags$li(tags$b("COVID-19 England"), " — England's contact tracing
+          tags$li(tags$b("COVID-19 England"), ": England's contact tracing
                           and quarantine response.")
         ),
         p("For now, only responses to the COVID-19 epidemic are included,

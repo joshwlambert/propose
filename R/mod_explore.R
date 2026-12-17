@@ -116,8 +116,8 @@ explore_ui <- function(id) {
                 ),
                 tags$p(
                   class = "small text-muted mt-2",
-                  "The probability density of the incubation period — the delay
-                  from infection to symptom onset — under the selected
+                  "The probability density of the incubation period (the delay
+                  from infection to symptom onset) under the selected
                   distribution. Each simulated case draws its symptom onset time
                   from this distribution.",
                   # the selected pathogen and the source of its incubation
@@ -485,7 +485,7 @@ explore_server <- function(id) {
         results = data.frame(
           Result = "Probability of outbreak control",
           Value = sprintf(
-            "%s (95%% CI: %s \u2013 %s)",
+            "%s (95%% CI: %s - %s)",
             signif(ctrl$p, digits = 2),
             signif(ctrl$lower, digits = 2),
             signif(ctrl$upper, digits = 2)

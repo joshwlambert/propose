@@ -321,7 +321,7 @@ propose_ui <- function(static_home = FALSE) {
     footer = tags$div(
       style = "padding: 20px; border-top: 1px solid #eee; margin-top: 50px;
         text-align: center; color: #888;",
-      tags$p("© 2026 ", propose_name(), " project."),
+      tags$p("\u00A9 2026 ", propose_name(), " project."),
       tags$p("Powered by ", ringbp_name()),
       tags$a(
         href = "https://github.com/joshwlambert/propose",

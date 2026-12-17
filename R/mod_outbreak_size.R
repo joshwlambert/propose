@@ -453,7 +453,7 @@ outbreak_size_server <- function(id) {
       observe({
         msg <- list(
           id = session$ns(chart$box),
-          xlab = "Community R\u2080",
+          xlab = "Community R0",
           ylab = "Proportion of outbreaks",
           # the categories, bottom to top, and their colours (hex codes), from
           # light (smallest) to dark (largest)

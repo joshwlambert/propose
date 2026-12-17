@@ -282,7 +282,7 @@ tracing_strategies_ui <- function(id) {
                 their willingness to share those details.",
                 tooltip(
                   bs_icon("info-circle"),
-                  "Contact recall is an infected person’s ability and
+                  "Contact recall is an infected person's ability and
                   willingness to accurately remember and disclose every
                   individual they were in close proximity to during their
                   infectious window. We assume contacts are randomly recalled
@@ -847,7 +847,7 @@ tracing_strategies_server <- function(id) {
       tags$small(
         class = "text-white-50",
         sprintf(
-          "95%% CI: %s – %s",
+          "95%% CI: %s - %s",
           signif(s$lower, digits = 2),
           signif(s$upper, digits = 2)
         )

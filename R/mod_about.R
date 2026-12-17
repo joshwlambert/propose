@@ -38,8 +38,8 @@ about_ui <- function(id) {
       markdown(
         "***propose*** is a decision-support tool for the early stages of an
         epidemic or pandemic, when the question is whether targeted,
-        individual-level measures — contact tracing, case isolation, quarantine
-        and testing — can contain an outbreak before it becomes established.
+        individual-level measures (contact tracing, case isolation, quarantine
+        and testing) can contain an outbreak before it becomes established.
 
         It puts an interactive interface on the branching process model in the
         <a href='https://github.com/epiforecasts/ringbp' target='_blank' rel='noopener noreferrer'>`{ringbp}`</a>
