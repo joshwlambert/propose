@@ -15,9 +15,9 @@
 #' @importFrom shiny observeEvent updateTabsetPanel
 propose_server <- function(input, output, session) {
 
-  # open the page asked for by a footer link (see app_header()), or by the
-  # static Home page (index.html) when the app runs inside it (see
-  # www/embed.js)
+  # open the page asked for by a link in the footer or on the Case studies page
+  # (see app_header()), or by the static Home page (index.html) when the app
+  # runs inside it (see www/embed.js)
   observeEvent(input$requested_tab, {
     updateTabsetPanel(session, "navbarid", selected = input$requested_tab)
     session$sendCustomMessage("scrollToTop", TRUE)

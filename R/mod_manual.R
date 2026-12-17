@@ -1168,7 +1168,9 @@ manual_ui <- function(id) {
         p("Worked examples of how targeted interventions were used in response
           to real infectious disease outbreaks. Each case study covers the
           setting's contact tracing strategy, its notification and quarantine
-          mechanism, and the key data and evidence behind it:"),
+          mechanism, and the key data and evidence behind it. Choose ",
+          tags$b("Case studies"), " from the ", tags$b("Docs"), " menu, then
+          the card of the one to read:"),
         tags$ul(
           tags$li(tags$b("COVID-19 Singapore"), ": Singapore's contact
                           tracing and quarantine response."),

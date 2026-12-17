@@ -16,7 +16,7 @@
 #' @importFrom shiny actionButton actionLink br div h1 hr HTML img p tagList
 #' @importFrom shiny tags
 #' @importFrom bslib bs_theme card card_header layout_column_wrap nav_menu
-#' @importFrom bslib nav_panel page_navbar
+#' @importFrom bslib nav_panel nav_panel_hidden page_navbar
 #' @importFrom bsicons bs_icon
 #' @importFrom brand.yml read_brand_yml
 propose_ui <- function(static_home = FALSE) {
@@ -34,7 +34,12 @@ propose_ui <- function(static_home = FALSE) {
     theme = bs_theme(brand = TRUE),
     id = "navbarid",
     fillable = FALSE,
-    header = if (static_home) home_header() else app_header(),
+    header = tagList(
+      # the case studies' hidden pages (nav_panel_hidden()) otherwise leave a
+      # blank item in the Docs menu
+      tags$style("#navbarid .dropdown-menu a[disabled] { display: none; }"),
+      if (static_home) home_header() else app_header()
+    ),
     nav_panel(
       title = "Home",
       icon = bs_icon("house"),
@@ -251,35 +256,39 @@ propose_ui <- function(static_home = FALSE) {
         if (!static_home) outbreak_size_ui("outbreak_size")
       )
     ),
-    nav_menu(
-      title = "Docs",
-      icon = bs_icon("book"),
-      nav_panel(
-        title = tagList(propose_name(), " manual"),
-        value = "manual",
-        if (!static_home) manual_ui("manual")
-      ),
-      nav_panel(
-        title = "FAQs",
-        if (!static_home) faq_ui("faq")
-      ),
-      nav_panel(
-        title = "COVID-19 Singapore",
-        if (!static_home) case_study_ui(
-          "case_singapore",
-          "covid_singapore.html"
+    # do.call() passes each element of the list to nav_menu() as an argument
+    do.call(nav_menu, c(
+      list(
+        title = "Docs",
+        icon = bs_icon("book"),
+        nav_panel(
+          title = tagList(propose_name(), " manual"),
+          value = "manual",
+          if (!static_home) manual_ui("manual")
+        ),
+        nav_panel(
+          title = "FAQs",
+          if (!static_home) faq_ui("faq")
+        ),
+        nav_panel(
+          title = "Case studies",
+          if (!static_home) case_studies_ui("case_studies")
+        ),
+        nav_panel(
+          title = tagList(ringbp_name(), " vignettes"),
+          value = "ringbp vignettes",
+          if (!static_home) docs_ui("docs")
         )
       ),
-      nav_panel(
-        title = "COVID-19 England",
-        if (!static_home) case_study_ui("case_england", "covid_england.html")
-      ),
-      nav_panel(
-        title = tagList(ringbp_name(), " vignettes"),
-        value = "ringbp vignettes",
-        if (!static_home) docs_ui("docs")
-      )
-    ),
+      # each case study's page: not listed in the menu, as the Case studies page
+      # links to them
+      lapply(CASE_STUDIES, function(case_study) {
+        nav_panel_hidden(
+          case_study$page,
+          if (!static_home) case_study_ui(case_study$page, case_study$file)
+        )
+      })
+    )),
     nav_menu(
       title = "About",
       # differs from the value of the About page below, which links open by name
@@ -340,8 +349,7 @@ app_footer <- function() {
       Docs = list(
         manual = tagList(propose_name(), " manual"),
         FAQs = "FAQs",
-        "COVID-19 Singapore" = "COVID-19 Singapore",
-        "COVID-19 England" = "COVID-19 England",
+        "Case studies" = "Case studies",
         "ringbp vignettes" = tagList(ringbp_name(), " vignettes")
       )
     ),
@@ -414,7 +422,8 @@ app_footer <- function() {
 #' @description
 #' The app's own scripts: scrolling to the top on page changes, colouring a
 #' value box from the server (the ***Explore*** page's probability of
-#' control value box), opening the page a footer link asks for, and
+#' control value box), opening the page an `open-page` link asks
+#' for (the footer's and the case studies'), and
 #' `www/embed.js`, which lets the app run inside the static Home page (it
 #' reports when the app is ready, opens the page the static Home page asks
 #' for, and returns to the static Home page from the app's Home link).
@@ -438,7 +447,8 @@ app_header <- function() {
          el.style.backgroundColor = x.colour;
          el.style.color = '#fff';
        });
-       // footer links: ask the server to open the page
+       // links to other pages (footer, case studies): ask the server to open
+       // the page
        document.addEventListener('click', function(e) {
          var link = e.target.closest('.open-page');
          if (!link) return;
