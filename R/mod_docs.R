@@ -7,6 +7,9 @@
 #'
 #' @return A [bslib::card()] object.
 #' @keywords internal
+#' @importFrom shiny tags
+#' @importFrom bslib card card_body card_header
+#' @importFrom bsicons bs_icon
 docs_link_card <- function(title, description, href) {
   card(
     card_header(tags$b(title)),
@@ -38,6 +41,9 @@ docs_link_card <- function(title, description, href) {
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny NS tagList tags
+#' @importFrom bslib layout_columns
+#' @importFrom bsicons bs_icon
 docs_ui <- function(id) {
   ns <- NS(id)
 

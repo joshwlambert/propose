@@ -13,6 +13,10 @@
 #'
 #' @return A [bslib::accordion()] object.
 #' @keywords internal
+#' @importFrom shiny conditionalPanel HTML numericInput radioButtons selectInput
+#' @importFrom shiny tagList uiOutput
+#' @importFrom bslib accordion accordion_panel input_switch tooltip
+#' @importFrom bsicons bs_icon
 offspring_input <- function(ns, ...) {
   chkDots(...)
 
@@ -244,6 +248,10 @@ offspring_input <- function(ns, ...) {
 #'
 #' @return A [bslib::accordion()] object.
 #' @keywords internal
+#' @importFrom shiny conditionalPanel HTML numericInput selectInput tagList
+#' @importFrom shiny uiOutput
+#' @importFrom bslib accordion accordion_panel tooltip
+#' @importFrom bsicons bs_icon
 r0_seq_input <- function(ns, from, to, by, ...) {
   chkDots(...)
 
@@ -349,6 +357,8 @@ r0_seq_input <- function(ns, from, to, by, ...) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 r0_seq_feedback_server <- function(input) {
   observeEvent(input$community_r0_from, {
     req(!is.na(input$community_r0_from))
@@ -403,6 +413,8 @@ r0_seq_feedback_server <- function(input) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 offspring_feedback_server <- function(input) {
   observeEvent(input$community_r0, {
     req(!is.na(input$community_r0))
@@ -500,6 +512,7 @@ offspring_feedback_server <- function(input) {
 NULL
 
 #' @rdname offspring_source
+#' @importFrom shiny req
 offspring_source_ui <- function(input, r0 = TRUE) {
   req(input$community_offspring_distribution)
   if (r0) req(input$transmissibility_ui)
@@ -511,6 +524,7 @@ offspring_source_ui <- function(input, r0 = TRUE) {
 }
 
 #' @rdname offspring_source
+#' @importFrom shiny req
 offspring_caption_source_ui <- function(input) {
   req(input$transmissibility_ui, input$community_offspring_distribution)
   caption_source_ui(

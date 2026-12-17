@@ -39,6 +39,8 @@ npi_activation <- function(value, activation_day) {
 #'
 #' @return Nothing, called for side-effects from `shiny::update*()` functions.
 #' @keywords internal
+#' @importFrom shiny updateNumericInput updateRadioButtons updateSelectInput
+#' @importFrom bslib update_switch
 reset_pathogen_params <- function(session, defaults) {
   # update pathogen parameters
   updateSelectInput(
@@ -208,6 +210,9 @@ pathogen_label <- function(key) {
 #'
 #' @return Nothing, called for side-effects from `shiny::update*()` functions.
 #' @keywords internal
+#' @importFrom shiny updateCheckboxInput updateNumericInput updateRadioButtons
+#' @importFrom shiny updateSelectInput
+#' @importFrom bslib update_switch
 reset_intervention_params <- function(session) {
   updateSelectInput(
     session,
@@ -272,6 +277,7 @@ reset_intervention_params <- function(session) {
 #' @return A `list` with elements `p`, `lower` and `upper`, or `NULL` if
 #' `scenario` is `NULL`.
 #' @keywords internal
+#' @importFrom ringbp detect_extinct
 control_stats <- function(scenario) {
   if (is.null(scenario)) {
     return(NULL)
@@ -324,6 +330,7 @@ control_prob_to_hex <- function(p) {
 #'
 #' @return A [shiny::tags] `small` element, or `NULL`.
 #' @keywords internal
+#' @importFrom shiny tags
 control_ci_caption <- function(stats, class = "text-white-50") {
   if (is.null(stats)) {
     return(NULL)
@@ -407,6 +414,7 @@ format_cases <- function(x) {
 #' `weekly_cases` recomputed to match.
 #' @autoglobal
 #' @keywords internal
+#' @importFrom data.table :=
 cap_scenario <- function(scenario, cap_cases) {
   dt <- data.table::copy(scenario)
   dt[, cumulative := pmin(cumulative, cap_cases), by = sim]
@@ -429,6 +437,7 @@ cap_scenario <- function(scenario, cap_cases) {
 #'
 #' @return An [htmltools::HTML()] fragment.
 #' @keywords internal
+#' @importFrom shiny HTML
 propose_name <- function(suffix = "") {
   HTML(paste0("<strong><em>propose</em></strong>", suffix))
 }
@@ -447,6 +456,7 @@ propose_name <- function(suffix = "") {
 #'
 #' @return An [htmltools::HTML()] fragment.
 #' @keywords internal
+#' @importFrom shiny HTML
 ringbp_name <- function(suffix = "") {
   HTML(paste0("<code>{ringbp}</code>", suffix))
 }
@@ -629,6 +639,7 @@ format_citation <- function(citation) {
 NULL
 
 #' @rdname source_text
+#' @importFrom shiny a div
 source_ui <- function(citation, matches, what = NULL) {
   source <- if (is.null(what)) "Source" else sprintf("Source (%s)", what)
   if (!matches) {
@@ -656,6 +667,7 @@ source_ui <- function(citation, matches, what = NULL) {
 }
 
 #' @rdname source_text
+#' @importFrom shiny a tagList
 caption_source_ui <- function(pathogen, citation, matches, what = NULL) {
   source <- if (is.null(what)) "Source" else sprintf("Source (%s)", what)
   if (!matches) {

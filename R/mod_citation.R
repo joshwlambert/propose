@@ -4,6 +4,7 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny markdown NS tagList tags verbatimTextOutput
 citation_ui <- function(id) {
   ns <- NS(id)
 
@@ -37,6 +38,7 @@ citation_ui <- function(id) {
 #'
 #' @return Output from [shiny::moduleServer()].
 #' @keywords internal
+#' @importFrom shiny moduleServer renderPrint
 citation_server <- function(id) {
   moduleServer(id, function(input, output, session) {
     output$propose_citation <- renderPrint(propose_citation())

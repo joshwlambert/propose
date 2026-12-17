@@ -15,6 +15,9 @@
 #'
 #' @return A [bslib::accordion()] object.
 #' @keywords internal
+#' @importFrom shiny numericInput tagList
+#' @importFrom bslib accordion accordion_panel tooltip
+#' @importFrom bsicons bs_icon
 sim_input <- function(ns, ...) {
   accordion(
     accordion_panel(
@@ -71,6 +74,8 @@ sim_input <- function(ns, ...) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 sim_feedback_server <- function(input) {
   observeEvent(input$cap_max_days, {
     req(!is.na(input$cap_max_days))
@@ -131,6 +136,8 @@ sim_feedback_server <- function(input) {
 #' @return A [bslib::card()] object, or a [shiny::numericInput()] when
 #'   `numeric = TRUE`.
 #' @keywords internal
+#' @importFrom shiny numericInput sliderInput tagList
+#' @importFrom bslib card card_header tooltip
 replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
   chkDots(...)
   value <- PROPOSE_DEFAULTS$replicates[[page]]
@@ -175,6 +182,8 @@ replicates_input <- function(ns, page, numeric = FALSE, tip = NULL, ...) {
 #'
 #' @return A [bslib::card()] object.
 #' @keywords internal
+#' @importFrom shiny sliderInput
+#' @importFrom bslib card card_header tooltip
 initial_cases_input <- function(ns, value = PROPOSE_DEFAULTS$initial_cases, ...) {
   card(
     card_header(

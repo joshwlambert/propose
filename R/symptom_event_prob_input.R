@@ -6,6 +6,9 @@
 #'
 #' @return A [bslib::accordion()] object.
 #' @keywords internal
+#' @importFrom shiny numericInput tagList
+#' @importFrom bslib accordion accordion_panel tooltip
+#' @importFrom bsicons bs_icon
 symptom_event_prob_input <- function(ns, ...) {
   accordion(
     accordion_panel(
@@ -58,6 +61,8 @@ symptom_event_prob_input <- function(ns, ...) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 symptom_event_prob_feedback_server <- function(input) {
   observeEvent(input$asymptomatic, {
     req(!is.na(input$asymptomatic))

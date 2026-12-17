@@ -4,6 +4,9 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny actionLink div h2 h3 h4 h5 HTML img NS p tagList tags
+#' @importFrom bslib nav_panel navset_pill_list
+#' @importFrom bsicons bs_icon
 manual_ui <- function(id) {
   ns <- NS(id)
 
@@ -1079,6 +1082,7 @@ manual_ui <- function(id) {
 #'
 #' @return Output from [shiny::moduleServer()].
 #' @keywords internal
+#' @importFrom shiny moduleServer observeEvent updateTabsetPanel
 manual_server <- function(id, parent_session) {
   moduleServer(id, function(input, output, session) {
     observeEvent(input$go_about, {

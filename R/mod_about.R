@@ -4,6 +4,7 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny div HTML markdown NS tagList tags textOutput
 about_ui <- function(id) {
   ns <- NS(id)
 
@@ -176,6 +177,7 @@ about_ui <- function(id) {
 #'
 #' @return Output from [shiny::moduleServer()].
 #' @keywords internal
+#' @importFrom shiny moduleServer renderText
 about_server <- function(id) {
   moduleServer(id, function(input, output, session) {
     output$propose_version <- renderText(

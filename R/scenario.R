@@ -219,6 +219,7 @@ offspring_inputs <- function(input) {
 #'
 #' @return A `function` of a single argument `n`. See [offspring_sampler()].
 #' @keywords internal
+#' @importFrom shiny req
 offspring_setting_sampler <- function(input, setting) {
   offspring <- offspring_settings(offspring_inputs(input))[[setting]]
   req(
@@ -489,6 +490,7 @@ valid_delay <- function(delay) {
 #'
 #' @return A `function` of a single argument `n`. See [delay_sampler()].
 #' @keywords internal
+#' @importFrom shiny req
 delay_input_sampler <- function(input, delay_type, id_prefix = "") {
   delay <- delay_fields(delay_inputs(input, delay_type, id_prefix), delay_type)
   req(valid_delay(delay))
@@ -537,6 +539,7 @@ incubation_matches_preset <- function(input, pathogen) {
 #'
 #' @return A named `list` of scalars. See [canonical].
 #' @keywords internal
+#' @importFrom shiny reactiveValuesToList req
 collect_params <- function(input) {
   req(input$asymptomatic >= 0 && input$asymptomatic <= 100)
   req(
@@ -706,6 +709,8 @@ delay_sampler <- function(distribution, par1, par2) {
 #' @return A `list` with elements `offspring`, `delays`, `event_probs` and
 #' `interventions`.
 #' @keywords internal
+#' @importFrom ringbp delay_opts event_prob_opts intervention_opts
+#' @importFrom ringbp offspring_opts
 scenario_opts <- function(params) {
   community <- offspring_sampler(
     params$community_distribution, params$community_r0, params$community_disp
@@ -787,6 +792,7 @@ scenario_opts <- function(params) {
 #' @return A [data.table::data.table], the output of [ringbp::scenario_sim()],
 #' carrying its `extinct` and `cap_cases` attributes.
 #' @keywords internal
+#' @importFrom ringbp scenario_sim sim_opts
 run_scenario <- function(params, shared) {
   opts <- scenario_opts(params)
   scenario_sim(
@@ -919,6 +925,9 @@ param_diff <- function(scenarios) {
 #'
 #' @return Nothing, called for side-effects from `shiny::update*()` functions.
 #' @keywords internal
+#' @importFrom shiny updateCheckboxInput updateNumericInput updateRadioButtons
+#' @importFrom shiny updateSelectInput
+#' @importFrom bslib update_switch
 apply_params <- function(session, vals) {
   # a Basic "default" incubation period is the saved pathogen's distribution,
   # but the pathogen selector is not restored (see RESTORE_SELECT_IDS), so

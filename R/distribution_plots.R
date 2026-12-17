@@ -56,6 +56,7 @@ offspring_x_max <- function(distribution, r0, disp) {
 #' `density` (probability) and `setting` (a `factor`: Community, Isolated and,
 #' when shown, Asymptomatic).
 #' @keywords internal
+#' @importFrom shiny req
 offspring_dist_data <- function(input) {
   # the offspring distributions in either mode, Basic or Advanced (see
   # offspring_settings()); asymptomatic cases are only drawn as a separate
@@ -164,6 +165,7 @@ offspring_dist_data <- function(input) {
 #'
 #' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
+#' @importFrom shiny observe
 offspring_dist_plot <- function(input, session, box) {
   observe({
     session$sendCustomMessage(
@@ -223,6 +225,7 @@ incubation_dist_data <- function(input) {
 #' @return A `data.frame` with columns `x` (days) and `y` (density), at 200
 #' evenly spaced points.
 #' @keywords internal
+#' @importFrom shiny req
 delay_density <- function(vals, delay_type) {
   delay <- delay_fields(vals, delay_type)
   req(valid_delay(delay))
@@ -255,6 +258,7 @@ delay_density <- function(vals, delay_type) {
 #'
 #' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
+#' @importFrom shiny observe
 incubation_dist_plot <- function(input, session, box) {
   observe({
     session$sendCustomMessage(
@@ -302,6 +306,7 @@ incubation_dist_message <- function(input) {
 #'
 #' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
+#' @importFrom shiny observe
 onset_to_isolation_dist_plot <- function(input,
                                          session,
                                          box,
@@ -381,6 +386,7 @@ onset_to_isolation_density <- function(input, id_prefix = "") {
 #'
 #' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
+#' @importFrom shiny observe
 onset_to_isolation_dist_plot_combined <- function(input,
                                                   session,
                                                   box,
@@ -441,6 +447,7 @@ onset_to_isolation_dist_plot_combined <- function(input,
 #' @return A `data.frame` with numeric columns `x` (time since symptom onset,
 #' in days) and `y` (density), with 200 rows.
 #' @keywords internal
+#' @importFrom shiny req
 presymptomatic_dist_data <- function(input) {
   req(!is.na(input$presymptomatic_transmission))
   req(
@@ -477,6 +484,7 @@ presymptomatic_dist_data <- function(input) {
 #'
 #' @return Called for its side effect; an [shiny::observe()] observer.
 #' @keywords internal
+#' @importFrom shiny observe
 presymptomatic_dist_plot <- function(input, session, box) {
   observe({
     session$sendCustomMessage(

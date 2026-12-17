@@ -6,6 +6,8 @@
 #'
 #' @return A [bslib::card()] object.
 #' @keywords internal
+#' @importFrom shiny selectInput
+#' @importFrom bslib card card_header tooltip
 patho_param_input <- function(ns, ...) {
   chkDots(...)
   card(

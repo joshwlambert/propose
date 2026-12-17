@@ -20,6 +20,13 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny actionButton div HTML icon mainPanel NS radioButtons
+#' @importFrom shiny sidebarLayout sidebarPanel tagList tags uiOutput
+#' @importFrom shinyFeedback useShinyFeedback
+#' @importFrom bslib accordion accordion_panel card card_header nav_panel
+#' @importFrom bslib navset_card_underline tooltip
+#' @importFrom bsicons bs_icon
+#' @importFrom waiter use_waiter
 compare_ui <- function(id) {
   ns <- NS(id)
 
@@ -344,6 +351,16 @@ compare_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
+#' @importFrom shiny actionButton div eventReactive h3 icon isolate moduleServer
+#' @importFrom shiny observe observeEvent reactive reactiveVal
+#' @importFrom shiny reactiveValuesToList removeModal renderUI req showModal
+#' @importFrom shiny showNotification tagAppendAttributes tagList tags
+#' @importFrom shiny updateNumericInput updateSelectInput updateSliderInput
+#' @importFrom bslib accordion accordion_panel layout_column_wrap nav_hide
+#' @importFrom bslib nav_show value_box
+#' @importFrom bsicons bs_icon
+#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
+#' @importFrom data.table := .SD
 compare_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 

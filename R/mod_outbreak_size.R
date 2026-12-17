@@ -4,6 +4,13 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny actionButton div HTML icon mainPanel NS sidebarLayout
+#' @importFrom shiny sidebarPanel tagList tags uiOutput
+#' @importFrom shinyFeedback useShinyFeedback
+#' @importFrom bslib accordion accordion_panel card card_header nav_panel
+#' @importFrom bslib navset_card_underline
+#' @importFrom bsicons bs_icon
+#' @importFrom waiter use_waiter
 outbreak_size_ui <- function(id) {
   ns <- NS(id)
 
@@ -165,6 +172,14 @@ outbreak_size_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
+#' @importFrom shiny eventReactive h3 moduleServer observe observeEvent reactive
+#' @importFrom shiny reactiveVal removeModal renderUI req showModal tagList
+#' @importFrom shiny updateCheckboxInput updateNumericInput updateRadioButtons
+#' @importFrom shiny updateSelectInput updateSliderInput
+#' @importFrom bslib nav_hide nav_show update_switch
+#' @importFrom ringbp delay_opts event_prob_opts intervention_opts
+#' @importFrom ringbp offspring_opts scenario_sim sim_opts
+#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 outbreak_size_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 

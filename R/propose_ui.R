@@ -13,6 +13,11 @@
 #'
 #' @return A [bslib::page_navbar()] UI definition.
 #' @keywords internal
+#' @importFrom shiny actionButton actionLink br div h1 hr HTML img p tagList
+#' @importFrom shiny tags
+#' @importFrom bslib bs_theme card card_header layout_column_wrap nav_item
+#' @importFrom bslib nav_menu nav_panel page_navbar
+#' @importFrom bsicons bs_icon
 propose_ui <- function(static_home = FALSE) {
   page_navbar(
     title = actionLink(
@@ -327,6 +332,7 @@ propose_ui <- function(static_home = FALSE) {
 #'
 #' @return A [htmltools::tagList()].
 #' @keywords internal
+#' @importFrom shiny HTML tagList tags
 app_header <- function() {
   tagList(
     tags$script(HTML(
@@ -365,6 +371,7 @@ app_header <- function() {
 #'
 #' @return A [htmltools::tagList()].
 #' @keywords internal
+#' @importFrom shiny tagList tags
 home_header <- function() {
   tagList(
     tags$link(rel = "stylesheet", href = "home.css"),

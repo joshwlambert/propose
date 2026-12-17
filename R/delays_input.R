@@ -19,6 +19,10 @@
 #' @return A [bslib::accordion()] object, or a [shiny::tagList()] when
 #' `accordion = FALSE`.
 #' @keywords internal
+#' @importFrom shiny conditionalPanel numericInput radioButtons selectInput
+#' @importFrom shiny tagList uiOutput
+#' @importFrom bslib accordion_panel tooltip
+#' @importFrom bsicons bs_icon
 delays_input <- function(ns,
                          delay_type = c("incubation", "onset_to_isolation"),
                          id_prefix = "",
@@ -316,6 +320,7 @@ delays_input <- function(ns,
 NULL
 
 #' @rdname incubation_source
+#' @importFrom shiny req
 incubation_source_ui <- function(input) {
   req(input$incubation_ui, input$incubation_distribution)
   source_ui(
@@ -325,6 +330,7 @@ incubation_source_ui <- function(input) {
 }
 
 #' @rdname incubation_source
+#' @importFrom shiny req
 incubation_caption_source_ui <- function(input) {
   req(input$incubation_ui, input$incubation_distribution)
   caption_source_ui(

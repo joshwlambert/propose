@@ -32,6 +32,9 @@
 #'
 #' @return A [bslib::accordion()] object.
 #' @keywords internal
+#' @importFrom shiny checkboxInput conditionalPanel numericInput tagList tags
+#' @importFrom bslib accordion accordion_panel input_switch tooltip
+#' @importFrom bsicons bs_icon
 intervention_input <- function(ns,
                                isolation_switch = FALSE,
                                contact_tracing = FALSE,
@@ -173,6 +176,8 @@ intervention_input <- function(ns,
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 test_sensitivity_feedback_server <- function(input) {
   observeEvent(input$test_sensitivity, {
     req(!is.na(input$test_sensitivity))
@@ -195,6 +200,8 @@ test_sensitivity_feedback_server <- function(input) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 npi_activation_day_feedback_server <- function(input) {
   observeEvent(input$npi_activation_day, {
     req(!is.na(input$npi_activation_day))

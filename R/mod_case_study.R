@@ -11,6 +11,7 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny includeHTML tagList tags
 case_study_ui <- function(id, file_name) {
   ns <- NS(id)
 

@@ -10,6 +10,9 @@
 #'
 #' @return A [bslib::accordion()] object.
 #' @keywords internal
+#' @importFrom shiny numericInput tagList
+#' @importFrom bslib accordion accordion_panel tooltip
+#' @importFrom bsicons bs_icon
 contact_tracing_seq_input <- function(ns, from, to, by, ...) {
   chkDots(...)
   seq_tip <- "The percentage of contacts of a symptomatic infectious individual
@@ -62,6 +65,8 @@ contact_tracing_seq_input <- function(ns, from, to, by, ...) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 contact_tracing_feedback_server <- function(input) {
   observeEvent(input$symptomatic_traced, {
     req(!is.na(input$symptomatic_traced))
@@ -86,6 +91,8 @@ contact_tracing_feedback_server <- function(input) {
 #'
 #' @return Invisible `NULL`; called for side-effects.
 #' @keywords internal
+#' @importFrom shiny observeEvent req
+#' @importFrom shinyFeedback hideFeedback showFeedbackDanger
 contact_tracing_seq_feedback_server <- function(input) {
   observeEvent(input$symptomatic_traced_from, {
     req(!is.na(input$symptomatic_traced_from))

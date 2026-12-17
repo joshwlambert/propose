@@ -5,6 +5,7 @@
 #'
 #' @return A [shiny::tags()] `div`.
 #' @keywords internal
+#' @importFrom shiny tags
 page_title <- function(title, ...) {
 
   stopifnot(

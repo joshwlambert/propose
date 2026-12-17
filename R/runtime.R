@@ -81,6 +81,7 @@ estimate_runtime <- function(n_sims, probe = NULL) {
 #'
 #' @return A [shiny::modalDialog()] object.
 #' @keywords internal
+#' @importFrom shiny actionButton modalDialog tagList tags
 runtime_modal <- function(ns, n_sims, seconds) {
 
   # round up for conservative runtime estimate

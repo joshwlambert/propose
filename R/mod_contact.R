@@ -4,6 +4,9 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny markdown NS tagList
+#' @importFrom bslib card card_body card_header layout_column_wrap
+#' @importFrom bsicons bs_icon
 contact_ui <- function(id) {
   ns <- NS(id)
 

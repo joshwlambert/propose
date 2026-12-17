@@ -4,6 +4,13 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
+#' @importFrom shiny actionButton div HTML icon mainPanel NS numericInput
+#' @importFrom shiny sidebarLayout sidebarPanel tagList tags uiOutput
+#' @importFrom shinyFeedback useShinyFeedback
+#' @importFrom bslib accordion accordion_panel nav_panel navset_card_underline
+#' @importFrom bslib tooltip
+#' @importFrom bsicons bs_icon
+#' @importFrom waiter use_waiter
 tracing_effectiveness_ui <- function(id) {
   ns <- NS(id)
 
@@ -168,6 +175,12 @@ tracing_effectiveness_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
+#' @importFrom shiny eventReactive h3 moduleServer observe observeEvent reactive
+#' @importFrom shiny reactiveVal reactiveValuesToList removeModal renderUI req
+#' @importFrom shiny showModal tagList updateActionButton
+#' @importFrom ringbp delay_opts detect_extinct event_prob_opts
+#' @importFrom ringbp intervention_opts offspring_opts scenario_sim sim_opts
+#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 tracing_effectiveness_server <- function(id) {
   moduleServer(id, function(input, output, session) {
 
