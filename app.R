@@ -1,11 +1,3 @@
-library(shiny)
-library(shinyFeedback)
-library(bslib)
-library(bsicons)
-library(ringbp)
-library(bibtex)
-library(waiter)
-
 ui <- propose_ui()
 
 server <- function(input, output, session) {
