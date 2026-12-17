@@ -19,7 +19,7 @@ Output from \code{\link[shiny:moduleServer]{shiny::moduleServer()}}.
 }
 \description{
 The manual is otherwise static. This exists only so that the links in its
-"Help & Support" section can move the user to another top-level page, which
+"Help & Support" section can move the user to another page, which
 means updating the navbar in the \emph{parent} session rather than the module's
 own.
 }

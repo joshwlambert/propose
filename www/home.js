@@ -25,9 +25,9 @@
     go_case_england: 'COVID-19 England'
   };
 
-  // Links to app pages carry data-bs-toggle="tab"; the "Analyses" and "Docs"
-  // menu toggles also have a data-value but carry data-bs-toggle="dropdown",
-  // so they are left to open their menus as normal.
+  // Links to app pages carry data-bs-toggle="tab"; the "Analyses", "Docs" and
+  // "About" menu toggles also have a data-value but carry
+  // data-bs-toggle="dropdown", so they are left to open their menus as normal.
   var PAGE_LINK = 'a[data-bs-toggle="tab"][data-value]';
 
   var frame = null;      // the app's frame

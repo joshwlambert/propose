@@ -165,13 +165,13 @@ manual_ui <- function(id) {
                           Length</em>.")
           ),
           tags$li(tags$b("Docs"), ": a drop-down menu containing this
-                          manual, the ", ringbp_name(), " documentation, and
-                          real-world COVID-19 case studies."),
+                          manual, answers to common questions (FAQs), real-world
+                          COVID-19 case studies, and the ", ringbp_name(), "
+                          documentation."),
           tags$li(
-            tags$b("About, FAQs, Citation, Funding"), " and ",
-            tags$b("Contact Us"), ": background on the project,
-                          answers to common questions, how to cite the tool,
-                          details of the funders, and how to get in touch."
+            tags$b("About"), ": a drop-down menu containing background on the
+                          project, how to cite the tool, details of the funders,
+                          and how to get in touch."
           )
         ),
         p("If the navigation bar items are not shown (for example on a narrow
@@ -1213,7 +1213,7 @@ manual_ui <- function(id) {
 #'
 #' @description
 #' The manual is otherwise static. This exists only so that the links in its
-#' "Help & Support" section can move the user to another top-level page, which
+#' "Help & Support" section can move the user to another page, which
 #' means updating the navbar in the *parent* session rather than the module's
 #' own.
 #'
