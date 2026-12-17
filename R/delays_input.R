@@ -131,26 +131,23 @@ delays_input <- function(ns,
                   (near-symmetric), moderate, and high (long-tailed).",
                   delay$name
                 ),
-                if (delay_type == "incubation") {
-                  "Default uses the selected pathogen's distribution (its
-                  published estimate where one is available), with the average
-                  above."
-                }
+                  "Default uses the selected pathogen's default distribution
+                  (its published estimate where one is available), with the
+                  average above."
               )
             )
           ),
-          choices = c(
-            # the incubation period can also use the selected pathogen's own
-            # distribution, so a pathogen's published estimate can be used in
-            # the Basic mode
-            if (delay_type == "incubation") list("Default" = "default"),
-            list(
-              "Low variability" = "low",
-              "Moderate variability" = "moderate",
-              "High variability" = "high"
-            )
+          choices = list(
+            # the delay's default distribution (for the incubation period, the
+            # selected pathogen's own, so a pathogen's published estimate can be
+            # used in the Basic mode), so the Basic and Advanced modes start on
+            # the same distribution
+            "Default" = "default",
+            "Low variability" = "low",
+            "Moderate variability" = "moderate",
+            "High variability" = "high"
           ),
-          selected = if (delay_type == "incubation") "default" else "moderate"
+          selected = "default"
         ),
         ns = ns
       ),

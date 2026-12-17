@@ -225,7 +225,7 @@ reset_intervention_params <- function(session) {
     value = PROPOSE_DEFAULTS$onset_to_isolation_sdlog
   )
   # basic onset-to-isolation UI: mean derived from the advanced (lnorm)
-  # default, variability resets to moderate
+  # default, variability resets to the default distribution
   updateNumericInput(
     session,
     "basic_onset_to_isolation_mean",
@@ -240,7 +240,7 @@ reset_intervention_params <- function(session) {
   updateRadioButtons(
     session,
     "basic_onset_to_isolation_variability",
-    selected = "moderate"
+    selected = "default"
   )
   updateNumericInput(
     session,
