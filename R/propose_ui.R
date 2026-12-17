@@ -18,6 +18,7 @@
 #' @importFrom bslib bs_theme card card_header layout_column_wrap nav_item
 #' @importFrom bslib nav_menu nav_panel page_navbar
 #' @importFrom bsicons bs_icon
+#' @importFrom brand.yml read_brand_yml
 propose_ui <- function(static_home = FALSE) {
   page_navbar(
     title = actionLink(

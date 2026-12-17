@@ -9,6 +9,7 @@
 #' @return A Shiny app object, from [shiny::shinyApp()].
 #' @export
 #' @importFrom shiny shinyApp
+#' @importFrom pkgload load_all
 propose_app <- function() {
   shinyApp(ui = propose_ui(), server = propose_server)
 }

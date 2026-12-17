@@ -50,6 +50,7 @@ NO_ISOLATION_DELAY <- 1e10
 #'
 #' @name pathogen_constants
 #' @keywords internal
+#' @import epiparameterDB
 PROPOSE_DEFAULTS <- list(
   # pathogen parameters
   disease_x = list(
