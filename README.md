@@ -6,7 +6,7 @@
 <!-- badges: start -->
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18979784.svg)](https://doi.org/10.5281/zenodo.18979784)
-
+[![R-CMD-check](https://github.com/joshwlambert/propose/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/joshwlambert/propose/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 ## About ***propose***
