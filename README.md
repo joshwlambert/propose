@@ -33,7 +33,9 @@ You can use ***propose*** in three ways:
   runs on a server, with no installation required. Simulations are faster, but
   only a limited number of people can use it at the same time.
 * **Locally** — install the package (see below), then clone this repository and
-  launch the app from the project root with `shiny::runApp()`.
+  launch the app from the project root with `shiny::runApp()`. `app.R` loads
+  the code from the cloned repository with `pkgload::load_all()`, so changes to
+  it take effect when the app is restarted.
 
 ## Known issues
 
