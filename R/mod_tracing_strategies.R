@@ -469,6 +469,7 @@ tracing_strategies_ui <- function(id) {
 #' @inheritParams shiny::moduleServer
 #'
 #' @return Output from [shiny::moduleServer()].
+#' @autoglobal
 #' @keywords internal
 tracing_strategies_server <- function(id) {
   moduleServer(id, function(input, output, session) {

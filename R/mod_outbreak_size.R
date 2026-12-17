@@ -163,6 +163,7 @@ outbreak_size_ui <- function(id) {
 #' @inheritParams shiny::moduleServer
 #'
 #' @return Output from [shiny::moduleServer()].
+#' @autoglobal
 #' @keywords internal
 outbreak_size_server <- function(id) {
   moduleServer(id, function(input, output, session) {

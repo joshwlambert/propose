@@ -361,6 +361,7 @@ control_ci_caption <- function(stats, class = "text-white-50") {
 #'
 #' @return A `list` with elements `median`, `lower`, `upper` and `capped`, or
 #' `NULL` if `scenario` is `NULL`.
+#' @autoglobal
 #' @keywords internal
 outbreak_size_stats <- function(scenario, cap_cases) {
   if (is.null(scenario)) {
@@ -404,6 +405,7 @@ format_cases <- function(x) {
 #'
 #' @return A [data.table::data.table] with `cumulative` clamped and
 #' `weekly_cases` recomputed to match.
+#' @autoglobal
 #' @keywords internal
 cap_scenario <- function(scenario, cap_cases) {
   dt <- data.table::copy(scenario)

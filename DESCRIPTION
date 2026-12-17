@@ -41,7 +41,11 @@ Imports:
     stats,
     utils,
     waiter
+Suggests:
+    roxyglobals
 Encoding: UTF-8
 Type: Shiny
 Config/roxygen2/markdown: TRUE
 Config/roxygen2/version: 8.1.1
+Roxygen: list(roclets = c("collate", "namespace", "rd",
+    "roxyglobals::global_roclet"))
