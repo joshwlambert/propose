@@ -20,7 +20,7 @@ Rscript -e '
 
 rm -rf _stage _site
 mkdir -p _stage
-cp app.R _brand.yml DESCRIPTION _stage/
+cp app.R _brand.yml DESCRIPTION NAMESPACE _stage/
 cp -R R www _stage/
 
 # the app
