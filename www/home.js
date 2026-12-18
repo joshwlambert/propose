@@ -3,9 +3,9 @@
 // The page is the app's own Home tab and navbar, rendered to static HTML at
 // build time, so it appears instantly. Once it has drawn, it starts the full
 // propose Shiny app (Shinylive, in app/) in a hidden full-screen frame while the
-// visitor reads. Choosing any page (navbar item or Home page button) reveals the
-// app on that page. The app keeps running when the visitor returns here, so
-// moving between pages stays instant, as in the app itself.
+// visitor reads. Choosing any page (navbar item, footer link or Home page
+// button) reveals the app on that page. The app keeps running when the visitor
+// returns here, so moving between pages stays instant, as in the app itself.
 //
 // The app side of the conversation is www/embed.js.
 (function () {
@@ -25,9 +25,9 @@
     go_case_england: 'COVID-19 England'
   };
 
-  // Links to app pages carry data-bs-toggle="tab"; the "Analyses" and "Docs"
-  // menu toggles also have a data-value but carry data-bs-toggle="dropdown",
-  // so they are left to open their menus as normal.
+  // Links to app pages carry data-bs-toggle="tab"; the "Analyses", "Docs" and
+  // "About" menu toggles also have a data-value but carry
+  // data-bs-toggle="dropdown", so they are left to open their menus as normal.
   var PAGE_LINK = 'a[data-bs-toggle="tab"][data-value]';
 
   var frame = null;      // the app's frame
@@ -193,9 +193,9 @@
     return tab && tab !== 'Home' ? tab : null;
   }
 
-  // navbar items and Home page buttons open the app on their page
+  // navbar items, footer links and Home page buttons open the app on their page
   document.addEventListener('click', function (e) {
-    var el = e.target.closest(PAGE_LINK + ', [id^="go_"]');
+    var el = e.target.closest(PAGE_LINK + ', .open-page, [id^="go_"]');
     if (!el) return;
     var tab = BUTTON_TABS[el.id] || el.getAttribute('data-value');
     e.preventDefault();

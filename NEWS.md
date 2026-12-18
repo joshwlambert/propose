@@ -23,6 +23,11 @@
   A parameter without an estimate shows "No estimate from literature available: Placeholder value used", and one the user has changed shows "User-defined value". The **Export results** report cites the sources of the parameters a simulation took from them, as superscript numbers after their values in the parameters table, with the sources in its references.
 
 * The Basic incubation period, onset-to-isolation delay and transmissibility controls have a new **Default** variability, selected by default, which uses the pathogen's own distributions (for the onset-to-isolation delay, the app's default), so the Basic and Advanced modes start on the same distributions and a pathogen's published estimates can be used in the Basic mode. Previously the Basic mode used Gamma delays and homogeneous transmission (k = Inf) for every pathogen (#39).
+* The footer now has the ***propose*** logo and links to every page, grouped under the same headings as the navbar. It is built by the new internal `app_footer()`.
+* The navbar has fewer top-level items: the Citation, Funding and Contact Us pages are now in an **About** menu, and FAQs is in the **Docs** menu.
+* A new **Case studies** page has a card linking to each case study, replacing the individual case studies in the **Docs** menu. Case studies are listed in the new `CASE_STUDIES` constant, so adding one needs only its HTML file and an entry there.
+* The directions on the **Contact Us** page now link to the relevant card, instead of describing its position, which was wrong on narrow screens.
+* Each page of the manual ends with links to the previous and next pages. The order is set by the new `MANUAL_PAGES` constant, and the links are built by the new internal `manual_page_nav()`.
 
 ## Internal changes
 
@@ -59,6 +64,7 @@
 * Choosing a pathogen on the Tracing Effectiveness page now sets its parameters in the sidebar; previously it changed nothing.
 * The seed on the Tracing Effectiveness page is now used. Previously it was ignored, so entering a seed did not make a run reproducible. The seed is set once for the whole contact tracing sweep.
 * The dashed time and case cap lines on the Explore page's outbreak plots now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
+* Opening a page in a navbar menu from a link elsewhere, such as the Home page's tiles, no longer leaves the menu open over the page.
 
 # propose 0.4.0
 

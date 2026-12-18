@@ -511,6 +511,47 @@ DISP_TIP <- HTML(
   approximate a Poisson distribution."
 )
 
+# ---- Case studies page ------------------------------------------------
+
+#' The case studies ***propose*** includes
+#'
+#' @description
+#' One element per case study, in the order they are shown. Each one gets a card
+#' on the ***Case studies*** page ([case_studies_ui()]) and a page of its own
+#' ([case_study_ui()]), so adding a case study only needs its HTML file and an
+#' element here.
+#'
+#' @details
+#' Each element is a list of:
+#'
+#' * `page`: the name of the case study's page in the navbar, which links open
+#' it by and which gives its address (e.g. `#covid-19-singapore`)
+#' * `file`: its HTML file in `www/case_studies/`
+#' * `country`, `pathogen`, `strategy` and `summary` (one sentence): the text on
+#' its card
+#'
+#' @keywords internal
+CASE_STUDIES <- list(
+  list(
+    page = "COVID-19 Singapore",
+    file = "covid_singapore.html",
+    country = "Singapore",
+    pathogen = "SARS-CoV-2",
+    strategy = "Digital-assisted hybrid tracing",
+    summary = "Hybrid digital-assisted contact tracing and a tiered quarantine
+      strategy during COVID-19, 2020-2022."
+  ),
+  list(
+    page = "COVID-19 England",
+    file = "covid_england.html",
+    country = "England",
+    pathogen = "SARS-CoV-2",
+    strategy = "Manual to hybrid tracing",
+    summary = "Manual-to-hybrid contact tracing through NHS Test and Trace and
+      the NHS COVID-19 app during COVID-19, 2020-2022."
+  )
+)
+
 # ---- Compare page -----------------------------------------------------
 
 #' Constants for the ***Compare*** page
@@ -879,4 +920,27 @@ VIEW_CAPTIONS <- list(
     "of the simulated outbreaks each week (from the 2.5th to the 97.5th",
     "percentile)."
   )
+)
+
+# ---- Manual -------------------------------------------------------------
+
+#' The pages of the ***propose*** manual, in order
+#'
+#' @description
+#' The names of the manual's pages, as in its menu and in the same order, which
+#' gives each page's previous and next page links ([manual_page_nav()]). The
+#' menu's section headings ("Getting Started", "Analyses" and "Help & Support")
+#' are not pages, so the links run across them. Adding, removing or reordering a
+#' page in [manual_ui()] means updating this too.
+#'
+#' @keywords internal
+MANUAL_PAGES <- c(
+  "Overview",
+  "Quick Start",
+  "Explore outbreak scenarios",
+  "Compare outbreak scenarios",
+  "Tracing Effectiveness",
+  "Tracing Strategies",
+  "Outbreak Size & Length",
+  "Info"
 )
