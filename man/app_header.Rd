@@ -13,7 +13,8 @@ A \code{\link[htmltools:tagList]{htmltools::tagList()}}.
 The app's own scripts: scrolling to the top on page changes, colouring a
 value box from the server (the \emph{\strong{Explore}} page's probability of
 control value box), opening the page an \code{open-page} link asks
-for (the footer's and the case studies'), and
+for (the footer's and the case studies'), moving between the pages of the
+manual, and
 \code{www/embed.js}, which lets the app run inside the static Home page (it
 reports when the app is ready, opens the page the static Home page asks
 for, and returns to the static Home page from the app's Home link).
