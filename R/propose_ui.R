@@ -423,7 +423,8 @@ app_footer <- function() {
 #' The app's own scripts: scrolling to the top on page changes, colouring a
 #' value box from the server (the ***Explore*** page's probability of
 #' control value box), opening the page an `open-page` link asks
-#' for (the footer's and the case studies'), and
+#' for (the footer's and the case studies'), moving between the pages of the
+#' manual, and
 #' `www/embed.js`, which lets the app run inside the static Home page (it
 #' reports when the app is ready, opens the page the static Home page asks
 #' for, and returns to the static Home page from the app's Home link).
@@ -455,6 +456,23 @@ app_header <- function() {
          e.preventDefault();
          Shiny.setInputValue('requested_tab', link.getAttribute('data-value'),
            { priority: 'event' });
+       });
+       // previous and next page links in the manual: open that page in the
+       // manual's menu (data-menu) and scroll to the top
+       document.addEventListener('click', function(e) {
+         var link = e.target.closest('.manual-page-link');
+         if (!link) return;
+         e.preventDefault();
+         var menu = document.getElementById(link.getAttribute('data-menu'));
+         var page = link.getAttribute('data-value');
+         var item = Array.prototype.find.call(
+           menu.querySelectorAll('a[data-value]'),
+           function(a) { return a.getAttribute('data-value') === page; }
+         );
+         if (item) {
+           item.click();
+           window.scrollTo(0, 0);
+         }
        });
        // Bootstrap opens a navbar menu when a page in it is opened by a link
        // elsewhere, leaving the menu over the page, so close it
