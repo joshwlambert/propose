@@ -921,3 +921,26 @@ VIEW_CAPTIONS <- list(
     "percentile)."
   )
 )
+
+# ---- Manual -------------------------------------------------------------
+
+#' The pages of the ***propose*** manual, in order
+#'
+#' @description
+#' The names of the manual's pages, as in its menu and in the same order, which
+#' gives each page's previous and next page links ([manual_page_nav()]). The
+#' menu's section headings ("Getting Started", "Analyses" and "Help & Support")
+#' are not pages, so the links run across them. Adding, removing or reordering a
+#' page in [manual_ui()] means updating this too.
+#'
+#' @keywords internal
+MANUAL_PAGES <- c(
+  "Overview",
+  "Quick Start",
+  "Explore outbreak scenarios",
+  "Compare outbreak scenarios",
+  "Tracing Effectiveness",
+  "Tracing Strategies",
+  "Outbreak Size & Length",
+  "Info"
+)
