@@ -13,8 +13,25 @@ manual_ui <- function(id) {
 
   tagList(
     page_title("Manual"),
+    # the previous and next page links at the bottom of each page
+    tags$style(
+      ".manual-page-nav { display: flex; justify-content: space-between;
+         gap: 1rem; margin-top: 2.5rem; padding-top: 1rem;
+         border-top: 1px solid var(--bs-border-color); }
+       .manual-page-nav a { display: flex; align-items: center; gap: 0.25em;
+         min-height: 44px; padding: 0.25rem 0.5rem;
+         color: var(--bs-secondary-color); text-decoration: none; }
+       .manual-page-nav a:hover { color: var(--bs-link-hover-color); }
+       .manual-page-nav .bi { font-size: 2rem; flex-shrink: 0; }
+       .manual-page-nav .manual-page-direction { display: block;
+         font-size: 0.8rem; text-transform: uppercase;
+         letter-spacing: 0.05em; }
+       .manual-page-nav .manual-page-next { text-align: right; }"
+    ),
     # This creates the vertical sidebar layout
     navset_pill_list(
+      # the previous and next page links find the menu by this id
+      id = ns("pages"),
       widths = c(3, 9), # Left column width (3) and right column width (9)
 
       "Overview",
@@ -127,7 +144,8 @@ manual_ui <- function(id) {
                   builds trust in the tools and lets the wider community
                   contribute improvements. Both projects are hosted on GitHub,
                   where you can browse the source code, report issues and
-                  contribute.")
+                  contribute."),
+        manual_page_nav(ns, "Overview")
       ),
       "Getting Started",
       nav_panel(
@@ -193,7 +211,8 @@ manual_ui <- function(id) {
           tags$em("Compare"), " page
                       lets you weigh several of them against each other, and the
                       pre-packaged ", tags$em("Analyses"), " are a natural next
-                  step.")
+                  step."),
+        manual_page_nav(ns, "Quick Start")
       ),
       nav_panel(
         "Explore outbreak scenarios",
@@ -476,7 +495,8 @@ manual_ui <- function(id) {
                   from red (none of the outbreaks controlled) to green (all
                   controlled). By default the simulation is set to run for 100
                   days, but this can be changed in the 'Simulation Control
-                  parameters'.")
+                  parameters'."),
+        manual_page_nav(ns, "Explore outbreak scenarios")
       ),
       nav_panel(
         "Compare outbreak scenarios",
@@ -665,7 +685,8 @@ manual_ui <- function(id) {
                           explanation rather than added."),
           tags$li("At most six scenarios can be compared at once, beyond
                           which the figures stop being readable.")
-        )
+        ),
+        manual_page_nav(ns, "Compare outbreak scenarios")
       ),
       "Analyses",
       nav_panel(
@@ -814,7 +835,8 @@ manual_ui <- function(id) {
             )["Hellewell2020"],
             style = "html"
           )
-        )
+        ),
+        manual_page_nav(ns, "Tracing Effectiveness")
       ),
       nav_panel(
         "Tracing Strategies",
@@ -965,7 +987,8 @@ manual_ui <- function(id) {
                           just whether outbreaks were controlled but how large
                           they grew."
           )
-        )
+        ),
+        manual_page_nav(ns, "Tracing Strategies")
       ),
       nav_panel(
         "Outbreak Size & Length",
@@ -1117,7 +1140,8 @@ manual_ui <- function(id) {
             ),
             collapse = ""
           )
-        )
+        ),
+        manual_page_nav(ns, "Outbreak Size & Length")
       ),
       "Help & Support",
       nav_panel(
@@ -1205,9 +1229,62 @@ manual_ui <- function(id) {
         ),
         p("If you experience an issue that you'd like to report, or would like
                   to contribute to the development of ", propose_name(","), "
-                  see the ", actionLink(ns("go_contact"), "the contact page."))
+                  see the ", actionLink(ns("go_contact"), "the contact page.")),
+        manual_page_nav(ns, "Info")
       )
     )
+  )
+}
+
+#' Previous and next page links for a page of the manual
+#'
+#' @description
+#' Builds the links at the bottom of a page of the manual: the previous page on
+#' the left and the next page on the right, in the order of [MANUAL_PAGES]. The
+#' first page has no previous link and the last no next link. A click is
+#' handled in the browser (see [app_header()]), which opens that page in the
+#' manual's menu and scrolls to the top.
+#'
+#' @param ns The manual module's namespace function, from [shiny::NS()].
+#' @param page A `character` string: the page's name in the manual's menu,
+#' which must be in [MANUAL_PAGES].
+#'
+#' @return A `<nav>` [htmltools::tag].
+#' @keywords internal
+#' @importFrom shiny tags
+#' @importFrom bsicons bs_icon
+manual_page_nav <- function(ns, page) {
+  i <- match(page, MANUAL_PAGES)
+  stopifnot("`page` must be one of `MANUAL_PAGES`" = !is.na(i))
+
+  # a link to another page of the manual, or an empty placeholder that keeps
+  # the next link on the right on the first page
+  page_link <- function(to, direction) {
+    if (is.na(to)) {
+      return(tags$span())
+    }
+    tags$a(
+      href = "#",
+      class = paste0("manual-page-link manual-page-", tolower(direction)),
+      `data-menu` = ns("pages"),
+      `data-value` = to,
+      `aria-label` = paste0(direction, " page: ", to),
+      if (direction == "Previous") bs_icon("arrow-left-short"),
+      # a small "Previous" or "Next" label above the page's name
+      tags$span(
+        tags$span(class = "manual-page-direction", direction),
+        to
+      ),
+      if (direction == "Next") bs_icon("arrow-right-short")
+    )
+  }
+
+  tags$nav(
+    class = "manual-page-nav",
+    `aria-label` = "Manual pages",
+    # NA past either end: the first page has no previous page, the last no next
+    page_link(if (i > 1) MANUAL_PAGES[i - 1] else NA, "Previous"),
+    page_link(MANUAL_PAGES[i + 1], "Next")
   )
 }
 
