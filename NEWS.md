@@ -27,6 +27,7 @@
 * The navbar has fewer top-level items: the Citation, Funding and Contact Us pages are now in an **About** menu, and FAQs is in the **Docs** menu.
 * A new **Case studies** page has a card linking to each case study, replacing the individual case studies in the **Docs** menu. Case studies are listed in the new `CASE_STUDIES` constant, so adding one needs only its HTML file and an entry there.
 * The directions on the **Contact Us** page now link to the relevant card, instead of describing its position, which was wrong on narrow screens.
+* Each page of the manual ends with links to the previous and next pages. The order is set by the new `MANUAL_PAGES` constant, and the links are built by the new internal `manual_page_nav()`.
 
 ## Internal changes
 
