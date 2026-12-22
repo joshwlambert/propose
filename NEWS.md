@@ -28,6 +28,8 @@
 * A new **Case studies** page has a card linking to each case study, replacing the individual case studies in the **Docs** menu. Case studies are listed in the new `CASE_STUDIES` constant, so adding one needs only its HTML file and an entry there.
 * The directions on the **Contact Us** page now link to the relevant card, instead of describing its position, which was wrong on narrow screens.
 * Each page of the manual ends with links to the previous and next pages. The order is set by the new `MANUAL_PAGES` constant, and the links are built by the new internal `manual_page_nav()`.
+* Simulations on every modelling page (Explore, Compare, Tracing Effectiveness, Tracing Strategies and Outbreak Size & Length) now show a progress bar, with how many outbreaks have been simulated and an estimate of the time left, and can be cancelled. Cancelling keeps the previous results on the page. The progress bar replaces the loading spinner (#71, #65).
+* Every scenario in a run now starts from the run's seed: each scenario on the Compare page, each level of contacts traced on Tracing Effectiveness, each R0 value on Outbreak Size & Length, and each strategy on Tracing Strategies. Scenarios therefore differ only by their parameters. Results for a given seed differ from earlier versions. The seed is now recorded the same way on every page.
 
 ## Internal changes
 
@@ -57,6 +59,9 @@
 * New `R/export.R` contains the helpers (`export_*()`) that build the report's content in R; each page builds its own report message from them. `export_methods()` and `export_params_table()` take a `sweep` argument to describe a parameter a page varies, worded by the new `sweep_levels()`. Each parameter distribution plot now has a `*_dist_message()` function (e.g. `incubation_dist_message()`) that builds the data sent to the browser, shared by the page's plot and the report (#60).
 * New `set_sim_seed()` sets a simulation's seed (the one entered, or a random one if left blank) and returns the seed used, so it can be recorded.
 * New `propose_description()` reads the app's `DESCRIPTION` and stops with an error if it is missing or is not ***propose***'s. `propose_citation()` moves from `R/mod_citation.R` to `R/utils.R` and now uses `propose_description()`. The About page also uses it for the ***propose*** version.
+* Every modelling page runs its simulations through the new internal `scenario_runner()`, which runs them in steps of at most `SIM_CHUNK_SIZE` (25) replicates with a pause of `SIM_STEP_PAUSE_MS` (200 ms) between steps, so the app can update the progress bar and handle Cancel. A step carries on the random number stream from where the last stopped, so running in steps gives the same results as running all the replicates at once. The progress bar is drawn by the new `www/propose_progress.js`.
+* Every modelling page now builds its scenarios from the shared canonical parameters (`canonical_params()` and `scenario_opts()`), as Explore and Compare already did, rather than Tracing Effectiveness, Tracing Strategies and Outbreak Size & Length each building their own {ringbp} options. New `shared_settings()` and `scenario_probe()` hold the settings and the runtime estimate's probe that every page shares. Tracing Strategies' own copy of `control_stats()` is removed.
+* `{waiter}` is removed from `Imports`.
 
 ## Bug fixes
 
