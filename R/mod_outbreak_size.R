@@ -10,13 +10,11 @@
 #' @importFrom bslib accordion accordion_panel card card_header nav_panel
 #' @importFrom bslib navset_card_underline
 #' @importFrom bsicons bs_icon
-#' @importFrom waiter use_waiter
 outbreak_size_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
     useShinyFeedback(),
-    use_waiter(),
 
     # CSS to add margin around accordions
     tags$head(
@@ -181,20 +179,14 @@ outbreak_size_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
-#' @importFrom shiny eventReactive h3 moduleServer observe observeEvent reactive
-#' @importFrom shiny reactiveVal removeModal renderUI req showModal tagList
+#' @importFrom shiny moduleServer observe observeEvent reactive
+#' @importFrom shiny reactiveValuesToList renderUI req
 #' @importFrom shiny updateCheckboxInput updateNumericInput updateRadioButtons
 #' @importFrom shiny updateSelectInput updateSliderInput
 #' @importFrom bslib nav_hide nav_show update_switch
-#' @importFrom ringbp delay_opts event_prob_opts intervention_opts
-#' @importFrom ringbp offspring_opts scenario_sim sim_opts
-#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 #' @importFrom grDevices colorRampPalette
-#' @importFrom stats rgeom rnbinom rpois runif
 outbreak_size_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-
-    ns <- session$ns
 
     observeEvent(input$pathogen_defaults, {
       defaults <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]
@@ -249,194 +241,98 @@ outbreak_size_server <- function(id) {
 
     # build ringbp::offspring_opts() for a single community R0, holding the
     # offspring distribution, dispersions and isolated R0 fixed across the sweep
-    offspring <- function(r0,
-                          distribution,
-                          community_k,
-                          isolated_r0,
-                          isolated_k) {
-      community <- switch(
-        distribution,
-        nbinom = \(n) rnbinom(n = n, mu = r0, size = community_k),
-        pois = \(n) rpois(n = n, lambda = r0),
-        geom = \(n) rgeom(n = n, prob = 1 / (1 + r0))
-      )
-      isolated <- switch(
-        distribution,
-        nbinom = \(n) rnbinom(n = n, mu = isolated_r0, size = isolated_k),
-        pois = \(n) rpois(n = n, lambda = isolated_r0),
-        geom = \(n) rgeom(n = n, prob = 1 / (1 + isolated_r0))
-      )
-      offspring_opts(community = community, isolated = isolated)
+    # the sidebar inputs as a canonical parameter list (see
+    # canonical_params()), which the R0 sweep's scenarios start from
+    base_params <- reactive({
+      req(input$incubation_ui)
+      canonical_params(reactiveValuesToList(input))
+    })
+    # the scenario for one community R0: this page sets the community and
+    # isolated offspring distributions itself (one distribution for both, and
+    # no Basic mode or asymptomatic setting), so they replace the ones
+    # canonical_params() resolved
+    r0_params <- function(r0) {
+      params <- base_params()
+      distribution <- input$community_offspring_distribution
+      community <- offspring_fields(distribution, r0, input$community_disp)
+      isolated <-
+        offspring_fields(distribution, input$isolated_r0, input$isolated_disp)
+      params$community_distribution <- community$distribution
+      params$community_r0 <- community$r0
+      params$community_disp <- community$disp
+      params$isolated_distribution <- isolated$distribution
+      params$isolated_r0 <- isolated$r0
+      params$isolated_disp <- isolated$disp
+      params$asymptomatic_distribution <- NA_character_
+      params$asymptomatic_r0 <- NA_real_
+      params$asymptomatic_disp <- NA_real_
+      req(length(validate_params(params)) == 0L)
+      params
     }
 
-    # the incubation period in either mode, Basic or Advanced (see
-    # delay_fields())
-    incubation_period <- reactive(delay_input_sampler(input, "incubation"))
 
-    onset_to_isolation <- reactive({
-      # isolation switch off: disable isolation entirely, no cases are
-      # isolated regardless of the (hidden) contact tracing / quarantine inputs
-      if (isFALSE(input$isolation_on)) {
-        return(function(n) rep(NO_ISOLATION_DELAY, n))
-      }
-      # otherwise the delay in either mode, Basic or Advanced (see
-      # delay_fields())
-      delay_input_sampler(input, "onset_to_isolation")
-    })
-
-    delays <- reactive({
-      delay_opts(
-        incubation_period = incubation_period(),
-        onset_to_isolation = onset_to_isolation()
+    observeEvent(input$simulate, {
+      # one simulation run per replicate per swept R0 value
+      n_sims <- shared_settings(input)$replicates * length(r0_seq())
+      # cost rises steadily with R0 across this sweep, so price it at the mean
+      # of the swept values rather than at either end
+      runner$confirm(
+        n_sims,
+        probe = scenario_probe(
+          r0_params(mean(r0_seq())), shared_settings(input)
+        ),
+        start_run = start_sweep
       )
     })
 
-    simulate <- reactiveVal(0L)
-
-    observeEvent(input$simulate, {
-      req(!is.na(input$replicates), input$replicates >= 1)
-      # one simulation run per replicate per swept R0 value
-      n_sims <- input$replicates * length(r0_seq())
-      seconds <- estimate_runtime(n_sims, probe = function(n) {
-        scenario_sim(
-          n = n,
-          initial_cases = input$initial_cases,
-          # cost rises steadily with R0 across this sweep, so price it at the
-          # mean of the swept values rather than at either end
-          offspring = offspring(
-            mean(r0_seq()),
-            input$community_offspring_distribution,
-            input$community_disp,
-            input$isolated_r0,
-            input$isolated_disp
-          ),
-          delays = delays(),
-          event_probs = event_prob_opts(
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            symptomatic_traced = npi_activation(
-              input$symptomatic_traced / 100, input$npi_activation_day
-            )
-          ),
-          interventions = intervention_opts(
-            quarantine = input$quarantine,
-            test_sensitivity = npi_activation(
-              input$test_sensitivity, input$npi_activation_day
-            )
-          ),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
-        )
-      })
-      if (seconds > RUNTIME_WARN_SECONDS) {
-        showModal(runtime_modal(ns, n_sims, seconds))
-      } else {
-        simulate(simulate() + 1L)
-      }
-    })
-
-    observeEvent(input$ok, {
-      simulate(simulate() + 1L)
-      removeModal()
-    })
-    observeEvent(input$cancel, {
-      removeModal()
-    })
-
-    loading <- tagList(
-      spin_hexdots(),
-      h3("Simulating Outbreaks.", style = "color: #000080; margin-top: 40px;")
-    )
-
-    # sweep over R0: reduced to one summary row per replicate.
+    # sweep over R0: reduced to one summary row per replicate (see
+    # finish_sweep()).
     # `cases_per_gen` is a list-column repeated across the
     # weekly rows of each replicate, so its first element holds the full
     # per-generation case counts. `scenario_sim()` pads every replicate to a
     # common week range with trailing zero-case weeks, so outbreak duration is
     # the last week with new cases (not `max(week)`).
-    sweep <- eventReactive(simulate(), {
-      req(simulate() > 0)
-      waiter_show(
-        html = loading,
-        color = transparent(0.75)
-      )
-      on.exit(waiter_hide())
-      req(input$replicates >= 1)
-      req(input$initial_cases >= 1)
-      req(input$asymptomatic >= 0 && input$asymptomatic <= 100)
-      req(
-        input$presymptomatic_transmission >= 0 &&
-          input$presymptomatic_transmission <= 100
-      )
-      req(input$symptomatic_traced >= 0 && input$symptomatic_traced <= 100)
-      req(input$test_sensitivity >= 0 && input$test_sensitivity <= 1)
-      req(!is.na(input$npi_activation_day), input$npi_activation_day >= 0)
-      req(input$cap_max_days >= 1)
-      req(input$cap_cases >= 1)
-
-      # default to random seed if not specified by user
-      if (is.na(input$seed)) {
-        set.seed(runif(n = 1, min = 1, max = 1e5))
-      } else {
-        set.seed(input$seed)
+    # runs the sweep in steps, with a progress bar and Cancel (see
+    # scenario_runner()): one scenario per R0 value, each starting from the
+    # sweep's seed. When it finishes, each replicate is summarised
+    runner <- scenario_runner(
+      session,
+      title = "Simulating outbreaks across R0 values",
+      on_finish = function(simulations, info) {
+        rows <- Map(function(out, r0) {
+          summ <- out[, list(
+            size = max(cumulative),
+            generations = length(cases_per_gen[[1L]]),
+            weeks = max(week[weekly_cases > 0L])
+          ), by = sim]
+          summ$r0 <- r0
+          summ
+        }, simulations, info$r0s)
+        do.call(rbind, rows)
       }
+    )
+    # the results of the sweep that last finished, one row per replicate per R0
+    # value, waiting (req()) until there are some; and how many sweeps have
+    # finished (0 before the first)
+    sweep <- runner$result
+    simulate <- runner$count
 
+    # start a sweep: check the inputs, set the seed and build one scenario per
+    # R0 value
+    # start a sweep: set the seed and build one scenario per R0 value
+    # (shared_settings() and r0_params() check the inputs)
+    start_sweep <- function() {
+      # the seed entered, or a random one if left blank
+      seed <- set_sim_seed(input$seed)
       r0s <- r0_seq()
-      distribution <- input$community_offspring_distribution
-      community_k <- input$community_disp
-      isolated_r0 <- input$isolated_r0
-      isolated_k <- input$isolated_disp
-      delays_opt <- delays()
-      event_probs <- event_prob_opts(
-        # UI collects percentages; the model expects proportions (0-1)
-        asymptomatic = input$asymptomatic / 100,
-        presymptomatic_transmission = input$presymptomatic_transmission / 100,
-        # UI collects a percentage; the model expects a proportion (0-1).
-        # Gate the value so NPIs only activate from `npi_activation_day`.
-        symptomatic_traced = npi_activation(
-          input$symptomatic_traced / 100, input$npi_activation_day
-        )
-      )
-      interventions <- intervention_opts(
-        quarantine = input$quarantine,
-        test_sensitivity = npi_activation(
-          input$test_sensitivity, input$npi_activation_day
-        )
-      )
-      sim <- sim_opts(
-        cap_max_days = input$cap_max_days,
-        cap_cases = input$cap_cases
-      )
 
-      per_r0 <- lapply(r0s, function(r0) {
-        out <- scenario_sim(
-          n = input$replicates,
-          initial_cases = input$initial_cases,
-          offspring = offspring(
-            r0,
-            distribution,
-            community_k,
-            isolated_r0,
-            isolated_k
-          ),
-          delays = delays_opt,
-          event_probs = event_probs,
-          interventions = interventions,
-          sim = sim
-        )
-        summ <- out[, list(
-          size = max(cumulative),
-          generations = length(cases_per_gen[[1L]]),
-          weeks = max(week[weekly_cases > 0L])
-        ), by = sim]
-        summ$r0 <- r0
-        summ
-      })
-      do.call(rbind, per_r0)
-    })
+      runner$start(
+        scenarios = lapply(r0s, r0_params),
+        shared = shared_settings(input),
+        seed = seed$seed,
+        info = list(r0s = r0s)
+      )
+    }
 
     # stacked bars of a binned outbreak metric (the `column` of the sweep
     # results, e.g. size), one stacked column per R0, showing the proportion of
