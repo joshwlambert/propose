@@ -573,9 +573,9 @@ manual_ui <- function(id) {
                   when saying more would make the name unreadable."),
         p("The colour beside a scenario's name is the colour of its
                   series in every figure and of its value box. 'Load into
-                  sidebar' brings a scenario's parameters back into the sidebar
-                  so you can edit it, and 'Remove' drops it from the
-                  comparison."),
+                  sidebar' brings a scenario's pathogen and parameters back
+                  into the sidebar so you can edit it, and 'Remove' drops it
+                  from the comparison."),
         h3("What is shared, and why"),
         p("The number of replicates, the number of initial cases, the
                   two simulation caps and the seed apply to every scenario. They
