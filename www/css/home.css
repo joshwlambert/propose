@@ -1,5 +1,5 @@
 /* The static Home page (index.html): the app's frame and loading screen.
-   See www/home.js. */
+   See www/js/home.js. */
 
 /* The app runs in a full-screen frame above the static Home page. While hidden it
    keeps its layout (so the app draws correctly in the background) but cannot

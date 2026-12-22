@@ -7,7 +7,7 @@
 // button) reveals the app on that page. The app keeps running when the visitor
 // returns here, so moving between pages stays instant, as in the app itself.
 //
-// The app side of the conversation is www/embed.js.
+// The app side of the conversation is www/js/embed.js.
 (function () {
   window.proposeHome = true;
 
@@ -153,7 +153,7 @@
     window.scrollTo(0, 0);
   }
 
-  // messages from the app (www/embed.js)
+  // messages from the app (www/js/embed.js)
   window.addEventListener('message', function (e) {
     if (e.origin !== window.location.origin || !e.data || e.data.source !== 'propose-app') return;
     if (e.data.type === 'ready') {

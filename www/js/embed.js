@@ -1,5 +1,5 @@
 // Lets the propose app run inside the static Home page (index.html, see
-// www/home.js). The static Home page starts this app in a hidden frame while the
+// www/js/home.js). The static Home page starts this app in a hidden frame while the
 // visitor reads it, and reveals it when a page is chosen.
 //
 // Does nothing unless the app is inside the static Home page: when the app is
