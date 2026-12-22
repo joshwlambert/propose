@@ -21,9 +21,12 @@ Restores the scenario a user added so they can edit it, on the \emph{\strong{Com
 page's "Load into sidebar" action. It takes the \emph{raw} input snapshot rather
 than the canonical parameters (see \link{canonical}) so the sidebar comes back in
 the mode the user entered it in, rather than being rewritten into the
-Advanced mode. The exception is an incubation period or offspring
-distribution entered with the Basic mode's \code{"default"} variability: that is
-the saved pathogen's distribution, and as the pathogen selector is not
-restored, it is restored in the Advanced mode.
+Advanced mode.
+
+It does not restore the pathogen selector (\code{pathogen_defaults}, see
+\link{restore_constants}); the \emph{\strong{Compare}} page restores that itself, as it
+must stop the change from resetting the parameters restored here. A Basic
+\code{"default"} variability is the selected pathogen's distribution, so it is
+only right once the pathogen is restored too.
 }
 \keyword{internal}

@@ -373,7 +373,18 @@ compare_server <- function(id) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
+    # the pathogen a scenario being loaded into the sidebar switches the
+    # pathogen selector to, until that switch reaches the server (NULL when no
+    # load is under way), so the switch does not reset the parameters being
+    # loaded with it
+    loading_pathogen <- reactiveVal(NULL)
+
     observeEvent(input$pathogen_defaults, {
+      loading <- loading_pathogen()
+      loading_pathogen(NULL)
+      if (identical(input$pathogen_defaults, loading)) {
+        return()
+      }
       defaults <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]
       reset_pathogen_params(session = session, defaults = defaults)
     })
@@ -504,7 +515,16 @@ compare_server <- function(id) {
         req(input[[paste0("load_", i)]] > 0)
         current <- scenarios()
         req(length(current) >= i)
-        apply_params(session = session, vals = current[[i]]$raw)
+        vals <- current[[i]]$raw
+        # restore the scenario's pathogen too; if the selector is already on it
+        # no change reaches the server, so there is no reset to skip
+        pathogen <- vals$pathogen_defaults
+        if (!is.null(pathogen) &&
+              !identical(pathogen, input$pathogen_defaults)) {
+          loading_pathogen(pathogen)
+          updateSelectInput(session, "pathogen_defaults", selected = pathogen)
+        }
+        apply_params(session = session, vals = vals)
         showNotification(
           sprintf("Loaded \"%s\" into the sidebar.", names_()$full[i]),
           type = "message"
