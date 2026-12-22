@@ -857,6 +857,53 @@ run_scenario <- function(params, shared) {
   )
 }
 
+#' The simulation settings a run's scenarios share
+#'
+#' @description
+#' The settings every scenario of a run is simulated with, from the sidebar's
+#' simulation inputs. The replicates and initial cases boxes have no upper
+#' bound and can be cleared, so they are checked here ([shiny::req()]) rather
+#' than relying on the browser honouring `min`. Must be called from a reactive
+#' context.
+#'
+#' @param input The Shiny `input` reactive of the calling module.
+#'
+#' @return A named `list`: `replicates`, `initial_cases`, `cap_max_days` and
+#' `cap_cases`, as [run_scenario()] and [scenario_runner()] take.
+#' @keywords internal
+#' @importFrom shiny req
+shared_settings <- function(input) {
+  req(!is.na(input$replicates), input$replicates >= 1)
+  req(!is.na(input$initial_cases), input$initial_cases >= 1)
+  req(input$cap_max_days >= 1, input$cap_cases >= 1)
+  list(
+    replicates = input$replicates,
+    initial_cases = input$initial_cases,
+    cap_max_days = input$cap_max_days,
+    cap_cases = input$cap_cases
+  )
+}
+
+#' A probe for estimating how long a run will take
+#'
+#' @description
+#' Builds the `probe` [estimate_runtime()] times: it simulates a scenario under
+#' the run's settings, with the given number of replicates.
+#'
+#' @param params A canonical parameter list (see [canonical]): a scenario
+#' representative of the run's cost.
+#' @param shared The run's shared settings (see [shared_settings()]).
+#'
+#' @return A `function` of `n`, the number of replicates, that simulates them
+#' (see [run_scenario()]).
+#' @keywords internal
+scenario_probe <- function(params, shared) {
+  function(n) {
+    shared$replicates <- n
+    run_scenario(params, shared)
+  }
+}
+
 #' Format one canonical parameter value for display
 #'
 #' @description
