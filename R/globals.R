@@ -13,6 +13,7 @@ utils::globalVariables(c(
   "cases_per_gen", # <outbreak_size_server>
   "week", # <outbreak_size_server>
   "weekly_cases", # <outbreak_size_server>
+  "sim", # <outbreak_size_server>
   "effective_r0", # <tracing_effectiveness_server>
   "extinct", # <tracing_effectiveness_server>
   "weekly_cases", # <tracing_effectiveness_server>
