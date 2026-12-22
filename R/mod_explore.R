@@ -10,13 +10,11 @@
 #' @importFrom bslib accordion accordion_panel card card_header nav_panel
 #' @importFrom bslib navset_card_underline value_box
 #' @importFrom bsicons bs_icon
-#' @importFrom waiter use_waiter
 explore_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
     useShinyFeedback(),
-    use_waiter(),
 
     # CSS to add margin around accordions
     tags$head(
@@ -236,13 +234,12 @@ explore_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
-#' @importFrom shiny eventReactive h3 moduleServer observe observeEvent reactive
+#' @importFrom shiny eventReactive moduleServer observe observeEvent reactive
 #' @importFrom shiny reactiveVal reactiveValuesToList renderText renderUI req
-#' @importFrom shiny tagList updateActionButton updateNumericInput
+#' @importFrom shiny updateActionButton updateNumericInput
 #' @importFrom shiny updateSelectInput updateSliderInput
 #' @importFrom bslib nav_hide nav_show
 #' @importFrom ringbp detect_extinct
-#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 #' @importFrom data.table := .SD
 #' @importFrom stats aggregate as.formula quantile
 #' @importFrom utils head
@@ -282,59 +279,54 @@ explore_server <- function(id) {
       }
     })
 
-    simulate <- reactiveVal(0L)
     # the parameters, settings and seed of the last simulation, recorded when
     # it runs (see `scenario` below); NULL until the first simulation
     run_info <- reactiveVal(NULL)
 
+    # runs the simulation in steps, with a progress bar and Cancel (see
+    # scenario_runner())
+    runner <- scenario_runner(
+      session,
+      title = "Simulating outbreaks",
+      cancelled = "Simulation cancelled.",
+      on_finish = function(simulations, info) {
+        run_info(info)
+        simulations[[1]]
+      }
+    )
+    # the simulation that last finished, waiting (req()) until there is one,
+    # and how many have (0 before the first)
+    scenario <- runner$result
+    simulate <- runner$count
+
     # No runtime modalDialog on the Explore page (replicates capped at 100 and
     # RUNTIME_SECONDS_PER_SIM * replicates < RUNTIME_WARN_SECONDS)
     observeEvent(input$simulate, {
-      simulate(simulate() + 1L)
-    })
-
-    loading <- tagList(
-      spin_hexdots(),
-      h3("Simulating Outbreaks.", style = "color: #000080; margin-top: 40px;")
-    )
-
-    scenario <- eventReactive(simulate(), {
-      req(simulate() > 0)
-      waiter_show(
-        html = loading,
-        color = transparent(0.75)
-      )
-      on.exit(waiter_hide())
-      req(input$cap_max_days >= 1)
-      req(input$cap_cases >= 1)
-
-      # translating the sidebar inputs into the {ringbp} option objects is
-      # shared with the Compare page, which needs exactly the same mapping
+      # the sidebar inputs as a canonical parameter list, which every modelling
+      # page turns into {ringbp} options the same way (see scenario_opts())
       params <- collect_params(input)
-      shared <- list(
-        replicates = input$replicates,
-        initial_cases = input$initial_cases,
-        cap_max_days = input$cap_max_days,
-        cap_cases = input$cap_cases
-      )
+      shared <- shared_settings(input)
 
       # the seed entered, or a random one if left blank; recorded for the
       # export
       seed <- set_sim_seed(input$seed)
 
-      # what this simulation ran with, for the Export results report (the
-      # inputs may change afterwards)
-      run_info(list(
-        params = params,
-        # the raw input values, to redraw the parameter distribution charts
-        # as they were for this simulation
-        inputs = reactiveValuesToList(input),
+      runner$start(
+        scenarios = list(params),
         shared = shared,
         seed = seed$seed,
-        seed_chosen = seed$chosen
-      ))
-
-      run_scenario(params, shared = shared)
+        # what this simulation ran with, recorded as the last simulation's
+        # (run_info) for the Export results report when it finishes
+        info = list(
+          params = params,
+          # the raw input values, to redraw the parameter distribution charts
+          # as they were for this simulation
+          inputs = reactiveValuesToList(input),
+          shared = shared,
+          seed = seed$seed,
+          seed_chosen = seed$chosen
+        )
+      )
     })
 
     # capped outbreak to prevent overshooting the cumulative cases cap for
