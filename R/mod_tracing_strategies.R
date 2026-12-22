@@ -11,13 +11,11 @@
 #' @importFrom bslib accordion accordion_panel layout_columns nav_panel
 #' @importFrom bslib navset_card_underline tooltip value_box
 #' @importFrom bsicons bs_icon
-#' @importFrom waiter use_waiter
 tracing_strategies_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
     useShinyFeedback(),
-    use_waiter(),
     tags$head(
       tags$style(HTML("
       .accordion-item {
@@ -502,15 +500,12 @@ tracing_strategies_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
-#' @importFrom shiny actionButton eventReactive h3 modalDialog moduleServer
-#' @importFrom shiny observe observeEvent reactive reactiveVal removeModal
-#' @importFrom shiny renderText renderUI req showModal tagList tags
+#' @importFrom shiny actionButton modalDialog moduleServer observe
+#' @importFrom shiny observeEvent reactive reactiveValuesToList
+#' @importFrom shiny renderText renderUI req showModal tags
 #' @importFrom shiny updateCheckboxInput updateNumericInput updateRadioButtons
 #' @importFrom shiny updateSelectInput
-#' @importFrom ringbp delay_opts detect_extinct event_prob_opts
-#' @importFrom ringbp intervention_opts offspring_opts scenario_sim sim_opts
-#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
-#' @importFrom stats binom.test median quantile rgeom rnbinom rpois runif
+#' @importFrom stats median quantile
 tracing_strategies_server <- function(id) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
@@ -538,87 +533,39 @@ tracing_strategies_server <- function(id) {
     symptom_event_prob_feedback_server(input)
     sim_feedback_server(input)
 
-    # the community and isolated offspring distributions in either mode,
-    # Basic or Advanced (see offspring_settings())
-    community <- reactive(offspring_setting_sampler(input, "community"))
-    isolated <- reactive(offspring_setting_sampler(input, "isolated"))
-
-    # the incubation period in either mode, Basic or Advanced (see
-    # delay_fields())
-    incubation_period <- reactive(delay_input_sampler(input, "incubation"))
-
-    # Setup onset-to-isolation delay for each tracing strategy ----------------
-    # digital contact tracing
-    # each strategy's onset-to-isolation delay in either mode, Basic or
-    # Advanced (see delay_fields()), from its prefixed inputs
-    dct_onset_to_isolation <- reactive(
-      delay_input_sampler(input, "onset_to_isolation", id_prefix = "dct_")
-    )
-    # manual contact tracing
-    mct_onset_to_isolation <- reactive(
-      delay_input_sampler(input, "onset_to_isolation", id_prefix = "mct_")
-    )
-    # informal contact tracing
-    ict_onset_to_isolation <- reactive(
-      delay_input_sampler(input, "onset_to_isolation", id_prefix = "ict_")
-    )
-
-    # asymptomatic offspring, only used when the advanced UI toggle is enabled
-    # (named to avoid confusion with input$asymptomatic, the % asymptomatic)
-    asymptomatic_offspring <- reactive({
-      req(input$asymptomatic_offspring_distribution)
-      req(!is.na(input$asymptomatic_r0), input$asymptomatic_r0 >= 0)
-      if (input$asymptomatic_offspring_distribution == "nbinom") {
-        req(!is.na(input$asymptomatic_disp), input$asymptomatic_disp > 0)
-        \(n) {
-          rnbinom(
-            n = n, mu = input$asymptomatic_r0, size = input$asymptomatic_disp
-          )
-        }
-      } else if (input$asymptomatic_offspring_distribution == "pois") {
-        \(n) rpois(n = n, lambda = input$asymptomatic_r0)
-      } else if (input$asymptomatic_offspring_distribution == "geom") {
-        \(n) rgeom(n = n, prob = 1 / (1 + input$asymptomatic_r0))
-      }
+    # the sidebar inputs as a canonical parameter list (see
+    # canonical_params()), which each strategy's scenario starts from
+    base_params <- reactive({
+      req(input$transmissibility_ui, input$incubation_ui)
+      canonical_params(reactiveValuesToList(input))
     })
-
-    offspring <- reactive({
-      if (isTRUE(input$transmissibility_ui == "advanced") &&
-            isTRUE(input$asymptomatic_transmissibility_different)) {
-        offspring_opts(
-          community = community(),
-          isolated = isolated(),
-          asymptomatic = asymptomatic_offspring()
-        )
-      } else {
-        offspring_opts(community = community(), isolated = isolated())
-      }
-    })
-
-    # Set up delay distributions for each tracing strategy --------------------
-    dct_delays <- reactive({
-      delay_opts(
-        incubation_period = incubation_period(),
-        onset_to_isolation = dct_onset_to_isolation()
+    # the scenario for one strategy: its proportion of contacts traced (0-1),
+    # its onset-to-isolation delay, in either mode, from its prefixed inputs
+    # (`prefix`, e.g. "dct_"), and whether contacts are quarantined. This page
+    # has no NPI activation day or test sensitivity inputs: NPIs are active from
+    # the start, and every case tests positive ({ringbp}'s default)
+    strategy_params <- function(prefix, traced, quarantine) {
+      params <- base_params()
+      delay <- delay_fields(
+        delay_inputs(input, "onset_to_isolation", id_prefix = prefix),
+        "onset_to_isolation"
       )
-    })
-    mct_delays <- reactive({
-      delay_opts(
-        incubation_period = incubation_period(),
-        onset_to_isolation = mct_onset_to_isolation()
-      )
-    })
-    ict_delays <- reactive({
-      delay_opts(
-        incubation_period = incubation_period(),
-        onset_to_isolation = ict_onset_to_isolation()
-      )
-    })
+      req(valid_delay(delay))
+      params$isolation_on <- TRUE
+      params$onset_to_isolation_distribution <- delay$distribution
+      params$onset_to_isolation_par1 <- delay$par1
+      params$onset_to_isolation_par2 <- delay$par2
+      # UI collects percentages, as canonical parameters do
+      params$symptomatic_traced <- traced * 100
+      params$quarantine <- isTRUE(quarantine)
+      params$test_sensitivity <- 1
+      params$npi_activation_day <- 0
+      req(length(validate_params(params)) == 0L)
+      params
+    }
 
-    simulate <- reactiveVal(0L)
 
     observeEvent(input$simulate, {
-      req(!is.na(input$replicates), input$replicates >= 1)
       # every ticked strategy is simulated separately, so the size of the job
       # scales with how many are being evaluated, not with the replicates alone
       n_strategies <- sum(
@@ -635,79 +582,57 @@ tracing_strategies_server <- function(id) {
         ))
         return()
       }
-      n_sims <- input$replicates * n_strategies
+      n_sims <- shared_settings(input)$replicates * n_strategies
       # the three strategies differ only in their onset-to-isolation delay and
       # their derived tracing proportion, so any ticked one prices the rest
       # closely enough; 0.5 stands in for that proportion, which each strategy
       # computes from a different pair of sidebar inputs
-      seconds <- estimate_runtime(n_sims, probe = function(n) {
-        scenario_sim(
-          n = n,
-          initial_cases = input$initial_cases,
-          offspring = offspring(),
-          delays = if (isTRUE(input$digital_contact_tracing)) {
-            dct_delays()
-          } else if (isTRUE(input$manual_contact_tracing)) {
-            mct_delays()
-          } else {
-            ict_delays()
-          },
-          event_probs = event_prob_opts(
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            symptomatic_traced = 0.5
-          ),
-          interventions = intervention_opts(quarantine = FALSE),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
+      prefix <- if (isTRUE(input$digital_contact_tracing)) {
+        "dct_"
+      } else if (isTRUE(input$manual_contact_tracing)) {
+        "mct_"
+      } else {
+        "ict_"
+      }
+      runner$confirm(
+        n_sims,
+        probe = scenario_probe(
+          strategy_params(prefix, 0.5, FALSE), shared_settings(input)
+        ),
+        start_run = start_run
+      )
+    })
+
+    # runs the strategies in steps, with a progress bar and Cancel (see
+    # scenario_runner()): one scenario per ticked strategy, each starting from
+    # the run's seed
+    runner <- scenario_runner(
+      session,
+      title = "Simulating contact tracing strategies",
+      on_finish = function(simulations, info) {
+        # a strategy that wasn't ticked is NULL
+        results <- list(
+          dct_scenario = NULL, mct_scenario = NULL, ict_scenario = NULL
         )
-      })
-      if (seconds > RUNTIME_WARN_SECONDS) {
-        showModal(runtime_modal(ns, n_sims, seconds))
-      } else {
-        simulate(simulate() + 1L)
+        results[info$strategies] <- simulations
+        results
       }
-    })
-
-    observeEvent(input$ok, {
-      simulate(simulate() + 1L)
-      removeModal()
-    })
-    observeEvent(input$cancel, {
-      removeModal()
-    })
-
-    loading <- tagList(
-      spin_hexdots(),
-      h3("Simulating Outbreaks.", style = "color: #000080; margin-top: 40px;")
     )
+    # the results of the run that last finished, a list with one simulation per
+    # strategy (dct_scenario, mct_scenario, ict_scenario; NULL for one that
+    # wasn't ticked), waiting (req()) until there are some; and how many runs
+    # have finished (0 before the first)
+    scenario <- runner$result
+    simulate <- runner$count
 
-    scenario <- eventReactive(simulate(), {
-      req(simulate() > 0)
-      waiter_show(
-        html = loading,
-        color = transparent(0.75)
-      )
-      on.exit(waiter_hide())
-      req(input$asymptomatic >= 0 && input$asymptomatic <= 100)
-      req(
-        input$presymptomatic_transmission >= 0 &&
-          input$presymptomatic_transmission <= 100
-      )
-      req(input$cap_max_days >= 1)
-      req(input$cap_cases >= 1)
+    # start a run: set the seed and build a scenario for each ticked strategy
+    # (shared_settings() and strategy_params() check the inputs)
+    start_run <- function() {
+      # the seed entered, or a random one if left blank
+      seed <- set_sim_seed(input$seed)
 
-      # default to random seed if not specified by user
-      if (is.na(input$seed)) {
-        set.seed(runif(n = 1, min = 1, max = 1e5))
-      } else {
-        set.seed(input$seed)
-      }
-
-      # only run tracing strategy if ticked by user
+      # a scenario for each ticked strategy, in the order they are run
+      strategies <- list()
       if (isTRUE(input$digital_contact_tracing)) {
         # Digital tracing coverage: both the infector and contact need the app
         # (uptake squared), scaled by the app's sensitivity.
@@ -724,28 +649,10 @@ tracing_strategies_server <- function(id) {
         # UI collects percentages; convert to proportions (0-1) before combining
         dct_symptomatic_traced <- (input$app_uptake / 100)^2 *
           (input$app_sensitivity / 100)
-        dct_scenario <- scenario_sim(
-          n = input$replicates,
-          initial_cases = input$initial_cases,
-          offspring = offspring(),
-          delays = dct_delays(),
-          event_probs = event_prob_opts(
-            # UI collects percentages; the model expects proportions (0-1)
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            symptomatic_traced = dct_symptomatic_traced
-          ),
-          interventions = intervention_opts(quarantine = input$dct_quarantine),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
+        strategies$dct_scenario <- strategy_params(
+          "dct_", dct_symptomatic_traced, input$dct_quarantine
         )
-      } else {
-        dct_scenario <- NULL
       }
-
       if (isTRUE(input$manual_contact_tracing)) {
         req(
           !is.na(input$contact_known),
@@ -766,26 +673,9 @@ tracing_strategies_server <- function(id) {
         # UI collects percentages; convert to proportions (0-1) before combining
         mct_symptomatic_traced <- (input$contact_known / 100) *
           (input$contact_recall / 100) * (input$system_coverage / 100)
-        mct_scenario <- scenario_sim(
-          n = input$replicates,
-          initial_cases = input$initial_cases,
-          offspring = offspring(),
-          delays = mct_delays(),
-          event_probs = event_prob_opts(
-            # UI collects percentages; the model expects proportions (0-1)
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            symptomatic_traced = mct_symptomatic_traced
-          ),
-          interventions = intervention_opts(quarantine = input$mct_quarantine),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
+        strategies$mct_scenario <- strategy_params(
+          "mct_", mct_symptomatic_traced, input$mct_quarantine
         )
-      } else {
-        mct_scenario <- NULL
       }
       if (isTRUE(input$informal_contact_tracing)) {
         req(
@@ -801,45 +691,22 @@ tracing_strategies_server <- function(id) {
         # UI collects percentages; convert to proportions (0-1) before combining
         ict_symptomatic_traced <- (input$ict_contact_known / 100) *
           (input$contact_informed / 100)
-        ict_scenario <- scenario_sim(
-          n = input$replicates,
-          initial_cases = input$initial_cases,
-          offspring = offspring(),
-          delays = ict_delays(),
-          event_probs = event_prob_opts(
-            # UI collects percentages; the model expects proportions (0-1)
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            symptomatic_traced = ict_symptomatic_traced
-          ),
-          interventions = intervention_opts(quarantine = input$ict_quarantine),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
+        strategies$ict_scenario <- strategy_params(
+          "ict_", ict_symptomatic_traced, input$ict_quarantine
         )
-      } else {
-        ict_scenario <- NULL
       }
-      list(
-        dct_scenario = dct_scenario,
-        mct_scenario = mct_scenario,
-        ict_scenario = ict_scenario
+      req(length(strategies) > 0)
+
+      runner$start(
+        scenarios = unname(strategies),
+        shared = shared_settings(input),
+        seed = seed$seed,
+        info = list(strategies = names(strategies))
       )
-    })
-    # probability of outbreak control (proportion of replicates controlled) with
-    # a Clopper-Pearson exact 95% CI, computed per strategy. Returns NULL when a
-    # strategy was not simulated so the value box can fall back to NA.
-    control_stats <- function(scen) {
-      if (is.null(scen)) {
-        return(NULL)
-      }
-      n <- max(scen$sim)
-      k <- sum(detect_extinct(scen)$extinct)
-      ci <- binom.test(k, n)$conf.int
-      list(p = k / n, lower = ci[1], upper = ci[2])
     }
+    # probability of outbreak control for each strategy, with a Clopper-Pearson
+    # exact 95% CI (see control_stats()): NULL when a strategy was not
+    # simulated, so the value box falls back to NA
     control_ci_caption <- function(s) {
       if (is.null(s)) {
         return(NULL)
