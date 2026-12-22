@@ -850,6 +850,26 @@ RUNTIME_SECONDS_PER_SIM <- 0.06
 #' threshold.
 RUNTIME_WARN_SECONDS <- 30
 
+#' @rdname runtime_constants
+#' @details
+#' **`SIM_CHUNK_SIZE`** is the most simulation replicates run in one step of a
+#' long analysis. The pre-packaged analyses run in steps, and between steps the
+#' app updates the progress bar and checks whether the user has pressed Cancel,
+#' so a cancel takes effect at the end of the step being run: smaller steps
+#' make cancelling quicker, at the cost of a short pause between steps. Running
+#' in steps gives the same results as running in one go.
+SIM_CHUNK_SIZE <- 25
+
+#' @rdname runtime_constants
+#' @details
+#' **`SIM_STEP_PAUSE_MS`** is the pause, in milliseconds, between the steps of
+#' a long analysis, during which the app handles clicks and updates the
+#' progress bar. In the browser version (webR) a click on Cancel only reached R
+#' reliably with a pause of 100 ms (20 ms let the next step start first, so the
+#' click waited for the whole run); 200 ms leaves a margin for slower devices,
+#' and adds about 3% to an analysis's run time in the browser.
+SIM_STEP_PAUSE_MS <- 200
+
 #' Constants for the captions of the results charts
 #'
 #' @description
