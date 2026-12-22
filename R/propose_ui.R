@@ -490,7 +490,9 @@ app_header <- function() {
     # propose's own interactive plot code, which uses the two libraries above
     tags$script(src = "propose_plots.js"),
     # the Export results reports, which redraw charts with propose_plots.js
-    tags$script(src = "propose_export.js")
+    tags$script(src = "propose_export.js"),
+    # the progress bar shown while outbreaks are simulated, with Cancel
+    tags$script(src = "propose_progress.js")
   )
 }
 
