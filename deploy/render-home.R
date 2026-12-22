@@ -21,6 +21,16 @@ htmltools::save_html(
   libdir = "lib"
 )
 
-assets <- file.path("www", c("home.js", "home.css", "hex_logo.png", "name_logo.png"))
-stopifnot(all(file.copy(assets, out, overwrite = TRUE)))
+# the static Home page's own files, at the same paths under the output
+# directory as under www/, so the page's paths to them work in both
+assets <- c(
+  "js/home.js", "css/home.css",
+  "images/logos/hex_logo.png", "images/logos/name_logo.png"
+)
+for (dir in unique(dirname(file.path(out, assets)))) {
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+}
+stopifnot(all(
+  file.copy(file.path("www", assets), file.path(out, assets), overwrite = TRUE)
+))
 message("Static Home page written to ", file.path(out, "index.html"))
