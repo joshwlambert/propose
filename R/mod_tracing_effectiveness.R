@@ -10,13 +10,11 @@
 #' @importFrom bslib accordion accordion_panel nav_panel navset_card_underline
 #' @importFrom bslib tooltip
 #' @importFrom bsicons bs_icon
-#' @importFrom waiter use_waiter
 tracing_effectiveness_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
     useShinyFeedback(),
-    use_waiter(),
     tags$head(
       tags$style(HTML("
       .accordion-item {
@@ -190,19 +188,15 @@ tracing_effectiveness_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
-#' @importFrom shiny eventReactive h3 moduleServer observe observeEvent reactive
-#' @importFrom shiny reactiveVal reactiveValuesToList removeModal renderUI req
-#' @importFrom shiny showModal tagList updateActionButton
-#' @importFrom ringbp delay_opts detect_extinct event_prob_opts
-#' @importFrom ringbp intervention_opts offspring_opts scenario_sim sim_opts
-#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
+#' @importFrom shiny moduleServer observe observeEvent reactive
+#' @importFrom shiny reactiveVal reactiveValuesToList renderUI req
+#' @importFrom shiny updateActionButton
+#' @importFrom ringbp detect_extinct
 #' @importFrom bibtex read.bib
 #' @importFrom grDevices boxplot.stats
-#' @importFrom stats median quantile rgeom rnbinom rpois
+#' @importFrom stats median quantile
 tracing_effectiveness_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-    ns <- session$ns
-
     # apply the selected pathogen preset to the sidebar inputs
     observeEvent(input$pathogen_defaults, {
       defaults <- PROPOSE_DEFAULTS[[input$pathogen_defaults]]
@@ -228,66 +222,22 @@ tracing_effectiveness_server <- function(id) {
     npi_activation_day_feedback_server(input)
     sim_feedback_server(input)
 
-    # the community and isolated offspring distributions in either mode,
-    # Basic or Advanced (see offspring_settings())
-    community <- reactive(offspring_setting_sampler(input, "community"))
-    isolated <- reactive(offspring_setting_sampler(input, "isolated"))
-
-    # the incubation period in either mode, Basic or Advanced (see
-    # delay_fields())
-    incubation_period <- reactive(delay_input_sampler(input, "incubation"))
-
-    # the onset-to-isolation delay in either mode, Basic or Advanced (see
-    # delay_fields())
-    onset_to_isolation <-
-      reactive(delay_input_sampler(input, "onset_to_isolation"))
-
-    # asymptomatic offspring, only used when the advanced UI toggle is enabled
-    # (named to avoid confusion with input$asymptomatic, the % asymptomatic)
-    asymptomatic_offspring <- reactive({
-      req(input$asymptomatic_offspring_distribution)
-      req(!is.na(input$asymptomatic_r0), input$asymptomatic_r0 >= 0)
-      if (input$asymptomatic_offspring_distribution == "nbinom") {
-        req(!is.na(input$asymptomatic_disp), input$asymptomatic_disp > 0)
-        \(n) {
-          rnbinom(
-            n = n, mu = input$asymptomatic_r0, size = input$asymptomatic_disp
-          )
-        }
-      } else if (input$asymptomatic_offspring_distribution == "pois") {
-        \(n) rpois(n = n, lambda = input$asymptomatic_r0)
-      } else if (input$asymptomatic_offspring_distribution == "geom") {
-        \(n) rgeom(n = n, prob = 1 / (1 + input$asymptomatic_r0))
-      }
+    # the sidebar inputs as a canonical parameter list (see canonical_params()),
+    # with the contacts traced, which the sweep varies, left NA; each tracing
+    # level's scenario sets it (see level_params())
+    base_params <- reactive({
+      req(input$transmissibility_ui, input$incubation_ui)
+      canonical_params(reactiveValuesToList(input))
     })
-
-    offspring <- reactive({
-      if (isTRUE(input$transmissibility_ui == "advanced") &&
-            isTRUE(input$asymptomatic_transmissibility_different)) {
-        offspring_opts(
-          community = community(),
-          isolated = isolated(),
-          asymptomatic = asymptomatic_offspring()
-        )
-      } else {
-        offspring_opts(community = community(), isolated = isolated())
-      }
-    })
-
-    delays <- reactive({
-      delay_opts(
-        incubation_period = incubation_period(),
-        onset_to_isolation = onset_to_isolation()
-      )
-    })
-
-    loading <- tagList(
-      spin_hexdots(),
-      h3(
-        "Running contact tracing sweep.",
-        style = "color: #000080; margin-top: 40px;"
-      )
-    )
+    # the scenario for one tracing level, a proportion of contacts traced (0-1).
+    # Checked once the level is set, as the base parameters leave it NA
+    level_params <- function(p) {
+      params <- base_params()
+      # canonical parameters hold it as a percentage, as the UI collects it
+      params$symptomatic_traced <- p * 100
+      req(length(validate_params(params)) == 0L)
+      params
+    }
 
     # UI collects percentages; convert the swept values to proportions (0-1)
     # for the model. Held as a reactive because the confirmation modal needs the
@@ -311,172 +261,114 @@ tracing_effectiveness_server <- function(id) {
       ) / 100
     })
 
-    simulate <- reactiveVal(0L)
     # the inputs, settings, seed and tracing levels of the last sweep, recorded
     # when it runs (see `sweep_results` below); NULL until the first sweep
     run_info <- reactiveVal(NULL)
 
     observeEvent(input$simulate, {
-      req(!is.na(input$replicates), input$replicates >= 1)
       # the whole sweep is re-run at every tracing level, so this page runs far
       # more simulations than its replicate count alone suggests
-      n_sims <- input$replicates * length(tracing_seq())
-      seconds <- estimate_runtime(n_sims, probe = function(n) {
-        scenario_sim(
-          n = n,
-          initial_cases = input$initial_cases,
-          offspring = offspring(),
-          delays = delays(),
-          event_probs = event_prob_opts(
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            # the sweep's total cost is the sum over its levels, so price it at
-            # their mean rather than at either end
-            symptomatic_traced = npi_activation(
-              mean(tracing_seq()), input$npi_activation_day
-            )
-          ),
-          interventions = intervention_opts(
-            quarantine = input$quarantine,
-            test_sensitivity = npi_activation(
-              input$test_sensitivity, input$npi_activation_day
-            )
-          ),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
-        )
-      })
-      if (seconds > RUNTIME_WARN_SECONDS) {
-        showModal(runtime_modal(ns, n_sims, seconds))
-      } else {
-        simulate(simulate() + 1L)
-      }
-    })
-
-    observeEvent(input$ok, {
-      simulate(simulate() + 1L)
-      removeModal()
-    })
-    observeEvent(input$cancel, {
-      removeModal()
-    })
-
-    sweep_results <- eventReactive(simulate(), {
-      req(simulate() > 0)
-      req(input$replicates >= 1, input$initial_cases >= 1)
-      req(input$cap_max_days >= 1, input$cap_cases >= 1)
-      req(input$asymptomatic >= 0, input$asymptomatic <= 100)
-      req(
-        input$presymptomatic_transmission >= 0,
-        input$presymptomatic_transmission <= 100
-      )
-      req(input$test_sensitivity >= 0, input$test_sensitivity <= 1)
-      req(!is.na(input$npi_activation_day), input$npi_activation_day >= 0)
-
-      waiter_show(html = loading, color = transparent(0.75))
-      on.exit(waiter_hide())
-
-      # the seed entered, or a random one if left blank. Set once for the
-      # whole sweep. Recorded for the export
-      seed <- set_sim_seed(input$seed)
-
-      # what this sweep ran with, for the Export results report (the inputs
-      # may change afterwards)
-      run_info(list(
-        # the raw input values, for the parameters and to redraw the
-        # parameter distribution charts as they were for this sweep
-        inputs = reactiveValuesToList(input),
-        shared = list(
-          replicates = input$replicates,
-          initial_cases = input$initial_cases,
-          cap_max_days = input$cap_max_days,
-          cap_cases = input$cap_cases
+      n_sims <- shared_settings(input)$replicates * length(tracing_seq())
+      # the sweep's total cost is the sum over its levels, so price it at their
+      # mean rather than at either end
+      runner$confirm(
+        n_sims,
+        probe = scenario_probe(
+          level_params(mean(tracing_seq())), shared_settings(input)
         ),
-        seed = seed$seed,
-        seed_chosen = seed$chosen,
-        # the percentages of contacts traced that were simulated
-        tracing_pct = tracing_seq() * 100
-      ))
-
-      per_scenario <- lapply(tracing_seq(), function(p) {
-        sim <- scenario_sim(
-          n = input$replicates,
-          initial_cases = input$initial_cases,
-          offspring = offspring(),
-          delays = delays(),
-          event_probs = event_prob_opts(
-            # UI collects percentages; the model expects proportions (0-1)
-            asymptomatic = input$asymptomatic / 100,
-            presymptomatic_transmission =
-              input$presymptomatic_transmission / 100,
-            # gate the swept value so NPIs only activate from
-            # `npi_activation_day`
-            symptomatic_traced = npi_activation(p, input$npi_activation_day)
-          ),
-          interventions = intervention_opts(
-            quarantine = input$quarantine,
-            test_sensitivity = npi_activation(
-              input$test_sensitivity, input$npi_activation_day
-            )
-          ),
-          sim = sim_opts(
-            cap_max_days = input$cap_max_days,
-            cap_cases = input$cap_cases
-          )
-        )
-        # `effective_r0` is constant across weeks within each replicate;
-        # take it once per `sim` then compute quantile summaries.
-        eff <- sim[, effective_r0[1], by = sim]$V1
-        # max weekly cases across extinct (= controlled) replicates only
-        extinct_sims <- detect_extinct(sim)[extinct == 1L, sim]
-        max_weekly <- if (length(extinct_sims) > 0L) {
-          sim[sim %in% extinct_sims, max(weekly_cases), by = sim]$V1
-        } else {
-          numeric(0)
-        }
-        # same Clopper-Pearson CI as the value box in Explore and Compare
-        control <- control_stats(sim)
-        list(
-          pcontrol = control$p,
-          lwr_control = control$lower,
-          upr_control = control$upper,
-          median_reff = median(eff, na.rm = TRUE),
-          lwr_reff = quantile(eff, 0.025, na.rm = TRUE),
-          iqr_lwr_reff = quantile(eff, 0.25, na.rm = TRUE),
-          iqr_upr_reff = quantile(eff, 0.75, na.rm = TRUE),
-          upr_reff = quantile(eff, 0.975, na.rm = TRUE),
-          max_weekly_cases = max_weekly
-        )
-      })
-
-      df <- data.frame(
-        # plot tracing_pct and control_pct as %
-        tracing_pct = tracing_seq() * 100,
-        control_pct = vapply(per_scenario, `[[`, numeric(1), "pcontrol") * 100,
-        lwr_control_pct = vapply(
-          per_scenario,
-          `[[`,
-          numeric(1),
-          "lwr_control"
-        ) * 100,
-        upr_control_pct = vapply(
-          per_scenario,
-          `[[`,
-          numeric(1),
-          "upr_control"
-        ) * 100,
-        median_reff = vapply(per_scenario, `[[`, numeric(1), "median_reff"),
-        lwr_reff = vapply(per_scenario, `[[`, numeric(1), "lwr_reff"),
-        iqr_lwr_reff = vapply(per_scenario, `[[`, numeric(1), "iqr_lwr_reff"),
-        iqr_upr_reff = vapply(per_scenario, `[[`, numeric(1), "iqr_upr_reff"),
-        upr_reff = vapply(per_scenario, `[[`, numeric(1), "upr_reff")
+        start_run = start_sweep
       )
-      df$max_weekly_cases <- I(lapply(per_scenario, `[[`, "max_weekly_cases"))
-      df
     })
+
+    # runs the sweep in steps, with a progress bar and Cancel (see
+    # scenario_runner()): one scenario per tracing level, each starting from
+    # the sweep's seed. When it finishes, each level is summarised
+    runner <- scenario_runner(
+      session,
+      title = "Running contact tracing sweep",
+      on_finish = function(simulations, info) {
+        per_scenario <- lapply(simulations, function(sim) {
+          # `effective_r0` is constant across weeks within each replicate;
+          # take it once per `sim` then compute quantile summaries.
+          eff <- sim[, effective_r0[1], by = sim]$V1
+          # max weekly cases across extinct (= controlled) replicates only
+          extinct_sims <- detect_extinct(sim)[extinct == 1L, sim]
+          max_weekly <- if (length(extinct_sims) > 0L) {
+            sim[sim %in% extinct_sims, max(weekly_cases), by = sim]$V1
+          } else {
+            numeric(0)
+          }
+          # same Clopper-Pearson CI as the value box in Explore and Compare
+          control <- control_stats(sim)
+          list(
+            pcontrol = control$p,
+            lwr_control = control$lower,
+            upr_control = control$upper,
+            median_reff = median(eff, na.rm = TRUE),
+            lwr_reff = quantile(eff, 0.025, na.rm = TRUE),
+            iqr_lwr_reff = quantile(eff, 0.25, na.rm = TRUE),
+            iqr_upr_reff = quantile(eff, 0.75, na.rm = TRUE),
+            upr_reff = quantile(eff, 0.975, na.rm = TRUE),
+            max_weekly_cases = max_weekly
+          )
+        })
+        # one value of a summary for each tracing level
+        level_values <- function(name) {
+          vapply(per_scenario, `[[`, numeric(1), name)
+        }
+
+        df <- data.frame(
+          # plot tracing_pct and control_pct as %
+          tracing_pct = info$tracing_pct,
+          control_pct = level_values("pcontrol") * 100,
+          lwr_control_pct = level_values("lwr_control") * 100,
+          upr_control_pct = level_values("upr_control") * 100,
+          median_reff = level_values("median_reff"),
+          lwr_reff = level_values("lwr_reff"),
+          iqr_lwr_reff = level_values("iqr_lwr_reff"),
+          iqr_upr_reff = level_values("iqr_upr_reff"),
+          upr_reff = level_values("upr_reff")
+        )
+        df$max_weekly_cases <-
+          I(lapply(per_scenario, `[[`, "max_weekly_cases"))
+
+        run_info(info)
+        df
+      }
+    )
+    # the results of the sweep that last finished, a data frame with one row
+    # per tracing level, waiting (req()) until there are some; and how many
+    # sweeps have finished (0 before the first)
+    sweep_results <- runner$result
+    simulate <- runner$count
+
+    # start a sweep: set the seed and build one scenario per tracing level
+    # (shared_settings() and level_params() check the inputs)
+    start_sweep <- function() {
+      # the seed entered, or a random one if left blank. Recorded for the
+      # export
+      seed <- set_sim_seed(input$seed)
+      levels <- tracing_seq()
+      shared <- shared_settings(input)
+
+      runner$start(
+        scenarios = lapply(levels, level_params),
+        shared = shared,
+        seed = seed$seed,
+        # what the sweep ran with, recorded as the last sweep's (run_info) when
+        # it finishes, for the Export results report
+        info = list(
+          # the raw input values, for the parameters and to redraw the
+          # parameter distribution charts as they were for this sweep
+          inputs = reactiveValuesToList(input),
+          shared = shared,
+          seed = seed$seed,
+          seed_chosen = seed$chosen,
+          # the percentages of contacts traced that were simulated
+          tracing_pct = levels * 100
+        )
+      )
+    }
 
     # % of outbreaks controlled at each tracing level, with its 95% CI as a
     # band, drawn in the browser by the 'plotLineBands' handler in
