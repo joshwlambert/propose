@@ -1012,10 +1012,13 @@ param_diff <- function(scenarios) {
 #' page's "Load into sidebar" action. It takes the *raw* input snapshot rather
 #' than the canonical parameters (see [canonical]) so the sidebar comes back in
 #' the mode the user entered it in, rather than being rewritten into the
-#' Advanced mode. The exception is an incubation period or offspring
-#' distribution entered with the Basic mode's `"default"` variability: that is
-#' the saved pathogen's distribution, and as the pathogen selector is not
-#' restored, it is restored in the Advanced mode.
+#' Advanced mode.
+#'
+#' It does not restore the pathogen selector (`pathogen_defaults`, see
+#' [restore_constants]); the ***Compare*** page restores that itself, as it
+#' must stop the change from resetting the parameters restored here. A Basic
+#' `"default"` variability is the selected pathogen's distribution, so it is
+#' only right once the pathogen is restored too.
 #'
 #' @inheritParams shiny::updateSelectInput
 #' @param vals A named `list` of raw input values, as captured by
@@ -1027,40 +1030,6 @@ param_diff <- function(scenarios) {
 #' @importFrom shiny updateSelectInput
 #' @importFrom bslib update_switch
 apply_params <- function(session, vals) {
-  # a Basic "default" incubation period is the saved pathogen's distribution,
-  # but the pathogen selector is not restored (see RESTORE_SELECT_IDS), so
-  # restore the distribution it resolved to in the Advanced mode instead
-  if (identical(vals$incubation_ui, "basic") &&
-        identical(vals$basic_incubation_variability, "default")) {
-    incubation <- delay_fields(vals, "incubation")
-    vals$incubation_ui <- "advanced"
-    vals$incubation_distribution <- incubation$distribution
-    if (identical(incubation$distribution, "lnorm")) {
-      vals$incubation_meanlog <- incubation$par1
-      vals$incubation_sdlog <- incubation$par2
-    } else {
-      vals$incubation_shape <- incubation$par1
-      vals$incubation_scale <- incubation$par2
-    }
-  }
-  # likewise a Basic "default" offspring distribution is the saved pathogen's,
-  # so restore the distributions it resolved to in the Advanced mode
-  if (identical(vals$transmissibility_ui, "basic") &&
-        identical(vals$basic_transmission_variability, "default")) {
-    offspring <- offspring_settings(vals)
-    vals$transmissibility_ui <- "advanced"
-    vals$community_offspring_distribution <- offspring$community$distribution
-    vals$community_r0 <- offspring$community$r0
-    vals$isolated_offspring_distribution <- offspring$isolated$distribution
-    vals$isolated_r0 <- offspring$isolated$r0
-    vals$asymptomatic_transmissibility_different <- FALSE
-    if (!is.na(offspring$community$disp)) {
-      vals$community_disp <- offspring$community$disp
-    }
-    if (!is.na(offspring$isolated$disp)) {
-      vals$isolated_disp <- offspring$isolated$disp
-    }
-  }
   set <- function(ids, update) {
     for (id in ids) {
       if (!is.null(vals[[id]])) update(id, vals[[id]])
