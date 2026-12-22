@@ -4,7 +4,7 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
-#' @importFrom shiny HTML NS tagList tags
+#' @importFrom shiny HTML tagList tags
 faq_ui <- function(id) {
   tagList(
     page_title("FAQs"),

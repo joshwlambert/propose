@@ -4,7 +4,7 @@
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
-#' @importFrom shiny markdown NS tagList tags
+#' @importFrom shiny markdown tagList tags
 funding_ui <- function(id) {
   tagList(
     page_title("Funding"),
