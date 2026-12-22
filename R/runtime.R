@@ -104,9 +104,10 @@ runtime_modal <- function(ns, n_sims, seconds) {
       ),
       tags$p(
         class = "text-muted",
-        "The app will not respond until the analysis has finished. The estimate
-         is approximate: how long a simulation takes depends on the parameters,
-         and on the speed of the device or server running it."
+        "A progress bar shows how far the analysis has got, and it can be
+         cancelled at any time. The estimate is approximate: how long a
+         simulation takes depends on the parameters, and on the speed of the
+         device or server running it."
       )
     ),
     footer = tagList(
