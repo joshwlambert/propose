@@ -32,6 +32,7 @@ importFrom(data.table,
   .SD,
   copy,
   rbindlist,
+  setattr,
   setorder,
   shift
 )
@@ -70,6 +71,7 @@ importFrom(shiny,
   icon,
   img,
   includeHTML,
+  invalidateLater,
   isolate,
   mainPanel,
   markdown,
@@ -154,11 +156,4 @@ importFrom(utils,
   packageDescription,
   packageVersion,
   person
-)
-importFrom(waiter,
-  spin_hexdots,
-  transparent,
-  use_waiter,
-  waiter_hide,
-  waiter_show
 )
