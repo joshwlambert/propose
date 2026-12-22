@@ -20,7 +20,7 @@ Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} obs
 \description{
 Sends the presymptomatic transmission probability density (from
 \code{\link[=presymptomatic_dist_data]{presymptomatic_dist_data()}}) to the browser whenever the inputs change,
-where the 'plotDensity' handler in \code{www/propose_plots.js} draws it as an
+where the 'plotDensity' handler in \code{www/js/propose_plots.js} draws it as an
 interactive (Observable Plot) line chart, with a dashed vertical line at
 symptom onset (day 0). Intended to be called inside a module
 \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.

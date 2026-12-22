@@ -20,7 +20,7 @@ Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} obs
 \description{
 Sends the offspring distribution probabilities to the browser whenever the
 module's transmission inputs change, where the 'plotOffspringDist' handler
-in \code{www/propose_plots.js} draws them as an interactive (Observable Plot)
+in \code{www/js/propose_plots.js} draws them as an interactive (Observable Plot)
 grouped bar chart. Intended to be called inside a module
 \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }

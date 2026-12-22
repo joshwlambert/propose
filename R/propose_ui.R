@@ -5,7 +5,7 @@
 #' navbar and Home tab with every other page left empty: that version is
 #' rendered to static HTML at build time and served as the site's static Home
 #' page (`index.html`), which shows instantly and starts the full app in the
-#' background (see `www/home.js`). Building both from this one function keeps
+#' background (see `www/js/home.js`). Building both from this one function keeps
 #' the static Home page identical to the app's Home tab.
 #'
 #' @param static_home A `logical` scalar: `FALSE` (default) for the app, `TRUE`
@@ -24,7 +24,7 @@ propose_ui <- function(static_home = FALSE) {
     title = actionLink(
       inputId = "go_home",
       label = tags$img(
-        src = "name_logo.png",
+        src = "images/logos/name_logo.png",
         height = "40px",
         alt = "Propose logo"
       ),
@@ -48,7 +48,7 @@ propose_ui <- function(static_home = FALSE) {
       div(
         class = "bg-light p-5 rounded-lg m-3 text-center",
         img(
-          src = "hex_logo.png",
+          src = "images/logos/hex_logo.png",
           style = "height: 180px; margin-bottom: 2rem; filter: drop-shadow(0 5px
             15px rgba(0,0,0,0.1));"
         ),
@@ -324,7 +324,7 @@ propose_ui <- function(static_home = FALSE) {
 #' code. Each link holds the name of the page it opens (its `value` in the
 #' navbar) in its `data-value`. In the app a click sends that name to the
 #' server as `input$requested_tab` (see [app_header()]); on the static Home page
-#' `www/home.js` opens the app on that page.
+#' `www/js/home.js` opens the app on that page.
 #'
 #' @return A `<footer>` [htmltools::tag].
 #' @keywords internal
@@ -394,7 +394,11 @@ app_footer <- function() {
       class = "row gy-3",
       tags$div(
         class = "col-12 col-lg-3 align-self-center",
-        img(src = "name_logo.png", height = "80px", alt = "Propose logo")
+        img(
+          src = "images/logos/name_logo.png",
+          height = "80px",
+          alt = "Propose logo"
+        )
       ),
       lapply(columns, function(column) {
         tags$div(
@@ -425,7 +429,7 @@ app_footer <- function() {
 #' control value box), opening the page an `open-page` link asks
 #' for (the footer's and the case studies'), moving between the pages of the
 #' manual, and
-#' `www/embed.js`, which lets the app run inside the static Home page (it
+#' `www/js/embed.js`, which lets the app run inside the static Home page (it
 #' reports when the app is ready, opens the page the static Home page asks
 #' for, and returns to the static Home page from the app's Home link).
 #'
@@ -482,25 +486,25 @@ app_header <- function() {
          $('#navbarid [aria-expanded]').attr('aria-expanded', 'false');
        });"
     )),
-    tags$script(src = "embed.js"),
+    tags$script(src = "js/embed.js"),
     # interactive plots: Observable Plot (https://observablehq.com/plot/),
     # which is built on D3, so D3 must load first
     tags$script(src = "lib/d3-7.9.2.min.js"),
     tags$script(src = "lib/plot-0.6.19.umd.min.js"),
     # propose's own interactive plot code, which uses the two libraries above
-    tags$script(src = "propose_plots.js"),
+    tags$script(src = "js/propose_plots.js"),
     # the Export results reports, which redraw charts with propose_plots.js
-    tags$script(src = "propose_export.js"),
+    tags$script(src = "js/propose_export.js"),
     # the progress bar shown while outbreaks are simulated, with Cancel
-    tags$script(src = "propose_progress.js")
+    tags$script(src = "js/propose_progress.js")
   )
 }
 
 #' Page header for the static Home page
 #'
 #' @description
-#' The static Home page's stylesheet and script (`www/home.css`,
-#' `www/home.js`), which start the app in a hidden frame and reveal it when
+#' The static Home page's stylesheet and script (`www/css/home.css`,
+#' `www/js/home.js`), which start the app in a hidden frame and reveal it when
 #' a page is chosen.
 #'
 #' @return A [htmltools::tagList()].
@@ -508,7 +512,7 @@ app_header <- function() {
 #' @importFrom shiny tagList tags
 home_header <- function() {
   tagList(
-    tags$link(rel = "stylesheet", href = "home.css"),
-    tags$script(src = "home.js")
+    tags$link(rel = "stylesheet", href = "css/home.css"),
+    tags$script(src = "js/home.js")
   )
 }

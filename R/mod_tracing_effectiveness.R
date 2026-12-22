@@ -50,7 +50,7 @@ tracing_effectiveness_ui <- function(id) {
           )
         ),
         # download a report of the last simulation (see R/export.R and
-        # www/propose_export.js); disabled until there are results to export
+        # www/js/propose_export.js); disabled until there are results to export
         actionButton(
           ns("export"),
           "Export results",
@@ -99,7 +99,7 @@ tracing_effectiveness_ui <- function(id) {
               nav_panel(
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("offspring_dist_plot"),
                   style = "min-height: 400px;"
@@ -114,7 +114,7 @@ tracing_effectiveness_ui <- function(id) {
               nav_panel(
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("incubation_dist_plot"),
                   style = "min-height: 400px;"
@@ -129,7 +129,7 @@ tracing_effectiveness_ui <- function(id) {
               nav_panel(
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("onset_to_isolation_dist_plot"),
                   style = "min-height: 400px;"
@@ -138,7 +138,7 @@ tracing_effectiveness_ui <- function(id) {
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("presymptomatic_dist_plot"),
                   style = "min-height: 400px;"
@@ -149,7 +149,7 @@ tracing_effectiveness_ui <- function(id) {
         ),
         tags$h4("Outbreak control"),
         # interactive chart (Observable Plot), drawn in the browser into this
-        # div by www/propose_plots.js; its height is reserved
+        # div by www/js/propose_plots.js; its height is reserved
         div(
           id = ns("outbreak_control_vs_tracing"),
           style = "min-height: 400px;"
@@ -161,7 +161,7 @@ tracing_effectiveness_ui <- function(id) {
         tags$hr(),
         tags$h4("Effective reproduction number"),
         # interactive chart (Observable Plot), drawn in the browser into this
-        # div by www/propose_plots.js; its height is reserved
+        # div by www/js/propose_plots.js; its height is reserved
         div(id = ns("reff_vs_tracing"), style = "min-height: 400px;"),
         tags$p(
           class = "small text-muted mt-2",
@@ -170,7 +170,7 @@ tracing_effectiveness_ui <- function(id) {
         tags$hr(),
         tags$h4("Maximum weekly cases in controlled outbreaks"),
         # interactive chart (Observable Plot), drawn in the browser into this
-        # div by www/propose_plots.js; its height is reserved
+        # div by www/js/propose_plots.js; its height is reserved
         div(id = ns("max_weekly_vs_tracing"), style = "min-height: 400px;"),
         tags$p(
           class = "small text-muted mt-2",
@@ -372,7 +372,7 @@ tracing_effectiveness_server <- function(id) {
 
     # % of outbreaks controlled at each tracing level, with its 95% CI as a
     # band, drawn in the browser by the 'plotLineBands' handler in
-    # www/propose_plots.js. Before the first simulation it sends an empty
+    # www/js/propose_plots.js. Before the first simulation it sends an empty
     # chart with a prompt instead.
     observe({
       chart <- list(
@@ -409,7 +409,7 @@ tracing_effectiveness_server <- function(id) {
 
     # median effective R at each tracing level, with its 95% interval and
     # interquartile range as bands and a dashed line at R = 1, drawn in the
-    # browser by the 'plotLineBands' handler in www/propose_plots.js. Before
+    # browser by the 'plotLineBands' handler in www/js/propose_plots.js. Before
     # the first simulation it sends an empty chart with a prompt instead.
     observe({
       chart <- list(
@@ -458,7 +458,7 @@ tracing_effectiveness_server <- function(id) {
     # box plots of the maximum weekly cases in controlled outbreaks at each
     # tracing level, shaded and labelled by the % of outbreaks controlled,
     # drawn in the browser by the 'plotBoxes' handler in
-    # www/propose_plots.js. Before the first simulation it sends an empty
+    # www/js/propose_plots.js. Before the first simulation it sends an empty
     # chart with a prompt instead.
     observe({
       chart <- list(
@@ -515,7 +515,7 @@ tracing_effectiveness_server <- function(id) {
       updateActionButton(session, "export", disabled = FALSE)
     })
     # send the report's content to the browser, where the 'exportReport'
-    # handler in www/propose_export.js adds the charts and downloads it
+    # handler in www/js/propose_export.js adds the charts and downloads it
     observeEvent(input$export, {
       run <- run_info()
       req(run)

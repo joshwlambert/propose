@@ -16,6 +16,6 @@ A \code{character} string.
 \description{
 The \verb{#} part of the address the browser version gives each page, e.g.
 \verb{#outbreak-size-length}. It must give the same result as \code{slug()} in
-\code{www/home.js}, which opens the app on the page an address names.
+\code{www/js/home.js}, which opens the app on the page an address names.
 }
 \keyword{internal}

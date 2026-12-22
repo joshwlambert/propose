@@ -31,7 +31,7 @@ page_title <- function(title, ...) {
 
     # Logo
     tags$img(
-      src = "hex_logo.svg",
+      src = "images/logos/hex_logo.svg",
       style = "width: 70px;"
     )
   )

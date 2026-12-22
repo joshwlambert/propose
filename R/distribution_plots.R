@@ -158,7 +158,7 @@ offspring_dist_data <- function(input) {
 #'
 #' Sends the offspring distribution probabilities to the browser whenever the
 #' module's transmission inputs change, where the 'plotOffspringDist' handler
-#' in `www/propose_plots.js` draws them as an interactive (Observable Plot)
+#' in `www/js/propose_plots.js` draws them as an interactive (Observable Plot)
 #' grouped bar chart. Intended to be called inside a module
 #' [shiny::moduleServer()] block.
 #'
@@ -256,7 +256,7 @@ delay_density <- function(vals, delay_type) {
 #'
 #' Sends the incubation period density to the browser whenever the module's
 #' incubation period inputs change, where the 'plotDensity' handler in
-#' `www/propose_plots.js` draws it as an interactive (Observable Plot) line
+#' `www/js/propose_plots.js` draws it as an interactive (Observable Plot) line
 #' chart. Intended to be called inside a module [shiny::moduleServer()] block.
 #'
 #' @inheritParams offspring_dist_plot
@@ -296,7 +296,7 @@ incubation_dist_message <- function(input) {
 #'
 #' Sends the onset-to-isolation delay probability density (from
 #' [onset_to_isolation_density()]) to the browser whenever the delay inputs
-#' change, where the 'plotDensity' handler in `www/propose_plots.js` draws it
+#' change, where the 'plotDensity' handler in `www/js/propose_plots.js` draws it
 #' as an interactive (Observable Plot) line chart. Intended to be called inside
 #' a module [shiny::moduleServer()] block.
 #'
@@ -375,7 +375,7 @@ onset_to_isolation_density <- function(input, id_prefix = "") {
 #'
 #' Sends the onset-to-isolation delay probability density of several contact
 #' tracing strategies to the browser, where the 'plotDensity' handler in
-#' `www/propose_plots.js` overlays them on one interactive (Observable Plot)
+#' `www/js/propose_plots.js` overlays them on one interactive (Observable Plot)
 #' line chart with a legend. Reuses [onset_to_isolation_density()] to evaluate
 #' each strategy's prefixed inputs.
 #'
@@ -486,7 +486,7 @@ presymptomatic_dist_data <- function(input) {
 #'
 #' Sends the presymptomatic transmission probability density (from
 #' [presymptomatic_dist_data()]) to the browser whenever the inputs change,
-#' where the 'plotDensity' handler in `www/propose_plots.js` draws it as an
+#' where the 'plotDensity' handler in `www/js/propose_plots.js` draws it as an
 #' interactive (Observable Plot) line chart, with a dashed vertical line at
 #' symptom onset (day 0). Intended to be called inside a module
 #' [shiny::moduleServer()] block.

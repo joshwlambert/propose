@@ -12,10 +12,10 @@
 #' A run is made in steps of at most [SIM_CHUNK_SIZE] replicates, one step
 #' per pass of an observer, with a pause of [SIM_STEP_PAUSE_MS] between steps.
 #' Between steps the app updates the progress overlay
-#' (`www/propose_progress.js`) and handles a click on its Cancel button, which
-#' stops the run at the end of the step being run, closes the overlay and keeps
-#' the previous results on the page. An error in a step stops the run and is
-#' shown as a notification.
+#' (`www/js/propose_progress.js`) and handles a click on its Cancel button,
+#' which stops the run at the end of the step being run, closes the overlay and
+#' keeps the previous results on the page. An error in a step stops the run
+#' and is shown as a notification.
 #'
 #' Every scenario starts from the run's seed, so scenarios differ only by their
 #' parameters, whichever order they run in. Within a scenario, each step

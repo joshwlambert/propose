@@ -90,7 +90,7 @@ tracing_strategies_ui <- function(id) {
               nav_panel(
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("offspring_dist_plot"),
                   style = "min-height: 400px;"
@@ -105,7 +105,7 @@ tracing_strategies_ui <- function(id) {
               nav_panel(
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("incubation_dist_plot"),
                   style = "min-height: 400px;"
@@ -120,7 +120,7 @@ tracing_strategies_ui <- function(id) {
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("presymptomatic_dist_plot"),
                   style = "min-height: 400px;"
@@ -205,7 +205,7 @@ tracing_strategies_ui <- function(id) {
                 )
               ),
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(
                 id = ns("dct_onset_to_isolation_dist_plot"),
                 style = "min-height: 400px;"
@@ -325,7 +325,7 @@ tracing_strategies_ui <- function(id) {
                 )
               ),
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(
                 id = ns("mct_onset_to_isolation_dist_plot"),
                 style = "min-height: 400px;"
@@ -417,7 +417,7 @@ tracing_strategies_ui <- function(id) {
                 )
               ),
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(
                 id = ns("ict_onset_to_isolation_dist_plot"),
                 style = "min-height: 400px;"
@@ -448,7 +448,7 @@ tracing_strategies_ui <- function(id) {
             icon = bs_icon("lightbulb"),
             tags$b("Onset-to-isolation delay by strategy"),
             # interactive chart (Observable Plot), drawn in the browser into
-            # this div by www/propose_plots.js; its height is reserved
+            # this div by www/js/propose_plots.js; its height is reserved
             div(
               id = ns("onset_to_isolation_dist_plot_combined"),
               style = "min-height: 400px;"
@@ -482,7 +482,7 @@ tracing_strategies_ui <- function(id) {
               )
             ),
             # interactive chart (Observable Plot), drawn in the browser into
-            # this div by www/propose_plots.js; its height is reserved
+            # this div by www/js/propose_plots.js; its height is reserved
             div(
               id = ns("cumulative_outbreak_size"), style = "min-height: 400px;"
             )
@@ -741,7 +741,7 @@ tracing_strategies_server <- function(id) {
     # Cumulative outbreak size by tracing strategy --------------------------
     # median cumulative outbreak size for each strategy, with its 95%
     # interval, drawn in the browser by the 'plotPointRange' handler in
-    # www/propose_plots.js: upright, one slot per strategy, in one colour.
+    # www/js/propose_plots.js: upright, one slot per strategy, in one colour.
     # Before the first simulation it sends an empty chart with a prompt.
     observe({
       chart <- list(

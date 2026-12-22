@@ -87,7 +87,7 @@ outbreak_size_ui <- function(id) {
               nav_panel(
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("incubation_dist_plot"),
                   style = "min-height: 400px;"
@@ -102,7 +102,7 @@ outbreak_size_ui <- function(id) {
               nav_panel(
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("onset_to_isolation_dist_plot"),
                   style = "min-height: 400px;"
@@ -111,7 +111,7 @@ outbreak_size_ui <- function(id) {
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("presymptomatic_dist_plot"),
                   style = "min-height: 400px;"
@@ -124,7 +124,7 @@ outbreak_size_ui <- function(id) {
         card(
           card_header("Outbreak size by R0"),
           # interactive chart (Observable Plot), drawn in the browser into
-          # this div by www/propose_plots.js; its height is reserved
+          # this div by www/js/propose_plots.js; its height is reserved
           div(id = ns("size_dist"), style = "min-height: 400px;"),
           tags$p(
             class = "small text-muted mt-2",
@@ -145,13 +145,13 @@ outbreak_size_ui <- function(id) {
             nav_panel(
               "Generations",
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(id = ns("length_generations"), style = "min-height: 400px;")
             ),
             nav_panel(
               "Time (weeks)",
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(id = ns("length_time"), style = "min-height: 400px;")
             )
           ),
@@ -337,7 +337,7 @@ outbreak_size_server <- function(id) {
     # stacked bars of a binned outbreak metric (the `column` of the sweep
     # results, e.g. size), one stacked column per R0, showing the proportion of
     # outbreaks in each category. Drawn in the browser by the
-    # 'plotStackedBars' handler in www/propose_plots.js. Before the first
+    # 'plotStackedBars' handler in www/js/propose_plots.js. Before the first
     # simulation it sends an empty chart with a prompt instead. `chart` is one
     # element of `output_size_and_length` below. (A function, rather than code
     # inside the for loop, so each observer keeps its own `chart`.)

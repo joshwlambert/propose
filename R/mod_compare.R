@@ -159,7 +159,7 @@ compare_ui <- function(id) {
               nav_panel(
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("offspring_dist_plot"),
                   style = "min-height: 400px;"
@@ -179,7 +179,7 @@ compare_ui <- function(id) {
               nav_panel(
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("incubation_dist_plot"),
                   style = "min-height: 400px;"
@@ -198,7 +198,7 @@ compare_ui <- function(id) {
               nav_panel(
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("onset_to_isolation_dist_plot"),
                   style = "min-height: 400px;"
@@ -213,7 +213,7 @@ compare_ui <- function(id) {
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("presymptomatic_dist_plot"),
                   style = "min-height: 400px;"
@@ -256,7 +256,7 @@ compare_ui <- function(id) {
           ),
           uiOutput(ns("control_boxes")),
           # interactive chart (Observable Plot), drawn in the browser into this
-          # div by www/propose_plots.js; its height is reserved
+          # div by www/js/propose_plots.js; its height is reserved
           div(id = ns("control_plot"), style = "min-height: 400px;"),
           tags$p(
             class = "small text-muted mt-2",
@@ -292,7 +292,7 @@ compare_ui <- function(id) {
             nav_panel(
               "Cumulative cases",
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(id = ns("cumulative_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
@@ -307,7 +307,7 @@ compare_ui <- function(id) {
             nav_panel(
               "Weekly cases",
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved
+              # this div by www/js/propose_plots.js; its height is reserved
               div(id = ns("weekly_cases"), style = "min-height: 400px;"),
               tags$p(
                 class = "small text-muted mt-2",
@@ -923,8 +923,8 @@ compare_server <- function(id) {
 
     # probability of outbreak control for each scenario, with its 95% CI,
     # drawn in the browser by the 'plotPointRange' handler in
-    # www/propose_plots.js: horizontal, one row per scenario (the first at the
-    # top), each in its scenario's colour. Before the first comparison it
+    # www/js/propose_plots.js: horizontal, one row per scenario (the first at
+    # the top), each in its scenario's colour. Before the first comparison it
     # sends an empty chart with the run prompt instead.
     observe({
       chart <- list(
@@ -976,7 +976,7 @@ compare_server <- function(id) {
     })
 
     # the two interactive outbreak charts (Observable Plot), drawn by the
-    # same 'plotOutbreakChart' handler in www/propose_plots.js as Explore's,
+    # same 'plotOutbreakChart' handler in www/js/propose_plots.js as Explore's,
     # but coloured by scenario: the div each is drawn into, the column of the
     # simulation results it plots, its y-axis titles for the Trajectories and
     # Mean & CI views, and whether it has a case cap line (the weekly chart

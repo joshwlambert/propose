@@ -74,13 +74,13 @@ manual_ui <- function(id) {
             style = "display: flex; align-items: center;
                       justify-content: center; gap: 1.5rem; flex-wrap: wrap;",
             img(
-              src = "hex_logo.svg",
+              src = "images/logos/hex_logo.svg",
               alt = "propose hex logo",
               style = "width: 130px; height: auto;"
             ),
             bs_icon("link", style = "font-size: 3.5rem; color: #6c757d;"),
             img(
-              src = "ringbp_hex_logo.svg",
+              src = "images/logos/ringbp_hex_logo.svg",
               alt = "ringbp hex logo",
               style = "width: 130px; height: auto;"
             )
@@ -225,7 +225,7 @@ manual_ui <- function(id) {
         tags$figure(
           style = "text-align: center; margin: 1.5rem 0;",
           img(
-            src = "explore_workflow.png",
+            src = "images/manual/explore_workflow.png",
             style = "max-width: 80%; height: auto; padding: 1rem;"
           ),
           tags$figcaption(

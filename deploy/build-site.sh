@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Build the propose website into _site/:
 #   _site/index.html  static Home page: the app's Home tab as plain HTML, which starts
-#                     the app in the background (www/home.js)
+#                     the app in the background (www/js/home.js)
 #   _site/app/        the full propose app, exported with Shinylive
 #
 # Run from the repository root. Needs {shinylive}, and {ringbp} installed from

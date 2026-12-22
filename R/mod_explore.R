@@ -54,7 +54,7 @@ explore_ui <- function(id) {
           )
         ),
         # download a report of the last simulation (see R/export.R and
-        # www/propose_export.js); disabled until there are results to export
+        # www/js/propose_export.js); disabled until there are results to export
         actionButton(
           ns("export"),
           "Export results",
@@ -87,7 +87,7 @@ explore_ui <- function(id) {
               nav_panel(
                 "Offspring distribution",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("offspring_dist_plot"),
                   style = "min-height: 400px;"
@@ -107,7 +107,7 @@ explore_ui <- function(id) {
               nav_panel(
                 "Incubation period",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("incubation_dist_plot"),
                   style = "min-height: 400px;"
@@ -126,7 +126,7 @@ explore_ui <- function(id) {
               nav_panel(
                 "Onset-to-isolation",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("onset_to_isolation_dist_plot"),
                   style = "min-height: 400px;"
@@ -141,7 +141,7 @@ explore_ui <- function(id) {
               nav_panel(
                 "Presymptomatic transmission",
                 # interactive chart (Observable Plot), drawn in the browser into
-                # this div by www/propose_plots.js; its height is reserved
+                # this div by www/js/propose_plots.js; its height is reserved
                 div(
                   id = ns("presymptomatic_dist_plot"),
                   style = "min-height: 400px;"
@@ -184,7 +184,7 @@ explore_ui <- function(id) {
             nav_panel(
               "Cumulative cases",
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved so
+              # this div by www/js/propose_plots.js; its height is reserved so
               # the caption below doesn't move when the chart is drawn
               div(id = ns("cumulative_cases"), style = "min-height: 400px;"),
               tags$p(
@@ -198,7 +198,7 @@ explore_ui <- function(id) {
             nav_panel(
               "Weekly cases",
               # interactive chart (Observable Plot), drawn in the browser into
-              # this div by www/propose_plots.js; its height is reserved so
+              # this div by www/js/propose_plots.js; its height is reserved so
               # the caption below doesn't move when the chart is drawn
               div(id = ns("weekly_cases"), style = "min-height: 400px;"),
               tags$p(
@@ -400,7 +400,7 @@ explore_server <- function(id) {
     })
 
     # build one outbreak chart's data and send it to the browser, where the
-    # 'plotOutbreakChart' handler in www/propose_plots.js draws it into the
+    # 'plotOutbreakChart' handler in www/js/propose_plots.js draws it into the
     # chart's div
     send_outbreak_chart <- function(chart) {
       outbreak <- scenario_capped()
@@ -460,7 +460,7 @@ explore_server <- function(id) {
       updateActionButton(session, "export", disabled = FALSE)
     })
     # send the report's content to the browser, where the 'exportReport'
-    # handler in www/propose_export.js adds the charts and downloads it
+    # handler in www/js/propose_export.js adds the charts and downloads it
     observeEvent(input$export, {
       run <- run_info()
       req(run)

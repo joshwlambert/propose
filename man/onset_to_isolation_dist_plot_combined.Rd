@@ -40,7 +40,7 @@ Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} obs
 \description{
 Sends the onset-to-isolation delay probability density of several contact
 tracing strategies to the browser, where the 'plotDensity' handler in
-\code{www/propose_plots.js} overlays them on one interactive (Observable Plot)
+\code{www/js/propose_plots.js} overlays them on one interactive (Observable Plot)
 line chart with a legend. Reuses \code{\link[=onset_to_isolation_density]{onset_to_isolation_density()}} to evaluate
 each strategy's prefixed inputs.
 }

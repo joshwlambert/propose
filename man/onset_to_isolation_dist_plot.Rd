@@ -35,7 +35,7 @@ Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} obs
 \description{
 Sends the onset-to-isolation delay probability density (from
 \code{\link[=onset_to_isolation_density]{onset_to_isolation_density()}}) to the browser whenever the delay inputs
-change, where the 'plotDensity' handler in \code{www/propose_plots.js} draws it
+change, where the 'plotDensity' handler in \code{www/js/propose_plots.js} draws it
 as an interactive (Observable Plot) line chart. Intended to be called inside
 a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }

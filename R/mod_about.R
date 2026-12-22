@@ -102,28 +102,28 @@ about_ui <- function(id) {
     div(
       class = "d-flex justify-content-center flex-wrap gap-5",
       profile_card(
-        img = "JE.jpg",
+        img = "images/team/JE.jpg",
         name = "John Edmunds",
         role = "Professor & Chief Scientific Adviser (Project lead)",
         affiliation = "LSHTM & FCDO",
         orcid = "https://orcid.org/0000-0002-9179-2917"
       ),
       profile_card(
-        img = "JWL.jpg",
+        img = "images/team/JWL.jpg",
         name = "Joshua W. Lambert",
         role = "Research Fellow (Lead developer)",
         affiliation = "LSHTM",
         orcid = "https://orcid.org/0000-0001-5218-3046"
       ),
       profile_card(
-        img = "JZ.jpg",
+        img = "images/team/JZ.jpg",
         name = "Jiaxin Zhou",
         role = "Research Fellow (Developer)",
         affiliation = "LSHTM",
         orcid = "https://orcid.org/0000-0002-6615-0752"
       ),
       profile_card(
-        img = "JW.jpg",
+        img = "images/team/JW.jpg",
         name = "Jack Ward",
         role = "PhD student (Developer)",
         affiliation = "University of Warwick",

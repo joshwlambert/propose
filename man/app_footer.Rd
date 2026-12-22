@@ -15,6 +15,6 @@ headings as the navbar, above the copyright line and a link to the source
 code. Each link holds the name of the page it opens (its \code{value} in the
 navbar) in its \code{data-value}. In the app a click sends that name to the
 server as \code{input$requested_tab} (see \code{\link[=app_header]{app_header()}}); on the static Home page
-\code{www/home.js} opens the app on that page.
+\code{www/js/home.js} opens the app on that page.
 }
 \keyword{internal}

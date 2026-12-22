@@ -28,11 +28,11 @@ funding_ui <- function(id) {
       style = "display: flex; justify-content: center; align-items: center; gap:
         20px; padding-top: 30px; padding-bottom: 30px;",
       tags$img(
-        src = "ESCAPE_logo.avif",
+        src = "images/funders/ESCAPE_logo.avif",
         style = "width: 250px;"
       ),
       tags$img(
-        src = "EU_logo.avif",
+        src = "images/funders/EU_logo.avif",
         style = "width: 250px;"
       )
     ),
@@ -61,11 +61,11 @@ funding_ui <- function(id) {
       style = "display: flex; justify-content: center; align-items: center; gap:
         20px; padding-top: 30px; padding-bottom: 30px;",
       tags$img(
-        src = "NIHR_logo.png",
+        src = "images/funders/NIHR_logo.png",
         style = "width: 250px;"
       ),
       tags$img(
-        src = "hpru_ham_logo.jpeg",
+        src = "images/funders/hpru_ham_logo.jpeg",
         style = "width: 250px;"
       )
     ),

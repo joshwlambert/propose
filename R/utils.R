@@ -469,7 +469,7 @@ propose_name <- function(suffix = "") {
 #' @description
 #' The `#` part of the address the browser version gives each page, e.g.
 #' `#outbreak-size-length`. It must give the same result as `slug()` in
-#' `www/home.js`, which opens the app on the page an address names.
+#' `www/js/home.js`, which opens the app on the page an address names.
 #'
 #' @param page A `character` string with the page's name (its `value` in the
 #' navbar).

@@ -18,7 +18,7 @@ Builds the app's navbar UI. With \code{static_home = TRUE} it builds the same
 navbar and Home tab with every other page left empty: that version is
 rendered to static HTML at build time and served as the site's static Home
 page (\code{index.html}), which shows instantly and starts the full app in the
-background (see \code{www/home.js}). Building both from this one function keeps
+background (see \code{www/js/home.js}). Building both from this one function keeps
 the static Home page identical to the app's Home tab.
 }
 \keyword{internal}

@@ -20,7 +20,7 @@ Called for its side effect; an \code{\link[shiny:observe]{shiny::observe()}} obs
 \description{
 Sends the incubation period density to the browser whenever the module's
 incubation period inputs change, where the 'plotDensity' handler in
-\code{www/propose_plots.js} draws it as an interactive (Observable Plot) line
+\code{www/js/propose_plots.js} draws it as an interactive (Observable Plot) line
 chart. Intended to be called inside a module \code{\link[shiny:moduleServer]{shiny::moduleServer()}} block.
 }
 \keyword{internal}

@@ -10,8 +10,8 @@ home_header()
 A \code{\link[htmltools:tagList]{htmltools::tagList()}}.
 }
 \description{
-The static Home page's stylesheet and script (\code{www/home.css},
-\code{www/home.js}), which start the app in a hidden frame and reveal it when
+The static Home page's stylesheet and script (\code{www/css/home.css},
+\code{www/js/home.js}), which start the app in a hidden frame and reveal it when
 a page is chosen.
 }
 \keyword{internal}

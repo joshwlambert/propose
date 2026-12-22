@@ -7,8 +7,8 @@ meta:
 
 logo:
   images:
-    hex-logo: www/hex_logo.png
-    name-logo: www/name_logo.png
+    hex-logo: www/images/logos/hex_logo.png
+    name-logo: www/images/logos/name_logo.png
 
 color:
   palette:

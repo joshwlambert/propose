@@ -1,4 +1,4 @@
-# ***propose***: a web app for proposing and evaluating targeted intervention scenarios in an emerging epidemic or pandemic using the `{ringbp}` R package <img src="www/hex_logo.svg" align="right" width="120" />
+# ***propose***: a web app for proposing and evaluating targeted intervention scenarios in an emerging epidemic or pandemic using the `{ringbp}` R package <img src="www/images/logos/hex_logo.svg" align="right" width="120" />
 
 > [!WARNING]
 > Under active development
