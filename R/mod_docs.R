@@ -41,7 +41,7 @@ docs_link_card <- function(title, description, href) {
 #'
 #' @return Output from [shiny::tagList()].
 #' @keywords internal
-#' @importFrom shiny NS tagList tags
+#' @importFrom shiny tagList tags
 #' @importFrom bslib layout_columns
 #' @importFrom bsicons bs_icon
 docs_ui <- function(id) {
