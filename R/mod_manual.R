@@ -452,16 +452,14 @@ manual_ui <- function(id) {
                   values are changed. Once all the parameter values are set to
                   desired values, click 'Simulate outbreak' to run the
                   simulation model and produce results."),
-        p("When the simulation is running a loading screen will appear on the
-                  page. If the number of replicates is low (e.g. 5 (default))
-                  then this will only briefly appear. However, as the number of
-                  simulation replicates increases, it will require more time to
-                  complete the simulation and produce the results."),
-        p("If the number of simulation replicates exceeds 50 then a warning
-                  box will pop up to explain that the simulation may take a long
-                  time to complete. If you click 'Run' then the outbreak will be
-                  simulated. If you click 'Cancel' then the outbreak will not be
-                  simulated, and you'll be returned to the Explore page."),
+        p("While the simulation runs, a progress bar shows how many outbreaks
+                  have been simulated and an estimate of the time left. With
+                  few replicates (e.g. 5, the default) it only appears briefly;
+                  the more replicates, the longer the simulation takes."),
+        p("Click 'Cancel' on the progress bar to stop the simulation. It stops
+                  after the outbreaks being simulated at the time, usually
+                  within a few seconds, and the previous results stay on the
+                  page."),
         h3("Explore results", style = "margin-top: 2.5rem;"),
         p(
           "Currently ",
@@ -600,9 +598,11 @@ manual_ui <- function(id) {
                           read through those intervals and too few replicates
                           leaves them too wide to separate anything. A
                           comparison runs this many simulations for every
-                          scenario, so the total grows quickly; above 500
-                          simulations in total the app asks you to confirm
-                          before it starts."),
+                          scenario, so the total grows quickly. If a comparison
+                          is expected to take more than 30 seconds, the app
+                          tells you how long and asks you to confirm before it
+                          starts; while it runs, a progress bar shows how far it
+                          has got, and it can be cancelled."),
           tags$li(tags$b("Seed"), " is drawn once per comparison and reused for
                           every scenario, which makes a comparison reproducible:
                           run it again with the same settings and you get the
@@ -780,12 +780,16 @@ manual_ui <- function(id) {
                   presymptomatic distributions before you run the sweep."
         ),
         h3("Running the sweep", style = "margin-top: 2.5rem;"),
-        p("Click ", tags$b("'Simulate outbreak(s)'"), " to run the sweep. A
-                  loading screen appears while it runs. Because a full set of
-                  replicates is simulated at every tracing level, the sweep
-                  takes longer than a single ", tags$em("Explore"), " run.
-                  Increasing the number of replicates or the number of tracing
-                  levels will increase the run time. Click ",
+        p("Click ", tags$b("'Simulate outbreak(s)'"), " to run the sweep.
+                  Because a full set of replicates is simulated at every
+                  tracing level, the sweep takes longer than a single ",
+          tags$em("Explore"), " run, and increasing the number of replicates
+                  or the number of tracing levels increases the run time. If the
+                  sweep is expected to take more than 30 seconds, the app tells
+                  you how long and asks you to confirm before it starts. While
+                  it runs, a progress bar shows how many outbreaks have been
+                  simulated and an estimate of the time left, and 'Cancel'
+                  stops it, keeping the previous results on the page. Click ",
           tags$b("'Reset Defaults'"), " to
                       restore all parameters to their default values."),
         h3("Reading the results", style = "margin-top: 2.5rem;"),
@@ -954,9 +958,11 @@ manual_ui <- function(id) {
         p(
           "Tick at least one strategy, then click ",
           tags$b("'Simulate outbreak(s)'"), " to run the comparison. If no
-                  strategy is selected a reminder appears; if the number of
-                  replicates is above 50 a warning lets you confirm or cancel
-                  before running, since more replicates take longer. Click ",
+                  strategy is selected a reminder appears; if the comparison is
+                  expected to take more than 30 seconds, the app tells you how
+                  long and asks you to confirm before it starts. While it runs,
+                  a progress bar shows how far it has got, and 'Cancel' stops
+                  it, keeping the previous results on the page. Click ",
           tags$b("'Reset Defaults'"), " to restore all parameters to their
                   default values."
         ),
@@ -1044,8 +1050,11 @@ manual_ui <- function(id) {
           "Click ", tags$b("'Simulate outbreaks'"), " to run the sweep. Because
                   a full set of replicates is simulated at every R0 value, the
                   total number of simulations is the number of replicates
-                  multiplied by the number of R0 values. If this exceeds 500 a
-                  warning lets you confirm or cancel before running. Click ",
+                  multiplied by the number of R0 values. If the sweep is
+                  expected to take more than 30 seconds, the app tells you how
+                  long and asks you to confirm before it starts. While it runs,
+                  a progress bar shows how far it has got, and 'Cancel' stops
+                  it, keeping the previous results on the page. Click ",
           tags$b("'Reset Defaults'"), " to restore all parameters to their
                   default values."
         ),
