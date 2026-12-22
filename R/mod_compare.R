@@ -26,13 +26,11 @@
 #' @importFrom bslib accordion accordion_panel card card_header nav_panel
 #' @importFrom bslib navset_card_underline tooltip
 #' @importFrom bsicons bs_icon
-#' @importFrom waiter use_waiter
 compare_ui <- function(id) {
   ns <- NS(id)
 
   tagList(
     useShinyFeedback(),
-    use_waiter(),
 
     # CSS to add margin around accordions
     tags$head(
@@ -360,17 +358,16 @@ compare_ui <- function(id) {
 #' @return Output from [shiny::moduleServer()].
 #' @autoglobal
 #' @keywords internal
-#' @importFrom shiny actionButton div eventReactive h3 icon isolate moduleServer
+#' @importFrom shiny actionButton div icon isolate moduleServer
 #' @importFrom shiny observe observeEvent reactive reactiveVal
-#' @importFrom shiny reactiveValuesToList removeModal renderUI req showModal
+#' @importFrom shiny reactiveValuesToList renderUI req
 #' @importFrom shiny showNotification tagAppendAttributes tagList tags
 #' @importFrom shiny updateNumericInput updateSelectInput updateSliderInput
 #' @importFrom bslib accordion accordion_panel layout_column_wrap nav_hide
 #' @importFrom bslib nav_show value_box
 #' @importFrom bsicons bs_icon
-#' @importFrom waiter spin_hexdots transparent waiter_hide waiter_show
 #' @importFrom data.table := .SD rbindlist setorder
-#' @importFrom stats quantile runif
+#' @importFrom stats quantile
 #' @importFrom utils head
 compare_server <- function(id) {
   moduleServer(id, function(input, output, session) {
@@ -486,7 +483,7 @@ compare_server <- function(id) {
       scenarios(list())
       # discard the previous run too, rather than leaving results on screen for
       # scenarios that no longer exist
-      run(0L)
+      runner$clear()
       results_key(NULL)
     })
 
@@ -573,21 +570,8 @@ compare_server <- function(id) {
     })
 
     # Running the comparison --------------------------------------------------
-    shared <- reactive({
-      # the numeric replicates box has no upper bound and can be cleared, so it
-      # is guarded here rather than relying on the browser honouring `min`
-      req(!is.na(input$replicates), input$replicates >= 1)
-      req(!is.na(input$initial_cases), input$initial_cases >= 1)
-      req(input$cap_max_days >= 1, input$cap_cases >= 1)
-      list(
-        replicates = input$replicates,
-        initial_cases = input$initial_cases,
-        cap_max_days = input$cap_max_days,
-        cap_cases = input$cap_cases
-      )
-    })
+    shared <- reactive(shared_settings(input))
 
-    run <- reactiveVal(0L)
 
     observeEvent(input$run_comparison, {
       if (length(scenarios()) < 2) {
@@ -607,75 +591,71 @@ compare_server <- function(id) {
       # one simulation per replicate for each scenario in the comparison
       n_sims <- input$replicates * length(scenarios())
       # every scenario in a comparison runs under the same shared settings
-      seconds <- estimate_runtime(n_sims, probe = function(n) {
-        settings <- shared()
-        settings$replicates <- n
-        run_scenario(scenarios()[[1]]$params, settings)
-      })
-      if (seconds > RUNTIME_WARN_SECONDS) {
-        showModal(runtime_modal(ns, n_sims, seconds))
-      } else {
-        run(run() + 1L)
+      runner$confirm(
+        n_sims,
+        probe = scenario_probe(scenarios()[[1]]$params, shared()),
+        start_run = start_comparison
+      )
+    })
+
+    # runs the comparison in steps, with a progress bar and Cancel (see
+    # scenario_runner()). Every scenario starts from the comparison's seed, so
+    # differences between them are driven by their parameters
+    runner <- scenario_runner(
+      session,
+      title = "Running comparison",
+      cancelled = "Comparison cancelled.",
+      on_finish = function(simulations, info) {
+        list(
+          scenarios = info$current,
+          labels = info$labels,
+          full_labels = info$full_labels,
+          colours = COMPARE_PALETTE[seq_along(info$current)],
+          settings = info$settings,
+          simulations = simulations,
+          # computed before the simulations are combined for plotting, while
+          # each still carries the `extinct` attribute detect_extinct() reads
+          control = lapply(simulations, control_stats),
+          # taken from the raw simulations rather than the capped copies used
+          # for plotting, so the reported size is the one the model produced
+          size = lapply(
+            simulations,
+            outbreak_size_stats,
+            cap_cases = info$settings$cap_cases
+          )
+        )
       }
-    })
-
-    observeEvent(input$ok, {
-      run(run() + 1L)
-      removeModal()
-    })
-    observeEvent(input$cancel, {
-      removeModal()
-    })
-
-    loading <- tagList(
-      spin_hexdots(),
-      h3("Simulating Outbreaks.", style = "color: #000080; margin-top: 40px;")
     )
+    # the results of the comparison that last finished, waiting (req()) until
+    # there are some, and how many comparisons have finished (0 before the
+    # first)
+    results <- runner$result
+    run <- runner$count
 
-    results <- eventReactive(run(), {
-      req(run() > 0)
+    # start a comparison: take the scenarios and settings, and choose the seed
+    start_comparison <- function() {
       current <- scenario_params()
       req(length(current) >= 2)
       settings <- shared()
 
-      waiter_show(html = loading, color = transparent(0.75))
-      on.exit(waiter_hide())
+      # one seed for the whole comparison, which every scenario starts from:
+      # the seed entered, or a random one if left blank
+      seed <- set_sim_seed(input$seed)
 
-      # one seed for the whole comparison, reapplied before every scenario, so
-      # all scenarios share the same random number stream (common random
-      # numbers) and differences between them are driven by their parameters
-      seed <- if (is.na(input$seed)) {
-        as.integer(runif(n = 1, min = 1, max = 1e5))
-      } else {
-        input$seed
-      }
-
-      simulations <- lapply(current, function(params) {
-        set.seed(seed)
-        run_scenario(params, settings)
-      })
-
-      list(
+      runner$start(
         scenarios = current,
-        # the names as they stood at run time, so the figures keep naming the
-        # scenarios they were actually built from
-        labels = names_()$short,
-        full_labels = names_()$full,
-        colours = COMPARE_PALETTE[seq_along(current)],
-        settings = settings,
-        simulations = simulations,
-        # computed before the simulations are combined for plotting, while each
-        # still carries the `extinct` attribute detect_extinct() reads
-        control = lapply(simulations, control_stats),
-        # taken from the raw simulations rather than the capped copies used for
-        # plotting, so the reported size is the one the model produced
-        size = lapply(
-          simulations,
-          outbreak_size_stats,
-          cap_cases = settings$cap_cases
+        shared = settings,
+        seed = seed$seed,
+        info = list(
+          current = current,
+          settings = settings,
+          # the names as they stood at run time, so the figures keep naming
+          # the scenarios they were actually built from
+          labels = names_()$short,
+          full_labels = names_()$full
         )
       )
-    })
+    }
 
     # a comparison is out of date once the scenarios or the shared settings have
     # changed since the run that produced the results on screen
