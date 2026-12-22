@@ -751,10 +751,10 @@ SHORT_NAME_MAX_CHARS <- 48L
 #' sidebar for editing, split by which `shiny::update*Input()` function sets
 #' them. Together these cover every input [canonical_params()] reads.
 #'
-#' The pathogen preset (`pathogen_defaults`) is deliberately **not** restorable.
-#' It is a shortcut for filling the pathogen parameters, not a parameter itself,
-#' and changing it fires the observer that resets all of them — which would
-#' immediately overwrite the scenario being loaded.
+#' The pathogen preset (`pathogen_defaults`) is not in these lists. Changing it
+#' fires the observer that resets all the pathogen parameters, which would
+#' overwrite the scenario being loaded, so the ***Compare*** page restores it
+#' itself and has that observer skip the change.
 #'
 #' Each constant names the inputs restored by one `update*Input()` function, so
 #' adding a new sidebar input means adding its ID to whichever list matches the
