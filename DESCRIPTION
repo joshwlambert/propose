@@ -41,8 +41,7 @@ Imports:
     sn,
     stats,
     tools,
-    utils,
-    waiter
+    utils
 Suggests:
     roxyglobals
 Encoding: UTF-8
