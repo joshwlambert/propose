@@ -646,8 +646,9 @@ validate_params <- function(params) {
       params$asymptomatic_distribution, params$asymptomatic_disp, "Asymptomatic"
     )
   }
-  # a Lognormal's meanlog (par1) can be any number: 0 or below just means a
-  # median of 1 day or less. Every other delay parameter must be positive.
+  # a Lognormal's meanlog (par1) can be any number, for both delays: 0 or below
+  # just means a median of 1 day or less. Every other delay parameter must be
+  # positive.
   check(
     number(params$incubation_par1) &&
       (identical(params$incubation_distribution, "lnorm") ||
@@ -659,10 +660,12 @@ validate_params <- function(params) {
   if (isTRUE(params$isolation_on)) {
     check(
       number(params$onset_to_isolation_par1) &&
-        params$onset_to_isolation_par1 > 0 &&
+        (identical(params$onset_to_isolation_distribution, "lnorm") ||
+           params$onset_to_isolation_par1 > 0) &&
         number(params$onset_to_isolation_par2) &&
         params$onset_to_isolation_par2 > 0,
-      "The onset-to-isolation delay parameters must be greater than 0."
+      "The onset-to-isolation delay parameters must be greater than 0, except a
+        Lognormal meanlog, which can be any number."
     )
     check(
       number(params$symptomatic_traced) && params$symptomatic_traced >= 0 &&
