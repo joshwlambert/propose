@@ -1,4 +1,4 @@
-# propose (development version)
+# propose v0.5.0
 
 The fifth minor release of `{propose}`. This release incorporates feedback from the two stakeholder workshops, _Proposing solutions: Shaping a new pandemic decision-support tool_ and _Co-Developing Pandemic Tooling for Smarter Decision-Making_: all plots are now interactive, results can be exported as a report, and simulations show a progress bar and can be cancelled. It also takes pathogen parameters from published estimates using an external database of epidemiological parameters ([`{epiparameterDB}`](https://github.com/epiverse-trace/epiparameterDB)), reorganises the app's navigation, and opens the browser version on a Home page that appears straight away.
 
