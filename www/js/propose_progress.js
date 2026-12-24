@@ -2,10 +2,12 @@
 //
 // It covers the page while a simulation runs, with a progress bar, how many
 // outbreaks have been simulated, an estimate of the time left, and a Cancel
-// button. The modelling pages run their simulations in steps (see e.g.
-// R/mod_tracing_effectiveness.R) and send a message after each one, so the
-// bar moves as the work is done. A page with nothing to count (Explore) shows
-// it in a "busy" mode instead: a moving bar, no count and no Cancel button.
+// button. Every modelling page runs its simulations in steps through
+// scenario_runner() (R/scenario_runner.R), which sends a message after each
+// one, so the bar moves as the work is done. There is also a "busy" mode, for
+// work with nothing to count: a moving bar, no count and no Cancel button. No
+// page uses it at present, as scenario_runner() always sends a count and a
+// Cancel id.
 //
 // R controls it with three messages, sent with session$sendCustomMessage():
 //   progressShow    { title, total, unit, cancelId }  open it; total and
@@ -13,7 +15,7 @@
 //   progressUpdate  { done }  the number of outbreaks simulated so far
 //   progressHide    {}        close it
 // Clicking Cancel sets the input named cancelId (the page's own namespaced
-// id), which the page's server watches to stop the run.
+// id), which scenario_runner() watches to stop the run.
 (function () {
   var overlay = null;   // the overlay element, built on first use
   var run = null;       // the run being shown: total, unit, cancelId, start

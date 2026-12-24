@@ -36,7 +36,7 @@
     post({ type: 'ready' });
   });
 
-  // open the page the static Home page asks for (handled in app.R)
+  // open the page the static Home page asks for (handled in propose_server())
   window.addEventListener('message', function (e) {
     if (e.origin !== origin || !e.data || e.data.source !== 'propose-home') return;
     if (e.data.type === 'show' && window.Shiny && Shiny.setInputValue) {

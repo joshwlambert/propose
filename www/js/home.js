@@ -13,7 +13,7 @@
 
   var APP_URL = 'app/';
 
-  // Home page buttons and the app page each one opens (see the server in app.R)
+  // Home page buttons and the app page each one opens (see propose_server())
   var BUTTON_TABS = {
     go_explore: 'Explore',
     go_compare: 'Compare',
