@@ -71,13 +71,13 @@ estimate_runtime <- function(n_sims, probe = NULL) {
 #' long it is expected to take, because the number of simulations alone does not
 #' tell a non-coder anything about the wait.
 #'
-#' It also states that the app is unresponsive while an analysis runs. That is
-#' the behaviour the ***Proposing Solutions*** workshop reported as the app
-#' appearing broken, and saying so in advance is most of what stops it reading
-#' that way.
+#' It also says that a progress bar will show how far the analysis has got and
+#' that it can be cancelled, and that the estimate is approximate. A long wait
+#' with no sign of progress is what user feedback reported as the app appearing
+#' broken, so saying in advance what to expect is helpful.
 #'
 #' @param ns A namespace created with [shiny::NS()]. The modal's buttons are
-#' `cancel` and `ok` within that namespace, which each page already observes.
+#' `cancel` and `ok` within that namespace, which [scenario_runner()] observes.
 #' @param n_sims A `numeric` scalar: the number of outbreak simulations to run.
 #' @param seconds A `numeric` scalar: the estimated duration (seconds), from
 #' [estimate_runtime()].

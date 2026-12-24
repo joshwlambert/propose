@@ -8,7 +8,7 @@ runtime_modal(ns, n_sims, seconds)
 }
 \arguments{
 \item{ns}{A namespace created with \code{\link[shiny:NS]{shiny::NS()}}. The modal's buttons are
-\code{cancel} and \code{ok} within that namespace, which each page already observes.}
+\code{cancel} and \code{ok} within that namespace, which \code{\link[=scenario_runner]{scenario_runner()}} observes.}
 
 \item{n_sims}{A \code{numeric} scalar: the number of outbreak simulations to run.}
 
@@ -24,9 +24,9 @@ the same way wherever it appears. It reports both the size of the job and how
 long it is expected to take, because the number of simulations alone does not
 tell a non-coder anything about the wait.
 
-It also states that the app is unresponsive while an analysis runs. That is
-the behaviour the \emph{\strong{Proposing Solutions}} workshop reported as the app
-appearing broken, and saying so in advance is most of what stops it reading
-that way.
+It also says that a progress bar will show how far the analysis has got and
+that it can be cancelled, and that the estimate is approximate. A long wait
+with no sign of progress is what user feedback reported as the app appearing
+broken, so saying in advance what to expect is helpful.
 }
 \keyword{internal}
