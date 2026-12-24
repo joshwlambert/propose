@@ -69,7 +69,7 @@
 * The Explore and Compare pages no longer refuse a Lognormal incubation period with a `meanlog` of 0 or less (a median of 1 day or less), and the Compare page no longer refuses a Lognormal onset-to-isolation delay with one.
 * Choosing a pathogen on the Tracing Effectiveness page now sets its parameters in the sidebar; previously it changed nothing.
 * The seed on the Tracing Effectiveness page is now used. Previously it was ignored, so entering a seed did not make a run reproducible. The seed is set once for the whole contact tracing sweep.
-* The dashed time and case cap lines on the Explore page's outbreak plots now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
+* The dashed time and case cap lines on the Explore page's outbreak plots, and the case cap the plotted outbreaks are clipped at, now show the caps the simulation ran with. Previously they followed the cap inputs, so they moved if a cap was changed after a simulation.
 * Opening a page in a navbar menu from a link elsewhere, such as the Home page's tiles, no longer leaves the menu open over the page.
 * 'Load into sidebar' on the Compare page now also sets the pathogen selector to the scenario's pathogen. Previously the selector kept the pathogen chosen before, so the sidebar's parameters were labelled with the wrong pathogen, the next scenario added was named after it, and the source captions cited it. A scenario entered with the Basic mode's Default variability now loads back in the Basic mode, rather than being switched to the Advanced mode (#70).
 

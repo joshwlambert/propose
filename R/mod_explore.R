@@ -330,8 +330,12 @@ explore_server <- function(id) {
     })
 
     # capped outbreak to prevent overshooting the cumulative cases cap for
-    # plotting, extinct and uncapped replicates are unchanged
-    scenario_capped <- reactive(cap_scenario(scenario(), input$cap_cases))
+    # plotting, extinct and uncapped replicates are unchanged. Capped at the
+    # case cap the simulation ran with (not the live cap input, in case input
+    # is changed afterwards)
+    scenario_capped <- reactive(
+      cap_scenario(scenario(), run_info()$shared$cap_cases)
+    )
 
     # probability of outbreak control (proportion of replicates controlled) with
     # a Clopper-Pearson exact 95% CI
