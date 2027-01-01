@@ -410,7 +410,7 @@ app_footer <- function() {
     tags$div(
       class = "border-top mt-4 pt-3 text-center",
       style = "color: #888;",
-      tags$p("\u00A9 2026 ", propose_name(), " project."),
+      tags$p("\u00A9 2026-2027 ", propose_name(), " project."),
       tags$p("Powered by ", ringbp_name()),
       tags$a(
         href = "https://github.com/joshwlambert/propose",
